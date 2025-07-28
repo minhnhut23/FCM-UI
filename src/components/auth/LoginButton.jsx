@@ -11,11 +11,11 @@ export default function LoginButton({ className = '', disabled = false }) {
       className={`
         inline-flex items-center justify-center gap-3
         w-full px-6 py-3
-        bg-white hover:bg-gray-50 
-        text-gray-900 text-sm font-medium
-        border border-gray-300 rounded-lg shadow-sm
+        bg-white hover:bg-stone-50 
+        text-stone-900 text-sm font-medium
+        border border-stone-300 rounded-lg shadow-sm
         transition-all duration-200
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+        focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2
         disabled:opacity-50 disabled:cursor-not-allowed
         hover:shadow-md active:scale-[0.98]
         ${className}
