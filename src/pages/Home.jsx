@@ -1,13 +1,12 @@
 import LoginButton from '../components/auth/LoginButton';
 import LogoutButton from '../components/auth/LogoutButton';
 import { useAuth } from '../hooks/useAuth';
-import { useAuthGuard } from '../hooks/useAuthGuard';
 
 export default function Home() {
   const auth = useAuth();
-  const guard = useAuthGuard();
+  // const guard = useAuthGuard();
 
-  if (guard.isAuthenticated) {
+  if (auth.isAuthenticated) {
     console.log(auth?.user);
 
     return (
