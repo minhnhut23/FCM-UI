@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { setAuth, clearAuth } from '../slices/authSlice';
+import { clearAuth, setToken, setUser } from '../slices/authSlice';
 import { authService } from '../services/authService';
 import { useAppDispatch, useAppSelector } from './useRedux';
 
@@ -72,8 +72,10 @@ export const useAuth = () => {
     logoutMutation.mutate();
   };
 
-  const handleAuthCallback = (userData, newToken) => {
-    dispatch(setAuth({ user: userData, token: newToken }));
+  const handleAuthCallback = async (newToken) => {
+    dispatch(setToken({ token: newToken }));
+    const userData = await authService.getCurrentUser();
+    dispatch(setUser({ user: userData }));
     queryClient.setQueryData(authKeys.user(), userData);
   };
 

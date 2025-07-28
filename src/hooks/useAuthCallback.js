@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from './useAuth';
 
 export const useAuthCallback = () => {
@@ -9,7 +9,6 @@ export const useAuthCallback = () => {
 
   useEffect(() => {
     const token = searchParams.get('token');
-    const user = searchParams.get('user');
     const error = searchParams.get('error');
 
     if (error) {
@@ -18,10 +17,9 @@ export const useAuthCallback = () => {
       return;
     }
 
-    if (token && user) {
+    if (token) {
       try {
-        const userData = JSON.parse(decodeURIComponent(user));
-        handleAuthCallback(userData, token);
+        handleAuthCallback(token);
         navigate('/');
       } catch (error) {
         console.error('Failed to parse user data:', error);
