@@ -13,7 +13,7 @@ export const useAuthCallback = () => {
 
     if (error) {
       console.error('Authentication failed:', error);
-      navigate('/login?error=' + encodeURIComponent(error));
+      navigate('/?error=' + encodeURIComponent(error));
       return;
     }
 
@@ -23,7 +23,7 @@ export const useAuthCallback = () => {
         navigate('/');
       } catch (error) {
         console.error('Failed to parse user data:', error);
-        navigate('/login?error=invalid_data');
+        navigate('/?error=invalid_data');
       }
     }
   }, [searchParams, navigate, handleAuthCallback]);

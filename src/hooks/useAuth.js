@@ -28,7 +28,8 @@ export const useAuth = () => {
       return failureCount < 2;
     },
     onSuccess: (userData) => {
-      dispatch(setAuth({ user: userData, token }));
+      dispatch(setUser({ user: userData }));
+      dispatch(setToken({ token: token }));
     },
     onError: (error) => {
       if (error?.response?.status === 401) {
@@ -55,7 +56,8 @@ export const useAuth = () => {
   const refreshMutation = useMutation({
     mutationFn: authService.refreshToken,
     onSuccess: (data) => {
-      dispatch(setAuth({ user: data.user, token: data.token }));
+      dispatch(setToken({ token: data.token }));
+      dispatch(setUser({ user: data.user }));
       queryClient.invalidateQueries({ queryKey: authKeys.user() });
     },
     onError: () => {
