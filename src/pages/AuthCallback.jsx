@@ -1,4 +1,4 @@
-import { useAuthCallback } from '../../hooks/useAuthCallback';
+import { useAuthCallback } from '../hooks/useAuthCallback';
 
 export const AuthCallback = () => {
   useAuthCallback();
