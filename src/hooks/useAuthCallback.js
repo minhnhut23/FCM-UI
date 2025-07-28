@@ -11,20 +11,24 @@ export const useAuthCallback = () => {
     const token = searchParams.get('token');
     const error = searchParams.get('error');
 
+    async function handleToken() {
+      if (token) {
+        try {
+          await handleAuthCallback(token);
+          navigate('/');
+        } catch (error) {
+          console.error('Failed to parse user data:', error);
+          navigate('/?error=invalid_data');
+        }
+      }
+    }
+
     if (error) {
       console.error('Authentication failed:', error);
       navigate('/?error=' + encodeURIComponent(error));
       return;
     }
 
-    if (token) {
-      try {
-        handleAuthCallback(token);
-        navigate('/');
-      } catch (error) {
-        console.error('Failed to parse user data:', error);
-        navigate('/?error=invalid_data');
-      }
-    }
+    handleToken();
   }, [searchParams, navigate, handleAuthCallback]);
 };
