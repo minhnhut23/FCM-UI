@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from './useAuth';
 
 export const useAuthCallback = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, _] = useSearchParams();
   const navigate = useNavigate();
   const { handleAuthCallback } = useAuth();
 
@@ -17,7 +17,10 @@ export const useAuthCallback = () => {
           await handleAuthCallback(token);
           navigate('/');
         } catch (error) {
-          console.error('Failed to parse user data:', error);
+          console.error(
+            'Failed to parse user data:',
+            error?.message || error?.toString() || 'Unknown error'
+          );
           navigate('/?error=invalid_data');
         }
       }

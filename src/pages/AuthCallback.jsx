@@ -1,6 +1,6 @@
 import { useAuthCallback } from '../hooks/useAuthCallback';
 
-export const AuthCallback = () => {
+export default function AuthCallback() {
   useAuthCallback();
 
   return (
@@ -11,4 +11,4 @@ export const AuthCallback = () => {
       </div>
     </div>
   );
-};
+}
