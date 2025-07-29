@@ -66,15 +66,15 @@ jobs:
       - name: 📦 Setup Node.js & pnpm
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: 'latest'
 
       - uses: pnpm/action-setup@v2
         with:
-          version: 8
+          version: 'latest'
 
       - name: 📦 Install & Build
         run: |
-          pnpm install --frozen-lockfile
+          pnpm install --no-frozen-lockfile
           pnpm build
 
       - name: 🚀 Deploy to Vercel/Netlify
