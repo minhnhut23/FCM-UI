@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { clearAuth, setToken, setUser } from '../slices/authSlice';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authService } from '../services/authService';
+import { clearAuth, setToken, setUser } from '../slices/authSlice';
 import { useAppDispatch, useAppSelector } from './useRedux';
 
 export const authKeys = {
@@ -45,9 +45,7 @@ export const useAuth = () => {
       dispatch(clearAuth());
       queryClient.clear();
     },
-    onError: error => {
-      console.error('Logout failed:', error);
-      // Force clear anyway
+    onError: () => {
       dispatch(clearAuth());
       queryClient.clear();
     },

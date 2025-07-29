@@ -16,18 +16,13 @@ export const useAuthCallback = () => {
         try {
           await handleAuthCallback(token);
           navigate('/');
-        } catch (error) {
-          console.error(
-            'Failed to parse user data:',
-            error?.message || error?.toString() || 'Unknown error'
-          );
+        } catch {
           navigate('/?error=invalid_data');
         }
       }
     }
 
     if (error) {
-      console.error('Authentication failed:', error);
       navigate('/?error=' + encodeURIComponent(error));
       return;
     }

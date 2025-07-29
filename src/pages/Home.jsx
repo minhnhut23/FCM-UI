@@ -12,8 +12,6 @@ export default function Home() {
       </div>
     );
   } else {
-    console.log('No session found!');
-
     return (
       <div className='flex h-dvh w-dvw items-center justify-center gap-1.5'>
         <LoginButton className='w-sm hover:cursor-pointer' />

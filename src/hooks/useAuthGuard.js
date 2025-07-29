@@ -4,18 +4,18 @@ import { useAuth } from './useAuth';
 
 export const useAuthGuard = (redirectTo = '/login') => {
   const { isAuthenticated, isLoading, token } = useAuth();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
 
-  // useEffect(() => {
-  //   if (!token) {
-  //     navigate(redirectTo);
-  //     return;
-  //   }
+  useEffect(() => {
+    if (!token) {
+      navigate(redirectTo);
+      return;
+    }
 
-  //   if (!isLoading && !isAuthenticated && token) {
-  //     navigate(redirectTo);
-  //   }
-  // }, [isAuthenticated, isLoading, token, navigate, redirectTo]);
+    if (!isLoading && !isAuthenticated && token) {
+      navigate(redirectTo);
+    }
+  }, [isAuthenticated, isLoading, token, navigate, redirectTo]);
 
   return { isAuthenticated, isLoading };
 };

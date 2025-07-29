@@ -11,7 +11,7 @@ export const uploadFile = (url, file, onProgress = () => {}) => {
 
   return api.post(url, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
-    onUploadProgress: (progressEvent) => {
+    onUploadProgress: progressEvent => {
       const progress = Math.round(
         (progressEvent.loaded * 100) / progressEvent.total
       );

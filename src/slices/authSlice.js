@@ -22,7 +22,7 @@ const authSlice = createSlice({
       localStorage.setItem('token', token);
     },
 
-    clearAuth: (state) => {
+    clearAuth: state => {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;

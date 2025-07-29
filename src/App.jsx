@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
-import { useAuth } from './hooks/useAuth';
+import { lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { lazy } from 'react';
+import { useAuth } from './hooks/useAuth';
 
 const Home = lazy(() => import('./pages/Home.jsx'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
