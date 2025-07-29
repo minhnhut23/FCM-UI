@@ -11,7 +11,7 @@ export const authKeys = {
 export const useAuth = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
-  const { token, isAuthenticated } = useAppSelector((state) => state.auth);
+  const { token, isAuthenticated } = useAppSelector(state => state.auth);
 
   const {
     data: user,
@@ -27,11 +27,11 @@ export const useAuth = () => {
       if (error?.response?.status === 401) return false;
       return failureCount < 2;
     },
-    onSuccess: (userData) => {
+    onSuccess: userData => {
       dispatch(setUser({ user: userData }));
       dispatch(setToken({ token: token }));
     },
-    onError: (error) => {
+    onError: error => {
       if (error?.response?.status === 401) {
         dispatch(clearAuth());
         queryClient.clear();
@@ -45,7 +45,7 @@ export const useAuth = () => {
       dispatch(clearAuth());
       queryClient.clear();
     },
-    onError: (error) => {
+    onError: error => {
       console.error('Logout failed:', error);
       // Force clear anyway
       dispatch(clearAuth());
@@ -55,7 +55,7 @@ export const useAuth = () => {
 
   const refreshMutation = useMutation({
     mutationFn: authService.refreshToken,
-    onSuccess: (data) => {
+    onSuccess: data => {
       dispatch(setToken({ token: data.token }));
       dispatch(setUser({ user: data.user }));
       queryClient.invalidateQueries({ queryKey: authKeys.user() });
@@ -74,7 +74,7 @@ export const useAuth = () => {
     logoutMutation.mutate();
   };
 
-  const handleAuthCallback = async (newToken) => {
+  const handleAuthCallback = async newToken => {
     dispatch(setToken({ token: newToken }));
     const userData = await authService.getCurrentUser();
     dispatch(setUser({ user: userData }));

@@ -4,13 +4,10 @@ import { useAuth } from '../hooks/useAuth';
 
 export default function Home() {
   const auth = useAuth();
-  // const guard = useAuthGuard();
 
   if (auth.isAuthenticated) {
-    console.log(auth?.user);
-
     return (
-      <div className='w-dvw h-dvh flex justify-center items-center gap-1.5'>
+      <div className='flex h-dvh w-dvw items-center justify-center gap-1.5'>
         <LogoutButton className='hover:cursor-pointer' />
       </div>
     );
@@ -18,7 +15,7 @@ export default function Home() {
     console.log('No session found!');
 
     return (
-      <div className='w-dvw h-dvh flex justify-center items-center gap-1.5'>
+      <div className='flex h-dvh w-dvw items-center justify-center gap-1.5'>
         <LoginButton className='w-sm hover:cursor-pointer' />
       </div>
     );
