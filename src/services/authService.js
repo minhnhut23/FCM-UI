@@ -1,4 +1,4 @@
-import { get, post } from '../utils/api';
+import { post } from '../utils/api';
 
 export const authService = {
   loginWithGoogle: () => {
@@ -8,11 +8,6 @@ export const authService = {
   logout: async () => {
     await post('/auth/logout');
     localStorage.removeItem('token');
-  },
-
-  getCurrentUser: async () => {
-    const response = await get('/users/me');
-    return response.data;
   },
 
   refreshToken: async () => {
