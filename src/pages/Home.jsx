@@ -7,13 +7,13 @@ export default function Home() {
 
   if (auth.isAuthenticated) {
     return (
-      <div className='flex h-dvh w-dvw items-center justify-center gap-1.5'>
+      <div className='flex h-dvh w-dvw items-center justify-center'>
         <LogoutButton className='hover:cursor-pointer' />
       </div>
     );
   } else {
     return (
-      <div className='flex h-dvh w-dvw items-center justify-center gap-1.5'>
+      <div className='flex h-dvh w-dvw items-center justify-center'>
         <LoginButton className='w-sm hover:cursor-pointer' />
       </div>
     );
