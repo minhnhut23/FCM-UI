@@ -7,7 +7,7 @@ import {
 
 export default function ClubPost() {
   return (
-    <div className='size-full pr-5'>
+    <div className='pr-5'>
       <div className='rounded-lg bg-white p-6 shadow-md'>
         {/* Header */}
         <div className='flex items-start space-x-3'>
@@ -33,7 +33,12 @@ export default function ClubPost() {
         {/* Content */}
         <p className='py-2 text-sm text-gray-800'>
           Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
-          công an, tôi khẳng định mình không liên quan tới nhóm này....
+          công an, tôi khẳng định mình không liên quan tới nhóm này sdjfs
+          sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop adfhaop sdfjsld adfolh
+          ádfolhg ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg
+          ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf
+          alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop
+          adfhaop.....
         </p>
 
         {/* Media Placeholder */}

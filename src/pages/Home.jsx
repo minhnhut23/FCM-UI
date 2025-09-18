@@ -39,7 +39,7 @@ export default function Home() {
         {/* Content + Sidebar phải */}
         <div className='flex flex-1'>
           {/* Content chính */}
-          <div className='flex-1 overflow-y-auto py-3'>
+          <div className='max-w-[90%] flex-1 overflow-y-auto py-3'>
             <LandingPost />
           </div>
 

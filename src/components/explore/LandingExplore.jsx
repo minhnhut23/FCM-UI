@@ -29,7 +29,7 @@ export default function LandingExplore() {
             </p>
           </div>
           {/* Action */}
-          <div className='flex flex-col items-center justify-around'>
+          <div className='flex flex-col items-center justify-around gap-3'>
             <button className='min-w-[100px] rounded-full bg-gray-200 px-3 py-2 text-base text-gray-700 transition hover:bg-gray-300 hover:text-black'>
               Follow
             </button>
