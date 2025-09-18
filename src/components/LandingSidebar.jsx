@@ -1,63 +1,55 @@
 import {
-  IoEarthOutline,
-  IoPeopleOutline,
+  IoAddCircleOutline,
   IoCalendarClearOutline,
   IoCheckboxOutline,
-  IoWarningOutline,
-  IoAddCircleOutline,
-  IoSettingsOutline,
+  IoEarthOutline,
   IoHelp,
-} from "react-icons/io5";
+  IoPeopleOutline,
+  IoSettingsOutline,
+} from 'react-icons/io5';
 
-import LinkSidebar from "./LinkSidebar";
+import LinkSidebar from './LinkSidebar';
 
 export default function LandingSidebar() {
   return (
-    <nav className=" bg-white rounded-xl shadow-lg p-5 fixed">
-      <div className="flex justify-center">
-        <span className="text-5xl font-bold bg-orange-500 text-transparent bg-clip-text ">
+    <nav className='rounded-xl bg-white p-5'>
+      <div className='flex justify-center'>
+        <span className='bg-orange-500 bg-clip-text text-5xl font-bold text-transparent'>
           FCM
         </span>
       </div>
-      <div className="w-80 h-px bg-gray-400 my-4 mx-auto" />
-      <div className="flex flex-col justify-center items-start pb-2 text-2xl pl-10 text-gray-500">
+      <div className='mx-auto my-4 h-px w-50 bg-gray-400' />
+      <div className='flex flex-col items-start justify-center py-2 pl-5 text-gray-500'>
         <LinkSidebar
-          to="#Explore"
+          to='/explore'
           icon={<IoEarthOutline />}
-          description="Explore"
+          description='Explore'
         />
-        <LinkSidebar to="#Club" icon={<IoPeopleOutline />} description="Club" />
+        <LinkSidebar to='#Club' icon={<IoPeopleOutline />} description='Club' />
         <LinkSidebar
-          to="#Event"
+          to='#Event'
           icon={<IoCalendarClearOutline />}
-          description="Event Organization"
+          description='Calendar'
         />
         <LinkSidebar
-          to="#Student"
+          to='#Student'
           icon={<IoCheckboxOutline />}
-          description="Student Management"
-        />
-        <LinkSidebar
-          to="#Report"
-          icon={<IoWarningOutline />}
-          description="Report"
+          description='Event'
         />
       </div>
-      <div className="w-80 h-px bg-gray-400 my-4 mx-auto" />
-      <div className="flex flex-col justify-center items-start pb-10 text-2xl pl-10 text-gray-500">
-        <div className="flex flex-col justify-end items-start ">
-          <LinkSidebar
-            to="#More"
-            icon={<IoAddCircleOutline />}
-            description="More"
-          />
-          <LinkSidebar
-            to="#Setting"
-            icon={<IoSettingsOutline />}
-            description="Setting"
-          />
-          <LinkSidebar to="#Support" icon={<IoHelp />} description="Support" />
-        </div>
+      <div className='mx-auto my-4 h-px w-50 bg-gray-400' />
+      <div className='flex flex-col items-start justify-center py-2 pl-5 text-gray-500'>
+        <LinkSidebar
+          to='#More'
+          icon={<IoAddCircleOutline />}
+          description='More'
+        />
+        <LinkSidebar
+          to='#Setting'
+          icon={<IoSettingsOutline />}
+          description='Setting'
+        />
+        <LinkSidebar to='#Support' icon={<IoHelp />} description='Support' />
       </div>
     </nav>
   );

@@ -1,9 +1,8 @@
-import { IoSearchOutline, IoNotificationsOutline } from 'react-icons/io5';
-// eslint-disable-next-line no-unused-vars
+import { IoSearchOutline } from 'react-icons/io5';
 
 export default function LandingNavbar() {
   return (
-    <nav className='flex rounded-xl bg-white py-5 shadow-md'>
+    <nav className='flex rounded-xl bg-white py-3 shadow-md'>
       <div className='relative w-2/3 px-6'>
         <button
           type='button'
