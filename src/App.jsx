@@ -1,27 +1,44 @@
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { useAuth } from './hooks/useAuth';
+import LandingPage from './layouts/LandingPage';
 
-const Home = lazy(() => import('./pages/Home.jsx'));
+const Home = lazy(() => import('./pages/Student/Home.jsx'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
-const Explore = lazy(() => import('./pages/Explore'));
-const ClubPage = lazy(() => import('./pages/ClubPage'));
+const ExploreStdn = lazy(() => import('./pages/Student/ExploreStdn'));
+const ClubPage = lazy(() => import('./pages/Student/ClubPage'));
+const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
+const EventManage = lazy(() => import('./pages/Admin/EventManage'));
 const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <Home />,
-  },
   {
     path: '/auth/callback',
     element: <AuthCallback />,
   },
   {
-    path: '/explore',
-    element: <Explore />,
-  },
-  {
-    path: '/explore/clbpage', // sẽ chỉnh thành id của clb
-    element: <ClubPage />,
+    path: '/', // layout chung cho student
+    element: <LandingPage />,
+    children: [
+      {
+        index: true, // = "/"
+        element: <Home />,
+      },
+      {
+        path: '/explore', // = "/explore"
+        element: <ExploreStdn />,
+      },
+      {
+        path: '/explore/clbpage', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <ClubPage />,
+      },
+      {
+        path: '/management/club', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <ClubManage />,
+      },
+      {
+        path: '/management/event', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <EventManage />,
+      },
+    ],
   },
 ]);
 

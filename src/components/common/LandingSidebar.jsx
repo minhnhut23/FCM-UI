@@ -11,6 +11,7 @@ import {
 import LinkSidebar from './LinkSidebar';
 
 export default function LandingSidebar() {
+  //chia role
   return (
     <nav className='rounded-xl bg-white p-5'>
       <div className='flex justify-center'>

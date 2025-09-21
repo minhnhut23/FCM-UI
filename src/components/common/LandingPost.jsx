@@ -4,11 +4,11 @@ import {
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
-import PostGallery from './gallery/PostGallery ';
+import PostGallery from '../gallery/PostGallery ';
 
 export default function LandingPost() {
   return (
-    <div className='size-full pr-5'>
+    <div className='pr-5'>
       <div className='rounded-lg bg-white p-6 shadow-md'>
         {/* Header */}
         <div className='flex items-start space-x-3'>
