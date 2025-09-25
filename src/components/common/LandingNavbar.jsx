@@ -1,8 +1,9 @@
 import { IoSearchOutline } from 'react-icons/io5';
+import LoginButton from '../auth/LoginButton';
 
 export default function LandingNavbar() {
   return (
-    <nav className='flex rounded-xl bg-white py-3 shadow-md'>
+    <nav className='flex py-3'>
       <div className='relative w-2/3 px-6'>
         <button
           type='button'
@@ -14,7 +15,7 @@ export default function LandingNavbar() {
           type='text'
           name='search'
           placeholder='Search for clubs, events, or users...'
-          className='w-full rounded-full border border-gray-300 py-3 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+          className='w-full rounded-full border border-gray-300 bg-white py-3 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
         />
       </div>
       {/* Avatar after logged in
@@ -30,6 +31,9 @@ export default function LandingNavbar() {
           />
         </div>
       </div> */}
+      <div className='flex w-1/3 justify-center pr-4'>
+        <LoginButton className='w-sm hover:cursor-pointer' />
+      </div>
     </nav>
   );
 }

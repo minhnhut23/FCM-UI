@@ -13,7 +13,7 @@ import LinkSidebar from './LinkSidebar';
 export default function LandingSidebar() {
   //chia role
   return (
-    <nav className='rounded-xl bg-white p-5'>
+    <nav className='p-5'>
       <div className='flex justify-center'>
         <span className='bg-orange-500 bg-clip-text text-5xl font-bold text-transparent'>
           FCM
