@@ -1,11 +1,13 @@
 import { Outlet } from 'react-router';
 import LandingNavbar from '../components/common/LandingNavbar';
+
 import LeftSidebar from '../components/common/LeftSidebar';
+import RightSidebar from '../components/common/RightSidebar';
 
 export default function LandingPage() {
   //chia roll
   return (
-    <div className='w-ful flex min-h-screen justify-center gap-3 bg-gray-100 p-3'>
+    <div className='w-ful flex min-h-screen justify-center gap-3 p-3'>
       {/* Sidebar trái */}
       <aside className='hidden h-150 w-64 rounded-xl bg-white shadow-md lg:block'>
         <LeftSidebar />
@@ -31,7 +33,9 @@ export default function LandingPage() {
                    <div className='hidden w-72 p-4 xl:block'>Sidebar phải</div> //Sidebar phải
                  )} */}
           {/* // Sẽ sửa thành if else cho side bar phải  */}
-          <aside className='hidden w-96 p-4 xl:block'>Sidebar phải</aside>
+          <aside className='hidden w-96 p-3 xl:block'>
+            <RightSidebar />
+          </aside>
         </div>
       </div>
     </div>
