@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
 import LandingNavbar from '../components/common/LandingNavbar';
-import LandingSidebar from '../components/common/LandingSidebar';
+import LeftSidebar from '../components/common/LeftSidebar';
 
 export default function LandingPage() {
   //chia roll
@@ -8,20 +8,20 @@ export default function LandingPage() {
     <div className='w-ful flex min-h-screen justify-center gap-3 bg-gray-100 p-3'>
       {/* Sidebar trái */}
       <aside className='hidden h-150 w-64 rounded-xl bg-white shadow-md lg:block'>
-        <LandingSidebar />
+        <LeftSidebar />
       </aside>
 
       {/* Post */}
       <div className='flex flex-1 flex-col'>
         {/* Navbar */}
-        <div className='w-full'>
+        <div className='mb-3 w-full'>
           <LandingNavbar />
         </div>
 
         {/* Content + Sidebar phải */}
         <div className='flex flex-1'>
           {/* Content chính */}
-          <main className='flex-1 overflow-y-auto py-3'>
+          <main className='flex-1 overflow-y-auto'>
             <Outlet />
           </main>
           {/* Role-specific actions */}
@@ -31,7 +31,7 @@ export default function LandingPage() {
                    <div className='hidden w-72 p-4 xl:block'>Sidebar phải</div> //Sidebar phải
                  )} */}
           {/* // Sẽ sửa thành if else cho side bar phải  */}
-          <aside className='hidden w-72 p-4 xl:block'>Sidebar phải</aside>
+          <aside className='hidden w-96 p-4 xl:block'>Sidebar phải</aside>
         </div>
       </div>
     </div>

@@ -5,14 +5,15 @@ export default function ClubPage() {
   return (
     <div className='flex flex-col'>
       {/* Content chính */}
-      <div className='flex-1 overflow-y-auto py-3'>
+      <div className='mb-3 flex-1 overflow-y-auto'>
         <ClubIntro />
       </div>
-      <div className='flex-1 py-3'>
+      <div className='flex-1'>
         <ClubPost />
       </div>
-      <div className='flex-1 py-3'>
+      <div className='flex-1'>
         <ClubPost />
+        {/* GOM THÀNH INFINITE SCROLL */}
       </div>
     </div>
   );

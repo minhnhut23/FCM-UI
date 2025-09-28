@@ -2,7 +2,7 @@ import { useMemo } from 'react'; //ghi nhớ để khỏi render lại ảnh n�
 
 export default function useGallery(images = []) {
   return useMemo(() => {
-    if (images.length <= 5) {
+    if (images.length <= 4) {
       //hiển thị <=5 ảnh
       return {
         displayImages: images,
@@ -11,8 +11,8 @@ export default function useGallery(images = []) {
     }
     return {
       //hiển thị 5 ảnh + extra
-      displayImages: images.slice(0, 5),
-      extraCount: images.length - 5,
+      displayImages: images.slice(0, 4),
+      extraCount: images.length - 4,
     };
   }, [images]);
 }

@@ -26,7 +26,11 @@ export default function LandingSidebar() {
           icon={<IoEarthOutline />}
           description='Explore'
         />
-        <LinkSidebar to='#Club' icon={<IoPeopleOutline />} description='Club' />
+        <LinkSidebar
+          to='/explore/clbpage'
+          icon={<IoPeopleOutline />}
+          description='Club'
+        />
         <LinkSidebar
           to='#Event'
           icon={<IoCalendarClearOutline />}

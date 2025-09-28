@@ -19,7 +19,7 @@ const PostGallery = ({ images }) => {
   // Case ≥5 ảnh
   return (
     <div className='mt-3 grid grid-cols-1 gap-2 md:grid-cols-2'>
-      {displayImages.slice(0, 4).map((img, i) => (
+      {displayImages.slice(0, 3).map((img, i) => (
         <div key={i}>
           <img
             src={img}
@@ -30,10 +30,10 @@ const PostGallery = ({ images }) => {
         </div>
       ))}
 
-      {displayImages.length > 4 && (
+      {displayImages.length > 3 && (
         <div className='relative'>
           <img
-            src={displayImages[4]}
+            src={displayImages[3]}
             alt='img-4'
             className='w-full rounded-lg object-contain'
           />

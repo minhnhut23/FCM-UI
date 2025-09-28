@@ -9,6 +9,8 @@ const ExploreStdn = lazy(() => import('./pages/Student/ExploreStdn'));
 const ClubPage = lazy(() => import('./pages/Student/ClubPage'));
 const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
 const EventManage = lazy(() => import('./pages/Admin/EventManage'));
+const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
+
 const router = createBrowserRouter([
   {
     path: '/auth/callback',
@@ -37,6 +39,10 @@ const router = createBrowserRouter([
       {
         path: '/management/event', // = "/explore/clbpage" sẽ thay bằng id của trang
         element: <EventManage />,
+      },
+      {
+        path: '/profile', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <ProfileStd />,
       },
     ],
   },

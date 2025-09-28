@@ -6,7 +6,7 @@ export default function EventManage() {
 
   return (
     <ManagementFrame
-      title='Club Managememt'
+      title='Event Managememt'
       placeholder='Find club'
       extraButton=''
       tabs={['All', 'Pending']}
