@@ -5,10 +5,10 @@ export default function ClubPage() {
   return (
     <div className='flex flex-col'>
       {/* Content chính */}
-      <div className='mb-3 flex-1 overflow-y-auto'>
+      <div className='flex-1 overflow-y-auto shadow-md'>
         <ClubIntro />
       </div>
-      <div className='flex-1'>
+      <div className='flex-1 bg-white'>
         <ClubPost />
       </div>
       <div className='flex-1'>

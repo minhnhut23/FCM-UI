@@ -7,13 +7,13 @@ export default function ClubIntro() {
   const [isShow, setIsShow] = useState(false);
 
   return (
-    <div>
+    <div className='mb-4 px-1'>
       <img
         src='https://picsum.photos/600/300'
         alt='Media'
         className='h-60 w-full rounded-t-lg object-cover'
       />
-      <div className='relative rounded-b-lg bg-white px-6 py-3 shadow-md'>
+      <div className='relative rounded-b-lg px-6 py-3 shadow-md'>
         {/* Header */}
         <div className='absolute -top-8 left-6'>
           <img

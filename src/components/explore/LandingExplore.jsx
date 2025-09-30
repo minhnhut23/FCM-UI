@@ -1,6 +1,6 @@
 export default function LandingExplore() {
   return (
-    <div className='size-full pr-5'>
+    <div className='size-full'>
       <div className='rounded-lg bg-white p-6 shadow-md'>
         <div className='flex gap-10'>
           <div>
