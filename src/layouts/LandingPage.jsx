@@ -7,7 +7,7 @@ import RightSidebar from '../components/common/RightSidebar';
 export default function LandingPage() {
   //chia roll
   return (
-    <div className='w-ful flex min-h-screen justify-center gap-1 p-3'>
+    <div className='w-ful flex min-h-screen justify-center gap-3 p-3'>
       {/* Sidebar trái */}
       <aside className='hidden h-150 w-64 rounded-xl shadow-md lg:block'>
         <LeftSidebar />
