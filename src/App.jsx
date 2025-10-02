@@ -12,6 +12,7 @@ const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
 const EventManage = lazy(() => import('./pages/Admin/EventManage'));
 const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
 const CreateClub = lazy(() => import('./components/Form/CreateClub'));
+const AcceptClub = lazy(() => import('./pages/Admin/AcceptClub'));
 const router = createBrowserRouter([
   {
     path: '/auth/callback',
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
       {
         path: '/form/createclub',
         element: <CreateClub />,
+      },
+      {
+        path: '/form/acceptclub',
+        element: <AcceptClub />,
       },
     ],
   },
