@@ -1,11 +1,7 @@
-import { useState } from 'react';
+import Content from '../common/Content';
 import ListAvatar from '../gallery/ListAvatar';
 
 export default function ClubIntro() {
-  const description = 'Trong trường hợp nhóm này bị...';
-
-  const [isShow, setIsShow] = useState(false);
-
   return (
     <div className='mb-4 px-1'>
       <img
@@ -44,33 +40,15 @@ export default function ClubIntro() {
         </div>
 
         {/* Content */}
-        {description.length >= 200 && !isShow ? (
-          <p className='py-1 text-sm break-words text-gray-800'>
-            {description.substring(0, 200) + '...'}{' '}
-            <span
-              onClick={() => {
-                setIsShow(true);
-              }}
-              className='text-light text-sm text-neutral-400 transition-all duration-150 hover:cursor-pointer hover:font-medium hover:text-neutral-500 hover:underline'
-            >
-              show more
-            </span>
-          </p>
-        ) : (
-          <p className='py-1 text-sm break-words text-gray-800'>
-            {description}{' '}
-            {description.length >= 200 ? (
-              <span
-                onClick={() => {
-                  setIsShow(false);
-                }}
-                className='text-light text-sm text-neutral-400 transition-all duration-150 hover:cursor-pointer hover:font-medium hover:text-neutral-500 hover:underline'
-              >
-                show less
-              </span>
-            ) : null}
-          </p>
-        )}
+        <Content
+          description='Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
+          công an, tôi khẳng định mình không liên quan tới nhóm này sdjfs
+          sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop adfhaop sdfjsld adfolh
+          ádfolhg ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg
+          ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf
+          alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop
+          adfhaop.....'
+        />
       </div>
     </div>
   );

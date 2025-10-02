@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import ListActiveClub from '../../components/management/ListActiveClub';
+import ListPendingClub from '../../components/management/ListPendingClub';
 import ManagementFrame from '../../components/management/ManagementFrame';
 
 export default function ClubManage() {
@@ -14,9 +16,9 @@ export default function ClubManage() {
       onTabChange={setActiveTab}
     >
       {activeTab === 'Active' ? (
-        <div>📌 Danh sách CLB đang hoạt động</div>
+        <ListActiveClub></ListActiveClub>
       ) : (
-        <div>🕒 Danh sách CLB đang chờ duyệt</div>
+        <ListPendingClub></ListPendingClub>
       )}
     </ManagementFrame>
   );

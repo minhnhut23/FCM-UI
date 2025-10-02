@@ -5,10 +5,11 @@ import {
   IoShareSocialOutline,
 } from 'react-icons/io5';
 import PostGallery from '../gallery/PostGallery ';
+import Content from './Content';
 
 export default function LandingPost() {
   return (
-    <div className='rounded-lg bg-white p-6 shadow-md'>
+    <div className='rounded-lg p-6 shadow-md'>
       {/* Header */}
       <div className='flex items-start space-x-3'>
         <img
@@ -31,11 +32,15 @@ export default function LandingPost() {
       </div>
 
       {/* Content */}
-      <p className='py-2 text-sm text-gray-800'>
-        Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ công
-        an, tôi khẳng định mình không liên quan tới nhóm này....
-      </p>
-
+      <Content
+        description='Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
+          công an, tôi khẳng định mình không liên quan tới nhóm này sdjfs
+          sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop adfhaop sdfjsld adfolh
+          ádfolhg ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg
+          ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf
+          alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop
+          adfhaop.....'
+      />
       {/* Media Placeholder */}
       <PostGallery
         images={[

@@ -4,6 +4,7 @@ import {
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
+import Content from '../common/Content';
 
 export default function ClubPost() {
   return (
@@ -32,16 +33,10 @@ export default function ClubPost() {
         </div>
 
         {/* Content */}
-        <p className='py-2 text-sm text-gray-800'>
-          Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
-          công an, tôi khẳng định mình không liên quan tới nhóm này sdjfs
-          sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop adfhaop sdfjsld adfolh
-          ádfolhg ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg
-          ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf
-          alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop
-          adfhaop.....
-        </p>
-
+        <Content
+          description='Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
+                  '
+        />
         {/* Media Placeholder */}
         <img
           src='https://picsum.photos/600/300'

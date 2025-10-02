@@ -44,7 +44,7 @@ export default function ManagementFrame({
       </div>
 
       {/* Content */}
-      <div className='rounded-md border bg-gray-100 p-6'>{children}</div>
+      <div className=''>{children}</div>
     </div>
   );
 }

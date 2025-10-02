@@ -1,5 +1,6 @@
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+
 import { useAuth } from './hooks/useAuth';
 import LandingPage from './layouts/LandingPage';
 
@@ -10,7 +11,7 @@ const ClubPage = lazy(() => import('./pages/Student/ClubPage'));
 const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
 const EventManage = lazy(() => import('./pages/Admin/EventManage'));
 const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
-
+const CreateClub = lazy(() => import('./components/Form/CreateClub'));
 const router = createBrowserRouter([
   {
     path: '/auth/callback',
@@ -43,6 +44,10 @@ const router = createBrowserRouter([
       {
         path: '/profile', // = "/explore/clbpage" sẽ thay bằng id của trang
         element: <ProfileStd />,
+      },
+      {
+        path: '/form/createclub',
+        element: <CreateClub />,
       },
     ],
   },

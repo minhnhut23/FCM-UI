@@ -1,8 +1,8 @@
 export default function LandingExplore() {
   return (
-    <div className='size-full'>
-      <div className='rounded-lg bg-white p-6 shadow-md'>
-        <div className='flex gap-10'>
+    <div className='mb-3 size-full px-1'>
+      <div className='rounded-lg p-6 shadow-md'>
+        <div className='flex justify-between'>
           <div>
             {/* Header */}
             <div className='flex items-start space-x-3'>
