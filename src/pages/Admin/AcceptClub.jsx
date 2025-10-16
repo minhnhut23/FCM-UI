@@ -24,12 +24,11 @@ export default function AcceptClub() {
   const [club, setClub] = useState(null); // State để lưu trữ dữ liệu CLB
 
   useEffect(() => {
-    // Trong thực tế: Fetch dữ liệu CLB từ API dựa trên ID
-    // Ví dụ: const response = await fetch(`/api/clubs/${clubId}`);
+    //  Fetch dữ liệu CLB từ API dựa trên ID
+    // const response = await fetch(`/api/clubs/${clubId}`);
     // const data = await response.json();
     // setClub(data);
 
-    // Hiện tại: Sử dụng dữ liệu mẫu
     setClub(mockClubData);
   }, []); // [] đảm bảo chỉ chạy một lần khi component mount
 
@@ -38,7 +37,7 @@ export default function AcceptClub() {
     if (club) {
       console.log(`CLB ${club.name} đã được duyệt.`);
       setClub(prevClub => ({ ...prevClub, status: 'approved' }));
-      // Thực tế: Gửi request API để cập nhật trạng thái CLB
+      // Gửi request API để cập nhật trạng thái CLB
     }
   };
 
@@ -47,7 +46,7 @@ export default function AcceptClub() {
     if (club) {
       console.log(`CLB ${club.name} đã bị từ chối.`);
       setClub(prevClub => ({ ...prevClub, status: 'rejected' }));
-      // Thực tế: Gửi request API để cập nhật trạng thái CLB
+      //  Gửi request API để cập nhật trạng thái CLB
     }
   };
 
@@ -58,7 +57,7 @@ export default function AcceptClub() {
   }
 
   return (
-    <div className='min-h-screen bg-gray-100 p-6'>
+    <div className='min-h-screen bg-gray-100'>
       <div className='mx-auto max-w-4xl rounded-lg bg-white p-8 shadow-xl'>
         {/* Header: Back button */}
         <div className='mb-6 flex items-center'>
@@ -121,16 +120,14 @@ export default function AcceptClub() {
 
         {/* Club Details Sections */}
         <div className='grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2'>
-          <Section title='Lĩnh vực hoạt động'>
-            <p className='text-gray-700'>{club.fields.join(', ')}</p>
-          </Section>
-
           <Section title='Giới thiệu'>
             <p className='text-gray-700'>{club.description}</p>
           </Section>
-
+          <Section title='Lĩnh vực hoạt động'>
+            <p className='text-gray-700'>{club.fields.join(', ')}</p>
+          </Section>
           <Section title='Mục đích'>
-            {/* Dùng ul/li nếu mục đích là mảng */}
+            {/* Dùng mảng */}
             {club.objectives && club.objectives.length > 0 ? (
               <ul className='list-inside list-disc text-gray-700'>
                 {club.objectives.map((obj, index) => (

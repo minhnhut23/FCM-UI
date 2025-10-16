@@ -10,6 +10,7 @@ const ExploreStdn = lazy(() => import('./pages/Student/ExploreStdn'));
 const ClubPage = lazy(() => import('./pages/Student/ClubPage'));
 const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
 const EventManage = lazy(() => import('./pages/Admin/EventManage'));
+const EventDetail = lazy(() => import('./pages/Admin/EventDetail'));
 const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
 const CreateClub = lazy(() => import('./components/Form/CreateClub'));
 const AcceptClub = lazy(() => import('./pages/Admin/AcceptClub'));
@@ -41,6 +42,10 @@ const router = createBrowserRouter([
       {
         path: '/management/event', // = "/explore/clbpage" sẽ thay bằng id của trang
         element: <EventManage />,
+      },
+      {
+        path: '/management/event/detail', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <EventDetail />,
       },
       {
         path: '/profile', // = "/explore/clbpage" sẽ thay bằng id của trang
