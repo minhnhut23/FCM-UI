@@ -3,7 +3,7 @@ import Content from '../common/Content';
 export default function ListEvent({ event }) {
   const { imgUrl, title, clubName, description, status } = event;
   return (
-    <div className='mb-4 px-1'>
+    <div className='mb-4'>
       <img
         src={imgUrl || 'https://picsum.photos/600/300'}
         alt={title}

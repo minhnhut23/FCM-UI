@@ -6,14 +6,29 @@ import LandingPage from './layouts/LandingPage';
 
 const Home = lazy(() => import('./pages/Student/Home.jsx'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
-const ExploreStdn = lazy(() => import('./pages/Student/ExploreStdn'));
-const ClubPage = lazy(() => import('./pages/Student/ClubPage'));
-const ClubManage = lazy(() => import('./pages/Admin/ClubManage'));
-const EventManage = lazy(() => import('./pages/Admin/EventManage'));
-const EventDetail = lazy(() => import('./pages/Admin/EventDetail'));
+const ExploreStd = lazy(() => import('./pages/Student/Explore/ExploreStd'));
+const ExploreClb = lazy(() => import('./pages/Student/Explore/ExploreClb'));
+const Event = lazy(() => import('./pages/Student/Event/Event'));
+const StudentManage = lazy(
+  () => import('./pages/Admin/Management/Student/StudentManage')
+);
+const ClubManage = lazy(
+  () => import('./pages/Admin/Management/Club/ClubManage')
+);
+const EventManage = lazy(
+  () => import('./pages/Admin/Management/Event/EventManage')
+);
+const EventManageDetail = lazy(
+  () => import('./pages/Admin/Management/Event/EventDetail')
+);
+const EventDetail = lazy(() => import('./pages/Student/Event/EventDetail'));
 const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
 const CreateClub = lazy(() => import('./components/Form/CreateClub'));
-const AcceptClub = lazy(() => import('./pages/Admin/AcceptClub'));
+const AcceptClub = lazy(
+  () => import('./pages/Admin/Management/Club/AcceptClub')
+);
+const StdClubsState = lazy(() => import('./pages/Student/StdClubsState'));
+
 const router = createBrowserRouter([
   {
     path: '/auth/callback',
@@ -29,11 +44,11 @@ const router = createBrowserRouter([
       },
       {
         path: '/explore', // = "/explore"
-        element: <ExploreStdn />,
+        element: <ExploreStd />,
       },
       {
         path: '/explore/clbpage', // = "/explore/clbpage" sẽ thay bằng id của trang
-        element: <ClubPage />,
+        element: <ExploreClb />,
       },
       {
         path: '/management/club', // = "/explore/clbpage" sẽ thay bằng id của trang
@@ -45,7 +60,11 @@ const router = createBrowserRouter([
       },
       {
         path: '/management/event/detail', // = "/explore/clbpage" sẽ thay bằng id của trang
-        element: <EventDetail />,
+        element: <EventManageDetail />,
+      },
+      {
+        path: '/management/student', // = "/explore/clbpage" sẽ thay bằng id của trang
+        element: <StudentManage />,
       },
       {
         path: '/profile', // = "/explore/clbpage" sẽ thay bằng id của trang
@@ -58,6 +77,18 @@ const router = createBrowserRouter([
       {
         path: '/form/acceptclub',
         element: <AcceptClub />,
+      },
+      {
+        path: '/stdclb',
+        element: <StdClubsState />,
+      },
+      {
+        path: '/event',
+        element: <Event />,
+      },
+      {
+        path: '/event/evtdetail',
+        element: <EventDetail />,
       },
     ],
   },

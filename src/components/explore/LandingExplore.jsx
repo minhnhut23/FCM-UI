@@ -1,6 +1,8 @@
+import Content from '../common/Content';
+
 export default function LandingExplore() {
   return (
-    <div className='mb-3 size-full px-1'>
+    <div className='mb-3 size-full'>
       <div className='rounded-lg p-6 shadow-md'>
         <div className='flex justify-between'>
           <div>
@@ -23,10 +25,10 @@ export default function LandingExplore() {
             </div>
 
             {/* Content */}
-            <p className='py-2 text-sm text-gray-800'>
-              Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc
-              bộ công an, tôi khẳng định mình không liên quan tới nhóm này....
-            </p>
+            <Content
+              description='Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc
+              bộ công an, tôi khẳng định mình không liên quan tới nhóm này....'
+            />
           </div>
           {/* Action */}
           <div className='flex flex-col items-center justify-around gap-3'>
@@ -34,7 +36,7 @@ export default function LandingExplore() {
               Follow
             </button>
             <button className='min-w-[100px] rounded-full bg-gray-200 px-3 py-2 text-base text-gray-700 transition hover:bg-gray-300 hover:text-black'>
-              Join in
+              Join
             </button>
           </div>
         </div>

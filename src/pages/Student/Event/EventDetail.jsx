@@ -1,16 +1,11 @@
 import { useState } from 'react';
-import {
-  IoChatbubbles,
-  IoChevronBack,
-  IoPencil,
-  IoPeople,
-} from 'react-icons/io5';
+import { IoChatbubbles, IoChevronBack, IoPeople } from 'react-icons/io5';
 
 // Dữ liệu mẫu (thay thế bằng API data)
 const dummyEvent = {
   eventName: 'Tên sự kiện',
   clubName: 'CLB Vũ trụ',
-  status: 'Đã duyệt',
+  status: 'Chờ duyệt',
   eventDate: '01/11/2025',
   startTime: '8AM 15/11/2025',
   endTime: '15/11/2025',
@@ -31,44 +26,6 @@ export default function EventDetail() {
   // State để quản lý trạng thái sự kiện (duyệt/từ chối)
   const [event, setEvent] = useState(dummyEvent);
 
-  // Xử lý Duyệt sự kiện
-  const handleApprove = () => {
-    setEvent(prev => ({
-      ...prev,
-      status: 'Đã duyệt',
-      isApproved: true,
-      isPending: false,
-    }));
-    // Thêm logic gọi API ở đây
-    console.log('Sự kiện đã được duyệt');
-  };
-
-  // Xử lý Từ chối sự kiện
-  const handleReject = () => {
-    setEvent(prev => ({
-      ...prev,
-      status: 'Đã từ chối',
-      isApproved: false,
-      isPending: false,
-    }));
-    // Thêm logic gọi API ở đây
-    console.log('Sự kiện đã bị từ chối');
-  };
-
-  // Hàm xác định màu sắc dựa trên trạng thái
-  const getStatusStyles = status => {
-    switch (status) {
-      case 'Đã duyệt':
-        return 'bg-green-100 text-green-700';
-      case 'Đã từ chối':
-        return 'bg-red-100 text-red-700';
-      case 'Chờ duyệt':
-        return 'bg-neutral-100 text-neutral-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
-
   // Tùy chỉnh URL ảnh để tránh lỗi
   const imageUrl = 'https://picsum.photos/800/500?random=1';
 
@@ -87,10 +44,6 @@ export default function EventDetail() {
         <div className='flex space-x-3 text-sm'>
           {/* Nút chỉnh sửa chỉ hiển thị nếu ĐÃ duyệt hoặc là người tạo */}
           <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
-            <IoPencil />
-            <span>Chỉnh sửa</span>
-          </button>
-          <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
             <IoPeople />
             <span>Danh sách tham gia</span>
           </button>
@@ -105,6 +58,17 @@ export default function EventDetail() {
       <h1 className='mb-6 text-3xl font-extrabold text-gray-900'>
         {event.eventName}
       </h1>
+      {/* Hình ảnh */}
+      <div className='mb-2'>
+        <h3 className='mb-2 text-xl font-bold text-gray-800'>Hình ảnh</h3>
+        <div className='overflow-hidden rounded-xl border shadow-lg'>
+          <img
+            src={imageUrl}
+            alt='Hình ảnh sự kiện'
+            className='max-h-96 w-full object-cover'
+          />
+        </div>
+      </div>
 
       <div className='mb-8 grid grid-cols-1 gap-4 text-sm md:grid-cols-3'>
         <div className='rounded-lg border bg-gray-50 p-3'>
@@ -117,33 +81,7 @@ export default function EventDetail() {
             {event.startTime} - {event.endTime}
           </p>
         </div>
-        <div className='flex flex-col justify-center rounded-lg border p-3'>
-          <p className='text-xs font-medium text-gray-500'>Trạng thái</p>
-          <p
-            className={`rounded-full px-3 py-1 text-center text-lg font-bold ${getStatusStyles(event.status)}`}
-          >
-            {event.status}
-          </p>
-        </div>
       </div>
-
-      {/*Duyệt/Từ chối (Chỉ hiện khi Chờ duyệt) */}
-      {event.isPending && (
-        <div className='mb-8 flex justify-end space-x-4'>
-          <button
-            onClick={handleApprove}
-            className='rounded-lg bg-green-500 px-6 py-2 font-bold text-white shadow-md transition hover:bg-green-600'
-          >
-            Duyệt
-          </button>
-          <button
-            onClick={handleReject}
-            className='rounded-lg border border-red-500 px-6 py-2 font-bold text-red-500 shadow-md transition hover:bg-red-50 hover:text-red-600'
-          >
-            Từ chối
-          </button>
-        </div>
-      )}
 
       <hr className='mb-8' />
 
@@ -155,18 +93,6 @@ export default function EventDetail() {
           <p className='whitespace-pre-line text-gray-700'>
             {event.description}
           </p>
-        </div>
-
-        {/* Hình ảnh */}
-        <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>Hình ảnh</h3>
-          <div className='overflow-hidden rounded-xl border shadow-lg'>
-            <img
-              src={imageUrl}
-              alt='Hình ảnh sự kiện'
-              className='max-h-96 w-full object-cover'
-            />
-          </div>
         </div>
 
         {/* Nội dung (Có vẻ là nội dung chính, có thể hợp nhất với Giới thiệu) */}

@@ -27,7 +27,7 @@ export default function LandingSidebar() {
           description='Explore'
         />
         <LinkSidebar
-          to='/explore/clbpage'
+          to='/stdclb'
           icon={<IoPeopleOutline />}
           description='Club'
         />
@@ -37,7 +37,7 @@ export default function LandingSidebar() {
           description='Calendar'
         />
         <LinkSidebar
-          to='#Student'
+          to='/event'
           icon={<IoCheckboxOutline />}
           description='Event'
         />
