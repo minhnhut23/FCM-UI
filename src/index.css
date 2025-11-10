@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+@layer base {
+  a.active {
+    @apply font-bold text-orange-500;
+  }
+}
 
 @theme {
   --default-font-family: 'Inter', sans-serif;

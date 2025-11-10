@@ -1,20 +1,8 @@
-import { lazy, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+// App.jsx
+import { useEffect } from 'react';
+import { RouterProvider } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
-
-const Home = lazy(() => import('./pages/Home.jsx'));
-const AuthCallback = lazy(() => import('./pages/AuthCallback'));
-
-const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <Home />,
-  },
-  {
-    path: '/auth/callback',
-    element: <AuthCallback />,
-  },
-]);
+import { router } from './routes/Routes';
 
 export default function App() {
   const { token, refetchUser } = useAuth();
