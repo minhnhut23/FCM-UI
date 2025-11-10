@@ -21,6 +21,9 @@ const EventManage = lazy(
 const EventManageDetail = lazy(
   () => import('./pages/Admin/Management/Event/EventDetail')
 );
+const EventJoin = lazy(
+  () => import('./pages/Admin/Management/Event/EventJoin')
+);
 const EventDetail = lazy(() => import('./pages/Student/Event/EventDetail'));
 const ProfileStd = lazy(() => import('./pages/Student/ProfileStd'));
 const CreateClub = lazy(() => import('./components/Form/CreateClub'));
@@ -89,6 +92,10 @@ const router = createBrowserRouter([
       {
         path: '/event/evtdetail',
         element: <EventDetail />,
+      },
+      {
+        path: '/management/event/join',
+        element: <EventJoin />,
       },
     ],
   },
