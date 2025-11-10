@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'; */
 
 import { useVirtualizer } from '@tanstack/react-virtual';
 import React from 'react';
-import LandingPost from '../../components/common/LandingPost';
+import LandingPost from '../../components/common/LandingPosts';
 
 const dummyPosts = [
   // 1. Post không có ảnh

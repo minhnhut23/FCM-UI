@@ -1,51 +1,43 @@
-import { useState } from 'react';
-import ListLandingClub from '../../../../components/management/ListLandingClub';
-import ListPendingClub from '../../../../components/management/ListPendingClub';
-import ManagementFrame from '../../../../components/management/ManagementFrame';
+import { useEffect, useState } from 'react';
+import ClubInfo from '../../../../components/common/ClubInfo';
+import ClubListFrame from '../../../../components/common/ClubListFrame';
+import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
+import PendingClub from '../../../../components/management/Club/PendingClub';
+import { clubService } from '../../../../services/clubService';
 
 export default function ClubManage() {
   const [activeTab, setActiveTab] = useState('Active');
-  const CLUBS_DATA = [
-    {
-      id: 1,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      state: 'Active',
-      description:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 2,
-      avt: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop',
-      clubName: 'Tech Innovators',
-      members: 95,
-      state: 'Active',
-      description:
-        'A club for technology enthusiasts focusing on innovation and modern software development hong có nhớ hong có bíc cho nó dài.',
-    },
-    {
-      id: 3,
-      avt: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=100&h=100&fit=crop',
-      clubName: 'Art & Design Hub',
-      members: 74,
-      state: 'Active',
-      description:
-        'Creative minds collaborating on visual design, painting, and multimedia projects.',
-    },
-    {
-      id: 4,
-      avt: 'https://images.unsplash.com/photo-1515169067865-5387ec356754?w=100&h=100&fit=crop',
-      clubName: 'Sports United',
-      members: 203,
-      state: 'Active',
-      description:
-        'Encouraging teamwork and sportsmanship through football, volleyball, and other activities.',
-    },
-  ];
+  const [clubs, setClubs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchClubs = async () => {
+      try {
+        const data = await clubService.fetchAllClubs();
+
+        // lấy dữ liệu của api
+        if (Array.isArray(data)) {
+          setClubs(data);
+        } else {
+          console.error('Unexpected data structure:', data);
+        }
+      } catch (err) {
+        setError(err.message || 'Không thể kết nối đến máy chủ.');
+        console.error('Error fetching clubs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchClubs();
+  }, []);
+  if (loading) return <p className='p-4 text-center'>Loading clubs...</p>;
+  if (error)
+    return <p className='p-4 text-center text-red-500'>Error: {error}</p>;
   // Lọc dữ liệu
-  const activeClubs = CLUBS_DATA.filter(club => club.state === 'Active');
-  const pendingClubs = CLUBS_DATA.filter(club => club.state === 'Pending');
+  const activeClubs = clubs.filter(club => club.status === 'ACTIVE');
+  const pendingClubs = clubs.filter(club => club.status === 'PENDING');
   return (
     <ManagementFrame
       title='Club Managememt'
@@ -56,9 +48,15 @@ export default function ClubManage() {
       onTabChange={setActiveTab}
     >
       {activeTab === 'Active' ? (
-        <ListLandingClub clubs={activeClubs}></ListLandingClub>
+        <ClubListFrame
+          clubs={activeClubs} // Sử dụng renderItem để hiển thị ClubInfo
+          renderItem={club => <ClubInfo club={club} />}
+        />
       ) : (
-        <ListPendingClub></ListPendingClub>
+        <ClubListFrame
+          clubs={pendingClubs} // Sử dụng renderItem để hiển thị PendingClub
+          renderItem={club => <PendingClub club={club} />}
+        />
       )}
     </ManagementFrame>
   );

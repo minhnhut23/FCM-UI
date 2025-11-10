@@ -1,4 +1,4 @@
-import ListEvent from '../../../components/management/ListEvent';
+import ListEvent from '../../../components/management/Event/ListEvent';
 
 export default function Event() {
   const TEST = [

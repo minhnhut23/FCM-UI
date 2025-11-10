@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import ListLandingClub from '../../components/management/ListLandingClub';
-import StdClubPage from '../../components/management/ManageStdClubState';
+import ListLandingClub from '../../../components/management/Club/ListLandingClubs';
+import StdClubPage from '../../../components/management/Member/ManageStdClubState';
 
 export default function StdClubsState() {
   // Dữ liệu mẫu
@@ -10,8 +10,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -19,8 +19,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -28,8 +28,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -37,8 +37,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -46,8 +46,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -55,8 +55,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
       clubName: 'Green Earth Club',
       members: 128,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'A student community promoting sustainable living and environmental awareness through green projects.',
     },
     {
@@ -64,8 +64,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop',
       clubName: 'Tech Innovators',
       members: 95,
-      state: 'Followed',
-      description:
+      status: 'Followed',
+      introduction:
         'A club for technology enthusiasts focusing on innovation and modern software development.',
     },
     {
@@ -73,8 +73,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=100&h=100&fit=crop',
       clubName: 'Art & Design Hub',
       members: 74,
-      state: 'Administered',
-      description:
+      status: 'Administered',
+      introduction:
         'Creative minds collaborating on visual design, painting, and multimedia projects.',
     },
     {
@@ -82,8 +82,8 @@ export default function StdClubsState() {
       avt: 'https://images.unsplash.com/photo-1515169067865-5387ec356754?w=100&h=100&fit=crop',
       clubName: 'Sports United',
       members: 203,
-      state: 'Joined',
-      description:
+      status: 'Joined',
+      introduction:
         'Encouraging teamwork and sportsmanship through football, volleyball, and other activities.',
     },
   ];
@@ -91,7 +91,7 @@ export default function StdClubsState() {
   // Hàm lọc dữ liệu theo trạng thái của tab
   const getFilteredEvents = tabKey => {
     // Lọc các sự kiện có 'status' khớp với 'tabKey'
-    return TEST.filter(club => club.state === tabKey);
+    return TEST.filter(club => club.status === tabKey);
   };
   // Định nghĩa nội dung cho mỗi Tab
   const tabContent = {

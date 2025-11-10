@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import ListEvent from '../../../../components/management/ListEvent';
-import ManagementFrame from '../../../../components/management/ManagementFrame';
+import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
+import ListEvent from '../../../../components/management/Event/ListEvent';
 // Dữ liệu mẫu
 const TEST = [
   {

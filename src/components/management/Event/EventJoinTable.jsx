@@ -1,4 +1,4 @@
-export default function StudentManageTable({ student }) {
+export default function EventJoinTable({ student }) {
   return (
     <div className='relative mb-3 w-64 rounded-b-lg px-3 py-3 shadow-md'>
       <div className='flex items-center'>

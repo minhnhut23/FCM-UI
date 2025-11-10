@@ -3,6 +3,14 @@ import { authService } from '../services/authService';
 import { userService } from '../services/userService';
 import { clearAuth, setToken, setUser } from '../slices/authSlice';
 import { useAppDispatch, useAppSelector } from './useRedux';
+// Define the User type
+/**
+ * @typedef {Object} User
+ * @property {string} id - The user's unique ID.
+ * @property {string} name - The user's name.
+ * @property {string} email - The user's email.
+ * @property {string} avatar - The user's avatar URL.
+ */
 
 export const authKeys = {
   all: ['auth'],
@@ -13,7 +21,7 @@ export const useAuth = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const { token, isAuthenticated } = useAppSelector(state => state.auth);
-
+  /** @type {import('react-query').UseQueryResult<User>} */
   const {
     data: user,
     isLoading,

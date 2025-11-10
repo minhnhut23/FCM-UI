@@ -1,11 +1,20 @@
-import Content from '../common/Content';
 import ListAvatar from '../gallery/ListAvatar';
+import Content from './Content';
 
-export default function ClubIntro() {
+export default function ClubIntro({ club }) {
+  const {
+    avtUrl,
+    backgroundUrl,
+    status,
+    name,
+    numberOfMember,
+    rule,
+    introduction,
+  } = club;
   return (
     <div className='mb-4 px-1'>
       <img
-        src='https://picsum.photos/600/300'
+        src={backgroundUrl}
         alt='Media'
         className='h-60 w-full rounded-t-lg object-cover'
       />
@@ -13,7 +22,7 @@ export default function ClubIntro() {
         {/* Header */}
         <div className='absolute -top-8 left-6'>
           <img
-            src='https://i.pravatar.cc/48'
+            src={avtUrl}
             alt='Avatar'
             className='h-26 w-26 rounded-full border-2 border-neutral-100'
           />
@@ -21,11 +30,13 @@ export default function ClubIntro() {
         <div className='ml-26 flex items-center justify-between space-x-2'>
           <div className='flex flex-col'>
             <div className='flex items-center justify-between'>
-              <p className='text-xl font-semibold'>CLB Lửa Chùa </p>
+              <p className='text-xl font-semibold'> {name} </p>
             </div>
             <div className='flex items-center'>
               <ListAvatar />
-              <span className='ml-1 text-xs text-gray-500'>XX members</span>
+              <span className='ml-1 text-xs text-gray-500'>
+                {numberOfMember} members
+              </span>
             </div>
           </div>
           {/* Button */}
@@ -40,15 +51,7 @@ export default function ClubIntro() {
         </div>
 
         {/* Content */}
-        <Content
-          description='Trong trường hợp nhóm này bị điều tra bởi các cơ quan trực thuộc bộ
-          công an, tôi khẳng định mình không liên quan tới nhóm này sdjfs
-          sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop adfhaop sdfjsld adfolh
-          ádfolhg ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg
-          ádfhaof àlhlaf alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf
-          alyfhgop adfhaop. sdfjsld adfolh ádfolhg ádfhaof àlhlaf alyfhgop
-          adfhaop.....'
-        />
+        <Content description={introduction} />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import {
 import PostGallery from '../gallery/PostGallery ';
 import Content from './Content';
 
-export default function LandingPost({ post }) {
+export default function LandingPosts({ post }) {
   return (
     <div className='rounded-lg p-6 shadow-md'>
       {/* Header */}
