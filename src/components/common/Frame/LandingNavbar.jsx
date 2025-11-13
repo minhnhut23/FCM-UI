@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { IoNotificationsOutline, IoSearchOutline } from 'react-icons/io5';
-import { useAuth } from '../../hooks/useAuth';
-import LoginButton from '../auth/LoginButton';
-import LogoutButton from '../auth/LogoutButton';
+import { useAuth } from '../../../hooks/useAuth';
+import LoginButton from '../../auth/LoginButton';
+import LogoutButton from '../../auth/LogoutButton';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();

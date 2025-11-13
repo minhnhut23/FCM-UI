@@ -1,4 +1,4 @@
-import Content from '../../common/Content';
+import Content from '../../common/Frame/Content';
 
 export default function ListEvent({ event }) {
   const { imgUrl, title, clubName, description, status } = event;

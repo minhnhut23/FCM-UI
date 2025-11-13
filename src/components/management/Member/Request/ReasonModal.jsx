@@ -24,7 +24,7 @@ export default function ReasonModal({ name, reason, isOpen, onClose }) {
             onClick={onClose}
             className='rounded-md bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-600'
           >
-            Đóng
+            Close
           </button>
         </div>
       </div>

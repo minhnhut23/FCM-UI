@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import PaginationComponent from '../../../../components/common/PaginationComponent';
+import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
 import StudentManageTable from '../../../../components/management/Member/StudentManageTable';
 
 export default function StudentManage() {
@@ -56,7 +56,7 @@ export default function StudentManage() {
       />
 
       {/* Cards grid */}
-      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3'>
         {currentStudents.map(student => (
           <StudentManageTable key={student.id} student={student} />
         ))}

@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'; */
 
 import { useVirtualizer } from '@tanstack/react-virtual';
 import React from 'react';
-import LandingPost from '../../components/common/LandingPosts';
+import LandingPosts from '../../components/common/Frame/LandingPosts';
 
 const dummyPosts = [
   // 1. Post không có ảnh
@@ -188,7 +188,7 @@ export default function Home() {
               }}
               data-index={vItem.index}
             >
-              <LandingPost key={post.id} post={post} />
+              <LandingPosts key={post.id} post={post} />
             </div>
           );
         })}

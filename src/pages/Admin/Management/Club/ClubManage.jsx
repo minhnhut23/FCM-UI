@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import ClubInfo from '../../../../components/common/ClubInfo';
-import ClubListFrame from '../../../../components/common/ClubListFrame';
+import ClubInfo from '../../../../components/common/Club/ClubInfo';
+import ClubListFrame from '../../../../components/common/Club/ClubListFrame';
 import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
 import PendingClub from '../../../../components/management/Club/PendingClub';
 import { clubService } from '../../../../services/clubService';
