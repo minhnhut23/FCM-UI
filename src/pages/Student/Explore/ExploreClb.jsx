@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import ClubIntro from '../../../components/common/Club/ClubIntro';
+import ClubIntro from '../../../components/common/ClubIntro';
 import ClubPost from '../../../components/explore/ClubPost';
 import { clubService } from '../../../services/clubService';
 

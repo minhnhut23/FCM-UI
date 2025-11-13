@@ -1,4 +1,4 @@
-import Content from '../../common/Frame/Content';
+import Content from '../../common/Content';
 import ListAvatar from '../../gallery/ListAvatar';
 
 export default function PendingClub({ club }) {
