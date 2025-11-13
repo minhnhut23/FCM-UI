@@ -1,4 +1,4 @@
-import ClubInfo from '../../common/Club/ClubInfo';
+import ClubInfo from '../../common/ClubInfo';
 
 export default function ListLandingClubs({ clubs }) {
   if (!clubs || clubs.length === 0) {

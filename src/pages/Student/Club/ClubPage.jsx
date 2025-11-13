@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import TabNavbar from '../../../club/TabNavbar';
 import TabRenderContent from '../../../club/TabRenderContent';
-import ClubIntro from '../../../components/common/Club/ClubIntro';
+import ClubIntro from '../../../components/common/ClubIntro';
 import { clubService } from '../../../services/clubService';
 
 export default function ClubPage() {
@@ -10,7 +10,7 @@ export default function ClubPage() {
   const { id } = useParams();
   // Tabs
   const [activeTab, setActiveTab] = useState('Post');
-  const tabs = ['Post', 'Members', 'Events', 'Fund', 'Vote'];
+  const tabs = ['Post', 'Members', 'Events', 'Fund'];
   const initialClubInfo = {
     id: null,
 

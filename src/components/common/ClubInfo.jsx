@@ -1,5 +1,5 @@
-import ListAvatar from '../../gallery/ListAvatar';
-import Content from '../Frame/Content';
+import ListAvatar from '../gallery/ListAvatar';
+import Content from './Content';
 
 export default function ClubInfo({ club }) {
   const {
