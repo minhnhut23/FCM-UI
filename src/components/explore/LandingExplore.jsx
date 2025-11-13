@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { clubService } from '../../services/clubService';
-import Content from '../common/Content';
+import Content from '../common/Frame/Content';
 
 export default function LandingExplore({ club, onClubClick }) {
   const {

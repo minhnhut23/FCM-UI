@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IoArrowBack, IoEllipsisVertical } from 'react-icons/io5';
-import PaginationComponent from '../../../../components/common/PaginationComponent';
+import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
 import EventJoinTable from '../../../../components/management/Event/EventJoinTable';
 
 export default function EventJoin() {
