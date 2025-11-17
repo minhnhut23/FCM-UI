@@ -1,4 +1,5 @@
-import LandingPost from '../components/common/LandingPosts';
+import LandingPosts from '../components/common/Frame/LandingPosts';
+
 // Component này nhận activeTab và TẤT CẢ dữ liệu cần thiết (posts, members, events, fund)
 export default function TabRenderContent({ activeTab, data }) {
   // Hàm render nội dung tab
@@ -8,7 +9,7 @@ export default function TabRenderContent({ activeTab, data }) {
         <div className='space-y-4'>
           {data.posts.map(singlePost => (
             // Gọi LandingPost cho TỪNG bài đăng
-            <LandingPost key={singlePost.id} post={singlePost} />
+            <LandingPosts key={singlePost.id} post={singlePost} />
           ))}
         </div>
       );

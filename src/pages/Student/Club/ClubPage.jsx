@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import TabNavbar from '../../../club/TabNavbar';
 import TabRenderContent from '../../../club/TabRenderContent';
-import ClubIntro from '../../../components/common/Club/ClubIntro';
+import ClubIntro from '../../../components/common/Club/ClubDetail.jsx';
 import { clubService } from '../../../services/clubService';
 
 export default function ClubPage() {

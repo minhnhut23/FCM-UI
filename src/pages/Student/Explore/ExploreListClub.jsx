@@ -14,7 +14,7 @@ export default function ExploreStd() {
   // Hàm giả định xử lý việc nhấp vào CLB
   const handleClubClick = useCallback(
     clubId => {
-      navigate(`/explore/clbpage/${clubId}`);
+      navigate(`/club/${clubId}`);
     },
     [navigate]
   );

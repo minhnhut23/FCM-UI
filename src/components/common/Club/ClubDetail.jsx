@@ -12,8 +12,28 @@ import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/Content';
 
 export default function ClubIntro({ club }) {
+  // State để quản lý việc hiển thị Dropdown
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null); // Ref để tham chiếu đến menu
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  // Hàm xử lý khi click ra ngoài menu
+  useEffect(() => {
+    const handleClickOutside = event => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+  if (!club) {
+    return null;
+  }
   const {
-    avtUrl,
+    avatarUrl,
     backgroundUrl,
     status,
     name,
@@ -39,23 +59,6 @@ export default function ClubIntro({ club }) {
       className: 'text-red-500 hover:bg-red-50',
     },
   ];
-  // State để quản lý việc hiển thị Dropdown
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef(null); // Ref để tham chiếu đến menu
-
-  // Hàm xử lý khi click ra ngoài menu
-  useEffect(() => {
-    const handleClickOutside = event => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   const handleAction = action => {
     console.log(`Action executed: ${action}`);
@@ -68,7 +71,7 @@ export default function ClubIntro({ club }) {
       // ... (Logic gọi API cho Unfollow/Manage)
     }
   };
-  const [showLeaveModal, setShowLeaveModal] = useState(false);
+
   const handleLeaveConfirm = async reason => {
     console.log('Xác nhận rời nhóm. Lý do:', reason);
 
@@ -80,6 +83,7 @@ export default function ClubIntro({ club }) {
     // 3. Đóng Modal
     setShowLeaveModal(false);
   };
+
   return (
     <div className='mb-4 px-1'>
       <img
@@ -91,12 +95,12 @@ export default function ClubIntro({ club }) {
         {/* Header */}
         <div className='absolute -top-8 left-6'>
           <img
-            src={avtUrl}
+            src={avatarUrl}
             alt='Avatar'
             className='h-26 w-26 rounded-full border-2 border-neutral-100'
           />
         </div>
-        <div className='ml-26 flex items-center justify-between space-x-2'>
+        <div className='ml-27 flex items-center justify-between space-x-2'>
           <div className='flex flex-col'>
             <div className='flex items-center justify-between'>
               <p className='text-xl font-semibold'> {name} </p>

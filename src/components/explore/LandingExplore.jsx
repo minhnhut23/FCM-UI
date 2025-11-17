@@ -1,32 +1,34 @@
 import { useState } from 'react';
 import { clubService } from '../../services/clubService';
 import Content from '../common/Frame/Content';
+import ListAvatar from '../gallery/ListAvatar';
 
 export default function LandingExplore({ club, onClubClick }) {
+  // Destructuring các thuộc tính cần thiết từ club
   const {
     id: clubId,
-    avtUrl,
-    backgroundUrl,
-    status,
+    avatarUrl,
     name,
     numberOfMember,
-    rule,
     introduction,
+    currentUserStatus, // Trạng thái tham gia hiện tại của người dùng
   } = club;
-  // Khởi tạo tạm thời là 'NOT_JOINED'
+
+  // === Hooks: Luôn gọi ở cấp cao nhất ===
   const [isJoining, setIsJoining] = useState(false);
-  // Thay thế 'NOT_JOINED' bằng club.currentUserStatus nếu API cung cấp
-  const [joinStatus, setJoinStatus] = useState('NOT_JOINED');
+  const [joinStatus, setJoinStatus] = useState(
+    currentUserStatus || 'NOT_JOINED'
+  );
+  // =====================================
 
   // Hàm xử lý khi nhấn nút Tham gia
-  const handleJoinClick = async () => {
+  const handleJoinClick = async e => {
+    e.stopPropagation();
     if (joinStatus !== 'NOT_JOINED' || isJoining) return;
 
     setIsJoining(true);
     try {
       await clubService.joinClub(clubId);
-
-      // Cập nhật UI thành 'PENDING'
       alert(`Yêu cầu tham gia CLB ${name} đã được gửi. Vui lòng chờ duyệt.`);
       setJoinStatus('PENDING');
     } catch (error) {
@@ -38,8 +40,10 @@ export default function LandingExplore({ club, onClubClick }) {
   };
 
   // Hàm xử lý khi nhấn nút Hủy yêu cầu
-  const handleCancelClick = async () => {
+  const handleCancelClick = async e => {
+    e.stopPropagation();
     if (!window.confirm('Bạn có chắc chắn muốn hủy yêu cầu tham gia?')) return;
+
     setIsJoining(true);
     try {
       await clubService.cancelJoinRequest(clubId);
@@ -52,77 +56,111 @@ export default function LandingExplore({ club, onClubClick }) {
       setIsJoining(false);
     }
   };
-  // Logic hiển thị nút hành động
+
+  // Logic hiển thị nút hành động Tham gia/Hủy/Thành viên
   const getActionButton = () => {
+    let text, bgColor, hoverColor, key;
+    let isDisabled = isJoining;
+
     if (joinStatus === 'PENDING') {
-      return (
-        <button
-          onClick={handleCancelClick} // Cho phép hủy yêu cầu
-          disabled={isJoining}
-          className='min-w-[100px] rounded-full bg-red-500 px-3 py-2 text-base text-white transition hover:bg-red-600 disabled:bg-gray-400'
-        >
-          {isJoining ? 'Đang hủy...' : 'Hủy Yêu cầu'}{' '}
-        </button>
-      );
-    }
-    if (joinStatus === 'ACTIVE') {
-      return (
-        <button
-          className='min-w-[100px] cursor-default rounded-full bg-green-500 px-3 py-2 text-base text-white'
-          disabled
-        >
-          Thành viên{' '}
-        </button>
-      );
+      text = isJoining ? 'Đang hủy...' : 'Hủy Yêu cầu';
+      bgColor = 'bg-red-100 text-red-600';
+      hoverColor = 'hover:bg-red-200';
+      key = 'pending-btn';
+    } else if (joinStatus === 'ACTIVE') {
+      text = 'Thành viên';
+      bgColor = 'bg-green-500 text-white';
+      hoverColor = 'cursor-default';
+      key = 'active-btn';
+      isDisabled = true;
+    } else {
+      // NOT_JOINED
+      text = isJoining ? 'Đang gửi...' : 'Tham gia';
+      bgColor = 'bg-blue-600 text-white';
+      hoverColor = 'hover:bg-blue-700';
+      key = 'join-btn';
     }
 
-    // Trường hợp mặc định: NOT_JOINED
+    const baseClasses = `min-w-[100px] rounded-full px-3 py-1.5 text-sm font-medium transition ${bgColor} ${hoverColor}`;
+    const disabledClasses =
+      isDisabled && joinStatus !== 'ACTIVE'
+        ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+        : '';
+
     return (
       <button
-        onClick={handleJoinClick} // Gọi API Tham gia
-        disabled={isJoining}
-        className='min-w-[100px] rounded-full bg-gray-200 px-3 py-2 text-base text-gray-700 transition hover:bg-gray-300 hover:text-black'
+        key={key}
+        onClick={
+          joinStatus === 'NOT_JOINED' ? handleJoinClick : handleCancelClick
+        }
+        disabled={isDisabled}
+        className={`${baseClasses} ${disabledClasses}`}
       >
-        {isJoining ? 'Requested' : 'Join'}
+        {text}
       </button>
     );
   };
+  // Kiểm tra dữ liệu an toàn trước khi destructure (Để tránh lỗi nếu 'club' là null)
+  if (!club) {
+    return null;
+  }
+
+  // === UI Component ===
   return (
     <div
-      className='mb-3 size-full cursor-pointer transition-shadow duration-200 hover:shadow-lg'
+      className='mb-4 cursor-pointer rounded-xl bg-white transition duration-200 ease-in-out hover:shadow-lg'
       onClick={() => onClubClick(clubId)}
     >
-      <div className='rounded-lg p-6 shadow-md'>
-        <div className='flex justify-between'>
-          <div>
-            {/* Header */}
-            <div className='flex items-start space-x-3'>
+      <div className='p-5'>
+        {/* CONTAINER CHUNG (Flexbox) */}
+        <div className='flex items-start justify-between'>
+          {/* LEFT: AVATAR, TÊN, SỐ TV, GIỚI THIỆU */}
+          <div className='flex flex-grow'>
+            {/* KHỐI AVATAR VÀ NỘI DUNG (Căn ngang) */}
+            <div className='flex flex-grow items-start space-x-4'>
+              {/* Avatar: Vuông to (h-20 w-20) */}
               <img
-                src={avtUrl || 'https://i.pravatar.cc/48'}
+                src={avatarUrl || 'https://i.pravatar.cc/80'}
                 alt='Avatar'
-                className='h-12 w-12 rounded-full border'
+                className='h-20 w-20 flex-shrink-0 rounded-lg border border-gray-200 object-cover shadow-md'
               />
-              <div className='flex-1'>
-                <div className='flex items-center justify-between'>
-                  <p className='font-semibold'>
-                    {name}
-                    <span className='font-normal text-gray-600'>• {name}</span>
-                  </p>
+
+              {/* Container Nội dung chính (Tên, Số thành viên, Giới thiệu) */}
+              <div className='flex min-w-0 flex-1 flex-col'>
+                {/* HÀNG TRÊN: Tên CLB và Nút Follow (Căn ngang) */}
+                <div className='flex items-start'>
+                  {/* Tên CLB & Số lượng thành viên */}
+                  <div className='flex min-w-0 flex-col pr-4'>
+                    <div className='flex items-center'>
+                      <p className='mr-2 truncate text-xl leading-snug font-bold text-gray-900 transition hover:text-blue-600'>
+                        {name}
+                      </p>
+
+                      {/* NÚT FOLLOW ĐẶT NGANG HÀNG VỚI TÊN CLB */}
+                      <button className='flex-shrink-0 px-1 py-1 text-sm font-medium text-blue-600 underline transition hover:text-blue-700'>
+                        Theo dõi
+                      </button>
+                    </div>
+                    <div className='flex items-center'>
+                      <ListAvatar />
+                      {/* Số lượng thành viên */}
+                      <span className='mt-0.5 text-sm text-gray-500'>
+                        {numberOfMember || 0} thành viên
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <p className='text-xs text-gray-500'>
-                  {numberOfMember} members
-                </p>
+
+                {/* Nội dung Giới thiệu */}
+                <div className='mt-2'>
+                  <Content description={introduction} />
+                </div>
               </div>
             </div>
-
-            {/* Content */}
-            <Content description={introduction} />
           </div>
-          {/* Action */}
-          <div className='flex flex-col items-center justify-around gap-3'>
-            <button className='min-w-[100px] rounded-full bg-gray-200 px-3 py-2 text-base text-gray-700 transition hover:bg-gray-300 hover:text-black'>
-              Follow
-            </button>
+
+          {/* RIGHT: NÚT THAM GIA (ACTION): Căn giữa theo chiều dọc */}
+          <div className='ml-4 flex flex-shrink-0 flex-col items-center justify-center self-center'>
             {getActionButton()}
           </div>
         </div>

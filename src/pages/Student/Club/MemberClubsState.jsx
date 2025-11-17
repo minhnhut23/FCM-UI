@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ListLandingClub from '../../../components/management/Club/ListLandingClubs';
-import StdClubPage from '../../../components/management/Member/ManageStdClubState';
+import StdClubPage from '../../../components/management/Member/ManageClubState';
 
 export default function StdClubsState() {
   // Dữ liệu mẫu

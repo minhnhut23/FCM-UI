@@ -1,5 +1,5 @@
 import LandingList from '../../components/profile/LandingList';
-import ProfileFrame from '../../components/profile/ProfileFrame';
+import ProfileFrame from '../../components/profile/ProfileDetailFrame';
 
 export default function ProfileStd() {
   return (

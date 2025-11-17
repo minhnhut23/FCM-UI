@@ -16,7 +16,7 @@ export default function CreateClub() {
   };
 
   const fileInputRef = useRef(null);
-  const backgroundInputRef = useRef(null);
+
   const [clubForm, setClubForm] = useState(initialClubForm);
   const [uploading, setUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -128,11 +128,12 @@ export default function CreateClub() {
         onSubmit={handleSubmit}
         className='w-full max-w-3xl rounded-lg bg-white p-6 shadow-lg sm:p-8'
       >
-        <a href='#' className='text-sm text-blue-600 hover:underline'>
+        <a href='/stdclb' className='text-sm text-blue-600 hover:underline'>
           ← Back to Clubs
         </a>
 
         <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-800'>
+          {' '}
           Create new CLUB
         </h1>
 
