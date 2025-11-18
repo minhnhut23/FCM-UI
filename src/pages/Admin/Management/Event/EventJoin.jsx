@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { IoArrowBack, IoEllipsisVertical } from 'react-icons/io5';
+import { IoEllipsisVertical } from 'react-icons/io5';
 import PaginationComponent from '../../../../components/common/PaginationComponent';
-import EventJoinTable from '../../../../components/management/StudentManageTable';
+import RollbackButton from '../../../../components/common/RollbackButton';
+import EventJoinTable from '../../../../components/management/EventJoinTable';
 
 export default function EventJoin() {
-  // Create fake data (replace with API data if needed)
+  // Fake data
   const students = Array.from({ length: 120 }, (_, i) => ({
     id: i + 1,
     name: 'Tên sinh viên',
@@ -14,36 +15,27 @@ export default function EventJoin() {
 
   const [page, setPage] = useState(1);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const itemsPerPage = 36;
 
-  // Pagination logic
+  const itemsPerPage = 36;
   const totalPages = Math.ceil(students.length / itemsPerPage);
+
   const start = (page - 1) * itemsPerPage;
   const currentStudents = students.slice(start, start + itemsPerPage);
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen(prev => !prev);
-  };
+  const toggleDropdown = () => setIsDropdownOpen(prev => !prev);
 
   return (
-    <div className='p-4'>
-      {/* Rollback Button */}
-      <div className=''>
-        <button
-          className='flex items-center gap-2 rounded-lg px-2 py-1 text-sm transition-transform hover:scale-105 hover:bg-gray-200'
-          onClick={() => (window.location.href = '/management/event')}
-        >
-          <IoArrowBack className='h-5 w-5' />
-          Back to event
-        </button>
-      </div>
+    <div className='flex flex-col gap-6 p-4 pb-10'>
+      {/* Rollback button */}
+      <RollbackButton
+        onClick={() => (window.location.href = '/management/event')}
+        label='Back to event'
+      />
 
-      {/* Header, Search, Buttons... */}
-      <div
-        className='mb-3 flex items-center justify-between px-2 py-3'
-        style={{ minHeight: '80px' }}
-      >
+      {/* Header */}
+      <div className='mb-3 flex items-center justify-between px-2 py-3'>
         <h1 className='text-2xl font-semibold'>Event participant list</h1>
+
         <div className='relative'>
           <button
             className='rounded-lg px-3 py-1 text-sm'
@@ -51,6 +43,7 @@ export default function EventJoin() {
           >
             <IoEllipsisVertical className='h-5 w-5' />
           </button>
+
           {isDropdownOpen && (
             <div className='absolute right-0 mt-2 w-48 rounded-md bg-white shadow-lg'>
               <ul className='py-1'>
@@ -78,27 +71,21 @@ export default function EventJoin() {
         />
       </div>
 
-      {/* Pagination */}
+      {/* Top Pagination */}
       <PaginationComponent
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
 
-      {/* Cards grid */}
-      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+      {/* 3-column grid list */}
+      <div className='grid grid-cols-1 place-items-center gap-6 px-2 sm:grid-cols-2 lg:grid-cols-3'>
         {currentStudents.map(student => (
           <EventJoinTable key={student.id} student={student} />
         ))}
-        {/* Add placeholders to maintain consistent grid spacing */}
-        {Array.from({ length: itemsPerPage - currentStudents.length }).map(
-          (_, index) => (
-            <div key={`placeholder-${index}`} className='h-12 w-12'></div>
-          )
-        )}
       </div>
 
-      {/* Pagination: use your reusable component */}
+      {/* Bottom Pagination → now sits right under list */}
       <PaginationComponent
         page={page}
         totalPages={totalPages}
