@@ -31,6 +31,12 @@ const AcceptClub = lazy(
   () => import('./pages/Admin/Management/Club/AcceptClub')
 );
 const StdClubsState = lazy(() => import('./pages/Student/StdClubsState'));
+const ReportManage = lazy(
+  () => import('./pages/Admin/Management/Report/ReportManage')
+);
+const FeedbackManage = lazy(
+  () => import('./pages/Admin/Management/Feedback/FeedbackManage')
+);
 
 const router = createBrowserRouter([
   {
@@ -96,6 +102,14 @@ const router = createBrowserRouter([
       {
         path: '/management/event/join',
         element: <EventJoin />,
+      },
+      {
+        path: '/management/report',
+        element: <ReportManage />,
+      },
+      {
+        path: '/management/event/feedback',
+        element: <FeedbackManage />,
       },
     ],
   },
