@@ -75,13 +75,23 @@ export default function ClubIntro({ club }) {
   const handleLeaveConfirm = async reason => {
     console.log('Xác nhận rời nhóm. Lý do:', reason);
 
-    // 1. Thực hiện gọi API Rời nhóm tại đây
-    // Ví dụ: await fetch(`/api/clubs/${id}/leave`, { method: 'POST', body: JSON.stringify({ reason }) });
+    try {
+      // 1. Thực hiện gọi API Rời nhóm
+      // await clubService.leaveClub(clubId, reason); // 2. Cập nhật UI (thông báo thành công và có thể tải lại dữ liệu CLB/chuyển hướng)
 
-    // 2. Cập nhật UI (tải lại dữ liệu CLB hoặc chuyển hướng)
-
-    // 3. Đóng Modal
-    setShowLeaveModal(false);
+      alert(`Bạn đã rời khỏi CLB ${name} thành công.`); // **TODO:** Tải lại dữ liệu CLB hoặc chuyển hướng người dùng
+      // Ví dụ: window.location.reload();
+    } catch (error) {
+      console.error('Lỗi khi rời CLB:', error);
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Rời CLB thất bại. Vui lòng thử lại.';
+      alert(`Thao tác thất bại: ${errorMessage}`);
+    } finally {
+      // 3. Đóng Modal
+      setShowLeaveModal(false);
+    }
   };
 
   return (

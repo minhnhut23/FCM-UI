@@ -16,7 +16,8 @@ const MemberRequests = lazy(
   () => import('../pages/Student/Manager/MemberRequests')
 );
 const CreateClub = lazy(() => import('../pages/Student/CreateClub'));
-const ProfileStd = lazy(() => import('../pages/Student/ProfileStd'));
+const ProfileStd = lazy(() => import('../pages/Student/Profile/ProfileStd'));
+const EditProfile = lazy(() => import('../pages/Student/Profile/EditProfile'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
 );
@@ -33,6 +34,7 @@ export const studentRoutes = {
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/:id/member/requests', element: <MemberRequests /> },
     { path: 'profile', element: <ProfileStd /> },
+    { path: 'profile/edit', element: <EditProfile /> },
     { path: 'form/createclub', element: <CreateClub /> },
     { path: 'stdclb', element: <StdClubsState /> },
   ],

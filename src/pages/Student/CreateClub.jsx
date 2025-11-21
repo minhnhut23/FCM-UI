@@ -1,8 +1,8 @@
 import { CheckCircle } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
-import ClubAvatar from '../../components/form/CreateClub/ClubAvatar';
 import MemberInputList from '../../components/form/CreateClub/MemberInputList';
 import SignaturePad from '../../components/form/CreateClub/SignaturePad';
+import InputAvatar from '../../components/gallery/InputAvatar';
 
 export default function CreateClub() {
   const initialClubForm = {
@@ -138,8 +138,8 @@ export default function CreateClub() {
         </h1>
 
         {/* Avatar Upload */}
-        <div className='mb-8 flex justify-center'>
-          <ClubAvatar
+        <div className='mb-8 flex items-center gap-6 rounded-lg p-4'>
+          <InputAvatar
             label=''
             currentUrl={clubForm.avatarUrl}
             inputRef={fileInputRef}
@@ -147,6 +147,14 @@ export default function CreateClub() {
             handleClick={handleClick}
             uploading={uploading}
           />
+          {/* Thông tin mặc định của Trưởng CLB */}
+          <div>
+            <h2 className='text-lg font-semibold text-gray-700'>
+              Tên sinh viên{' '}
+              <span className='font-light text-blue-600'>• President</span>
+            </h2>
+            <p className='text-sm text-gray-500'>CE000000</p>
+          </div>
         </div>
 
         {/* Main Inputs */}

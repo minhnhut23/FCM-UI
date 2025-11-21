@@ -91,11 +91,13 @@ export const useAuth = () => {
   const refreshToken = () => {
     refreshMutation.mutate();
   };
+  const userRole = user?.role || 'guest';
 
   return {
     user,
     token,
     isAuthenticated,
+    userRole,
     isLoading: isLoading || logoutMutation.isLoading,
     error,
     login,

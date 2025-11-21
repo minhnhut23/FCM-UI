@@ -12,7 +12,7 @@ export default function ClubInfo({ club, onClubClick }) {
     introduction,
   } = club;
 
-  // Logic hiển thị nút hành động (Tương tự LandingExplore, nhưng đơn giản hơn)
+  // Logic hiển thị nút hành động
   const getActionButton = () => {
     let text = 'Join';
     let bgColor = 'bg-blue-600';
@@ -32,7 +32,11 @@ export default function ClubInfo({ club, onClubClick }) {
       bgColor = 'bg-gray-400';
       hoverColor = 'cursor-default';
     }
-
+    if (status === 'ACTIVE') {
+      text = 'Active';
+      bgColor = 'bg-green-500';
+      hoverColor = 'cursor-default';
+    }
     return (
       <button
         // onClick={() => handleActionButtonClick(clubId, status)} // Nếu có hàm xử lý cụ thể
