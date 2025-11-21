@@ -1,14 +1,20 @@
 import PropTypes from 'prop-types';
 
-function FilterButtons({ filter, onFilterChange, options }) {
+function FilterButtons({
+  filter,
+  onFilterChange,
+  options,
+  className,
+  buttonClassName,
+}) {
   return (
-    <div className='mb-4 flex gap-4'>
+    <div className={`flex gap-4 ${className || ''}`}>
       {options.map(option => (
         <button
           key={option.value}
-          className={`rounded-2xl px-4 py-2 text-sm font-medium transition-colors ${
+          className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
             filter === option.value ? 'bg-orange-600 text-white' : 'bg-gray-200'
-          }`}
+          } ${buttonClassName || ''}`}
           onClick={() => onFilterChange(option.value)}
         >
           {option.label}
@@ -27,6 +33,8 @@ FilterButtons.propTypes = {
       label: PropTypes.string.isRequired,
     })
   ).isRequired,
+  className: PropTypes.string, // ✅ optional now
+  buttonClassName: PropTypes.string, // ✅ optional now
 };
 
 export default FilterButtons;

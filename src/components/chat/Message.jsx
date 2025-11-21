@@ -3,7 +3,7 @@ export default function Message({ avatar, name, message }) {
     <div className='pt-2'>
       <div className='flex w-full items-center space-x-3 rounded-lg p-3'>
         <img
-          src={`${avatar}`}
+          src={avatar}
           alt='Avatar'
           className='h-10 w-10 rounded-full border border-black'
         />

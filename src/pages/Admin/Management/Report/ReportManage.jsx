@@ -13,22 +13,18 @@ export default function ReportManage() {
     role: i % 2 === 0 ? 'Comment' : 'Post',
     status: i % 3 === 0 ? 'Unprocessed' : 'Imported',
   }));
-
   const [filter, setFilter] = useState('All');
   const [page, setPage] = useState(1);
-  const itemsPerPage = 36;
-
+  const itemsPerPage = 4;
   const filteredReports =
     filter === 'All'
       ? reports
       : reports.filter(report => report.status === filter);
-
   const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
   const start = (page - 1) * itemsPerPage;
   const currentReports = filteredReports.slice(start, start + itemsPerPage);
-
   return (
-    <div className='p-4'>
+    <div className='px-4'>
       {/* Filter Buttons */}
       <FilterButtons
         filter={filter}
@@ -37,8 +33,9 @@ export default function ReportManage() {
           { value: 'All', label: 'All Reports' },
           { value: 'Unprocessed', label: 'Unprocessed Reports' },
         ]}
+        className='justify-start pb-6'
+        buttonClassName='px-8 py-2'
       />
-
       {/* Reports Grid */}
       <div className='grid grid-cols-1 gap-4'>
         {currentReports.map(report => (
@@ -52,7 +49,6 @@ export default function ReportManage() {
           />
         ))}
       </div>
-
       {/* Pagination */}
       <PaginationComponent
         page={page}
