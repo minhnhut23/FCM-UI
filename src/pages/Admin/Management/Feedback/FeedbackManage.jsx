@@ -1,44 +1,46 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PaginationComponent from '../../../../components/common/PaginationComponent';
 import RollbackButton from '../../../../components/common/RollbackButton';
 import FeedbackTicket from '../../../../components/management/FeedbackTicket';
 
 export default function FeedbackManage() {
+  const navigate = useNavigate();
+
   const reports = Array.from({ length: 120 }, (_, i) => ({
     id: i + 1,
     name: 'Tên sinh viên',
     code: 'CE' + String(i + 1).padStart(6, '0'),
     avatar: `https://i.pravatar.cc/48?img=${(i % 70) + 1}`,
   }));
+
   const [page, setPage] = useState(1);
   const itemsPerPage = 4;
   const totalPages = Math.ceil(reports.length / itemsPerPage);
   const start = (page - 1) * itemsPerPage;
   const currentReports = reports.slice(start, start + itemsPerPage);
+
   return (
     <div className='p-4'>
-      {/* Rollback button */}
       <RollbackButton
-        onClick={() => (window.location.href = '/management/event')}
+        onClick={() => navigate('/management/event')}
         label='Back to event'
       />
-      {/* Header */}
-      <div className='mb-3 flex items-center justify-between px-2 py-3'>
-        <h1 className='text-2xl font-semibold'>Feedback list:</h1>
-      </div>
-      {/* Feedback Table */}
+
+      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold'>Feedback list:</h1>
+
       <div className='grid grid-cols-1 gap-4'>
         {currentReports.map(report => (
           <FeedbackTicket
             key={report.id}
             student={report}
             onDetailClick={() =>
-              alert(`Viewing details for report ${report.id}`)
+              navigate(`/management/event/feedback/${report.id}`)
             }
           />
         ))}
       </div>
-      {/* Pagination */}
+
       <PaginationComponent
         page={page}
         totalPages={totalPages}

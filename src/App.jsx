@@ -37,6 +37,9 @@ const ReportManage = lazy(
 const FeedbackManage = lazy(
   () => import('./pages/Admin/Management/Feedback/FeedbackManage')
 );
+const DetailFeedbackManage = lazy(
+  () => import('./pages/Admin/Management/Feedback/DetailFeedbackManage')
+);
 
 const router = createBrowserRouter([
   {
@@ -110,6 +113,10 @@ const router = createBrowserRouter([
       {
         path: '/management/event/feedback',
         element: <FeedbackManage />,
+      },
+      {
+        path: '/management/event/feedback/:id',
+        element: <DetailFeedbackManage />,
       },
     ],
   },
