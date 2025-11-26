@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { IoReload } from 'react-icons/io5';
 import { useAuth } from '../../hooks/useAuth';
 import GoogleIcon from '../icons/GoogleIcon';
 
@@ -12,7 +12,7 @@ export default function LoginButton({ className = '', disabled = false }) {
       className={`inline-flex w-full items-center justify-center gap-3 rounded-lg border border-stone-300 bg-white px-6 py-3 text-sm font-medium text-stone-900 shadow-sm transition-all duration-200 hover:bg-stone-50 hover:shadow-md focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 focus:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${className} `}
     >
       {isLoading ? (
-        <Loader2 className='h-5 w-5 animate-spin' />
+        <IoReload className='h-5 w-5 animate-spin' />
       ) : (
         <GoogleIcon />
       )}

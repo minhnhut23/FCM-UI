@@ -1,20 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IoNotificationsOutline, IoSearchOutline } from 'react-icons/io5';
 import { useAuth } from '../../hooks/useAuth';
-import LoginButton from '../auth/LoginButton';
 import LogoutButton from '../auth/LogoutButton';
+import ProfileButton from './ProfileButton';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen(prev => !prev);
-  };
+  const toggleDropdown = () => setIsDropdownOpen(prev => !prev);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = event => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <nav className='flex py-3'>
-      <div className='relative w-2/3 px-6'>
+      {/* Search bar */}
+      <div className='relative w-3/4 px-6'>
         <button
           type='button'
           className='tap:scale-95 absolute inset-y-0 right-2 flex items-center pr-10 hover:scale-105 hover:text-blue-600'
@@ -28,31 +39,30 @@ export default function LandingNavbar() {
           className='w-full rounded-full border border-gray-300 bg-white py-3 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
         />
       </div>
-      <div className='flex w-1/3 justify-center pr-4'>
-        {isAuthenticated ? (
-          <div className='relative flex items-center'>
-            <button className='tap:scale-95 pr-4 transition-colors duration-300 hover:scale-105 hover:text-blue-300'>
-              <IoNotificationsOutline className='h-7 w-7' />
-            </button>
-            <div className='relative'>
-              <img
-                src={user?.avatar || 'https://i.pravatar.cc/100'}
-                alt='Avatar'
-                className='h-12 w-12 cursor-pointer rounded-full border border-black'
-                onClick={toggleDropdown}
-              />
-              {isDropdownOpen && (
-                <div className='absolute right-0 mt-2 w-48 rounded-md bg-white shadow-lg'>
-                  <div className='py-1'>
-                    <LogoutButton className='w-full px-4 py-2 text-left' />
-                  </div>
-                </div>
-              )}
+
+      {/* Notification + Avatar */}
+      <div className='flex w-1/4 items-center justify-between'>
+        {/* Notification button on the left */}
+        <button className='tap:scale-95 pr-4 transition-colors duration-300 hover:scale-105 hover:text-orange-500'>
+          <IoNotificationsOutline className='h-7 w-7' />
+        </button>
+
+        {/* Avatar + Dropdown */}
+        <div className='relative px-6' ref={dropdownRef}>
+          <img
+            src={user?.avatar || 'https://i.pravatar.cc/100'}
+            alt='Avatar'
+            className='h-12 w-12 cursor-pointer rounded-full border border-black'
+            onClick={toggleDropdown}
+          />
+          {isDropdownOpen && (
+            <div className='absolute right-0 mt-2 w-48 rounded-md bg-white shadow-lg'>
+              {' '}
+              <ProfileButton className='w-full px-4 py-2 text-left' />{' '}
+              <LogoutButton className='w-full px-4 py-2 text-left' />{' '}
             </div>
-          </div>
-        ) : (
-          <LoginButton className='w-sm hover:cursor-pointer' />
-        )}
+          )}
+        </div>
       </div>
     </nav>
   );
