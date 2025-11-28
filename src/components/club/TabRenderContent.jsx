@@ -1,4 +1,5 @@
-import LandingPosts from '../components/common/Frame/LandingPosts';
+import LandingPosts from '../common/Frame/LandingPosts';
+import FundDashboard from '../fund/FundDashboard';
 
 // Component này nhận activeTab và TẤT CẢ dữ liệu cần thiết (posts, members, events, fund)
 export default function TabRenderContent({ activeTab, data }) {
@@ -13,7 +14,12 @@ export default function TabRenderContent({ activeTab, data }) {
           ))}
         </div>
       );
-
+    case 'Fund':
+      return (
+        <div className='space-y-4'>
+          <FundDashboard></FundDashboard>
+        </div>
+      );
     default:
       return (
         <div className='p-4 text-center text-gray-500'>

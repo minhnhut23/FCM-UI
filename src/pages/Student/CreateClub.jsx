@@ -1,8 +1,9 @@
 import { CheckCircle } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import MemberInputList from '../../components/form/CreateClub/MemberInputList';
 import SignaturePad from '../../components/form/CreateClub/SignaturePad';
 import InputAvatar from '../../components/gallery/InputAvatar';
+import { clubService } from '../../services/clubService';
 
 export default function CreateClub() {
   const initialClubForm = {
@@ -10,7 +11,7 @@ export default function CreateClub() {
     introduction: '',
     purpose: '',
     rule: '',
-    plan: '',
+    file: '',
     avatarUrl: '',
     backgroundUrl: '',
   };
@@ -21,12 +22,17 @@ export default function CreateClub() {
   const [uploading, setUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  const [initialMembers, setInitialMembers] = useState([
-    { id: Date.now(), studentCode: '', role: 'president' },
-    { id: Date.now() + 1, studentCode: '', role: 'member' },
-  ]);
+  const [initialMembers, setInitialMembers] = useState(
+    useMemo(
+      () => [
+        { id: Date.now(), studentCode: '', role: '' },
+        { id: Date.now() + 1, studentCode: '', role: '' },
+      ],
+      []
+    )
+  );
 
-  const signatureCanvasRef = useRef(null);
+  const signaturePadRef = useRef(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
   const showTemporaryMessage = useCallback((message, isError = false) => {
@@ -67,6 +73,13 @@ export default function CreateClub() {
   };
 
   const handleRemoveMember = idToRemove => {
+    if (initialMembers.length <= 2) {
+      showTemporaryMessage(
+        'Cannot remove. The application requires a minimum of two initial members besides the President (e.g., Vice President and Secretary).',
+        true
+      );
+      return;
+    }
     setInitialMembers(prev => prev.filter(member => member.id !== idToRemove));
   };
 
@@ -77,15 +90,69 @@ export default function CreateClub() {
       )
     );
   };
+  const dataURLtoFile = (dataurl, filename) => {
+    const arr = dataurl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  };
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
-    let signatureBase64 = null;
-    if (signatureAvailable) {
-      const canvas = signatureCanvasRef.current;
-      signatureBase64 = canvas.toDataURL('image/png');
+    const canvas = signaturePadRef.current;
+
+    // --- 1. Validation & Canvas Check ---
+    if (!signatureAvailable) {
+      showTemporaryMessage(
+        'Signature of the Club President is required.',
+        true
+      );
+      setUploading(false);
+      return;
     }
 
+    if (!canvas) {
+      showTemporaryMessage(
+        'Error: Signature pad element is not initialized. Please try reloading the page.',
+        true
+      );
+      setUploading(false);
+      return;
+    }
+
+    // --- 2. Lấy và chuyển chữ ký thành File ---
+    let signatureFile = null;
+    try {
+      const signatureBase64 = canvas.toDataURL('image/png');
+      signatureFile = dataURLtoFile(signatureBase64, 'signature.png');
+    } catch (error) {
+      console.error('Error generating signature file:', error);
+      showTemporaryMessage('Error processing signature.', true);
+      setUploading(false);
+      return;
+    }
+
+    if (!signatureFile || signatureFile.size === 0) {
+      showTemporaryMessage('Signature file is empty. Please sign again.', true);
+      setUploading(false);
+      return;
+    }
+    // --- Validation ---
+    // if (!clubForm.ruleFile || !clubForm.planFile) {
+    //     showTemporaryMessage('Vui lòng upload File Quy Tắc và File Kế Hoạch.', true);
+    //     setUploading(false);
+    //     return;
+    // }
+    // if (!signatureAvailable || !signatureCanvasRef.current) {
+    //     showTemporaryMessage('Vui lòng ký tên của Chủ tịch CLB.', true);
+    //     setUploading(false);
+    //     return;
+    // }
     const membersData = initialMembers
       .filter(m => m.studentCode.trim() !== '')
       .map(m => ({
@@ -93,33 +160,58 @@ export default function CreateClub() {
         roleId: m.role,
       }));
 
-    const formData = {
-      name: clubForm.name,
-      introduction: clubForm.introduction,
-      purpose: clubForm.purpose,
-      rule: clubForm.rule,
-      plan: clubForm.plan,
-      membersJson: JSON.stringify(membersData),
-      avatarFile: clubForm.avatarFile ? clubForm.avatarFile.name : null,
-      backgroundFile: clubForm.backgroundFile
-        ? clubForm.backgroundFile.name
-        : null,
-      signature: signatureBase64,
-      files: null,
-    };
+    // 1. Tạo FormData
+    const formData = new FormData();
 
-    console.log('Payload:', formData);
-    setSuccessMessage(
-      'Đơn đăng ký CLB đã được ghi nhận thành công! (Kiểm tra console)'
-    );
-    setTimeout(() => setSuccessMessage(''), 5000);
+    // Thêm các trường text
+    formData.append('name', clubForm.name);
+    formData.append('introduction', clubForm.introduction);
+    formData.append('purpose', clubForm.purpose);
+    formData.append('rule', clubForm.rule); // Rule (text)
+
+    // Thêm membersJson
+    formData.append('membersJson', JSON.stringify(membersData));
+
+    // Thêm avatarFile (tuỳ chọn)
+    if (clubForm.avatarFile) {
+      formData.append(
+        'avatarUrl',
+        clubForm.avatarFile,
+        clubForm.avatarFile.name
+      );
+    }
+
+    // Thêm chữ ký là hình ảnh
+    formData.append('signatureFile', signatureFile, signatureFile.name);
+
+    // Thêm files[] (Rule và Plan) - Bắt buộc
+    // Key phải là 'files[]' để API nhận array of files
+    // formData.append('files[]', clubForm.ruleFile, clubForm.ruleFile.name);
+    // formData.append('files[]', clubForm.planFile, clubForm.planFile.name);
+
+    // 2. Gọi API
+    try {
+      const response = await clubService.createClub(formData);
+      if (response.success) {
+        showTemporaryMessage(response.message, false);
+      } else {
+        showTemporaryMessage(
+          response.message || 'Có lỗi xảy ra khi gửi đề xuất.',
+          true
+        );
+      }
+    } catch (error) {
+      console.error('Submission error:', error);
+      showTemporaryMessage('Lỗi kết nối hoặc xử lý dữ liệu.', true);
+    } finally {
+      setUploading(false);
+    }
   };
 
   const textAreas = [
     { name: 'introduction', rows: 3, placeholder: 'Introduction (About club)' },
     { name: 'purpose', rows: 3, placeholder: 'Purpose (Club target)' },
     { name: 'rule', rows: 3, placeholder: 'Rule (Club regulations)' },
-    { name: 'plan', rows: 3, placeholder: 'Plan (Activity plan)' },
   ];
 
   return (
@@ -169,7 +261,6 @@ export default function CreateClub() {
             className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-gray-800 shadow-sm focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200'
             required
           />
-
           {textAreas.map(field => (
             <textarea
               key={field.name}
@@ -183,7 +274,6 @@ export default function CreateClub() {
               required
             />
           ))}
-
           {/* Members */}
           <MemberInputList
             members={initialMembers}
@@ -191,13 +281,12 @@ export default function CreateClub() {
             onRemoveMember={handleRemoveMember}
             onMemberChange={handleMemberChange}
           />
-
           {/* Signature */}
           <SignaturePad
+            ref={signaturePadRef}
             onSignatureChange={handleSignatureStatusChange}
             onSuccessMessage={showTemporaryMessage}
           />
-
           {/* Success message */}
           {successMessage && (
             <div className='fixed right-4 bottom-4 z-50 flex items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
@@ -205,7 +294,6 @@ export default function CreateClub() {
               {successMessage}
             </div>
           )}
-
           {/* Submit button */}
           <div className='flex justify-end pt-8'>
             <button

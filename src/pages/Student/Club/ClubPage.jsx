@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import TabNavbar from '../../../club/TabNavbar';
-import TabRenderContent from '../../../club/TabRenderContent';
+import TabNavbar from '../../../components/club/TabNavbar';
+import TabRenderContent from '../../../components/club/TabRenderContent';
 import ClubIntro from '../../../components/common/Club/ClubDetail.jsx';
 import { clubService } from '../../../services/clubService';
 
@@ -13,7 +13,6 @@ export default function ClubPage() {
   const tabs = ['Post', 'Members', 'Events', 'Fund', 'Vote'];
   const initialClubInfo = {
     id: null,
-
     numberOfMember: 0,
     name: 'F-Code',
     introduction: 'Coder',

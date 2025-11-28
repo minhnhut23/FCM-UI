@@ -1,4 +1,3 @@
-// src/routes/adminRoutes.jsx
 import { lazy } from 'react';
 import LandingPage from '../layouts/LandingPage';
 import EventJoin from '../pages/Admin/Management/Event/EventJoin';
@@ -18,6 +17,7 @@ const StudentManage = lazy(
 const AcceptClub = lazy(
   () => import('../pages/Admin/Management/Club/AcceptClub')
 );
+const EventDetail = lazy(() => import('../pages/Student/Event/EventDetail'));
 
 export const adminRoutes = {
   path: '/management',
@@ -26,6 +26,7 @@ export const adminRoutes = {
     { path: 'club', element: <ClubManage /> },
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail', element: <EventManageDetail /> },
+    { path: 'event/evtdetail', element: <EventDetail /> },
     { path: 'student', element: <StudentManage /> },
     { path: 'acceptclub', element: <AcceptClub /> },
     {

@@ -160,13 +160,9 @@ export default function EditProfileDetail({ initialProfileData }) {
 
   return (
     <div className='mx-auto max-w-4xl'>
-      <div className='mb-3 rounded-xl bg-white p-6 shadow-xl'>
-        <h1 className='mb-6 border-b pb-3 text-3xl font-extrabold text-blue-700'>
-          Chỉnh Sửa Profile
-        </h1>
-
+      <div className='mb-3 rounded-xl bg-white p-6'>
         {/* KHỐI TRÊN */}
-        <div className='mb-6 flex flex-col items-center gap-6 border-b pb-6 sm:flex-row sm:items-start'>
+        <div className='mb-6 flex flex-col items-center gap-6 pb-6 sm:flex-row sm:items-start'>
           {/* Avatar */}
           <div className='relative h-32 w-32 flex-shrink-0'>
             <InputAvatar
@@ -191,8 +187,8 @@ export default function EditProfileDetail({ initialProfileData }) {
                 type='text'
                 value={profile.nickname ?? ''}
                 onChange={handleChange('nickname')}
-                placeholder='Biệt danh'
-                className='-m-1 w-full max-w-full border-b border-gray-200 p-1 text-xl font-normal text-gray-600 transition hover:border-blue-500 focus:border-blue-500 focus:outline-none sm:w-auto'
+                placeholder='Nickname'
+                className='-m-1 w-full max-w-full border-gray-200 p-1 text-xl font-normal text-gray-600 transition hover:border-blue-500 focus:border-blue-500 focus:outline-none sm:w-auto'
               />
             </div>
 
@@ -220,7 +216,7 @@ export default function EditProfileDetail({ initialProfileData }) {
 
           {/* Major */}
           <InputField
-            label='Chuyên Ngành'
+            label='Major'
             value={profile.major}
             onChange={handleChange('major')}
             placeholder='Ví dụ: Công nghệ thông tin'
@@ -229,7 +225,7 @@ export default function EditProfileDetail({ initialProfileData }) {
 
           {/* Birthday */}
           <InputField
-            label='Ngày Sinh'
+            label='Date of Birth'
             value={profile.birthday}
             onChange={handleChange('birthday')}
             placeholder='YYYY-MM-DD'
@@ -254,7 +250,11 @@ export default function EditProfileDetail({ initialProfileData }) {
                     className='form-radio h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500'
                   />
                   <span className='ml-2'>
-                    {g === 'male' ? 'Nam' : g === 'female' ? 'Nữ' : 'Khác'}
+                    {g === 'male'
+                      ? 'Male'
+                      : g === 'female'
+                        ? 'Female'
+                        : 'Other'}
                   </span>
                 </label>
               ))}
@@ -267,13 +267,9 @@ export default function EditProfileDetail({ initialProfileData }) {
           <button
             onClick={handleSave}
             disabled={isSaving || uploading}
-            className='min-w-[150px] rounded-lg bg-blue-600 px-8 py-3 text-lg font-semibold text-white shadow-lg shadow-blue-500/50 transition duration-300 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none'
+            className='min-w-[150px] rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-500/50 transition duration-300 hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none'
           >
-            {isSaving
-              ? 'Đang lưu...'
-              : uploading
-                ? 'Đang xử lý ảnh...'
-                : 'Lưu Thay Đổi'}
+            {isSaving ? 'Saving...' : uploading ? 'Loading...' : 'Save Changes'}
           </button>
         </div>
       </div>

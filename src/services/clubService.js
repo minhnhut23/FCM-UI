@@ -43,4 +43,14 @@ export const clubService = {
     // object có chứa trường 'content' là mảng
     return response.data.content || [];
   },
+  // 7. fetch role CLB
+  fetchRole: async () => {
+    const response = await get('/clubs/roles');
+    return response.data || [];
+  },
+  // 7. fetch role CLB
+  createClub: async data => {
+    const response = await get('/create-club', data);
+    return response.data || [];
+  },
 };

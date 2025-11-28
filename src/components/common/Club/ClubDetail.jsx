@@ -6,8 +6,8 @@ import {
   IoExitOutline,
   IoNotificationsOutline,
 } from 'react-icons/io5';
-import DropdownMenu from '../../../club/DropdownMenu';
-import LeavePopup from '../../../club/LeavePopup';
+import DropdownMenu from '../../club/DropdownMenu';
+import LeavePopup from '../../club/LeavePopup';
 import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/Content';
 
