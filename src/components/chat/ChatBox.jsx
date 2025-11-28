@@ -37,7 +37,7 @@ export default function ChatBox() {
   const filteredMessages =
     filter === 'Group' ? messages.filter(m => m.type === 'group') : messages;
   return (
-    <div className='b-white rounded-xl p-4 shadow-lg'>
+    <div className='z-0 rounded-xl bg-white p-4 shadow-lg'>
       <div className='flex justify-center p-4 text-3xl font-bold'>Chat</div>
       {/* Search bar */}
       <div className='relative'>
