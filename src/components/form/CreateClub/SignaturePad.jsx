@@ -1,11 +1,11 @@
 import { Download } from 'lucide-react';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-export default forwardRef(function SignaturePad(
-  { onSignatureChange, onSuccessMessage },
-  ref // Ref này được truyền từ component cha (CreateClub)
-) {
-  const signatureCanvasRef = useRef(null);
+export default function SignaturePad({
+  onSignatureChange,
+  onSuccessMessage,
+  signatureCanvasRef,
+}) {
   const [isDrawing, setIsDrawing] = useState(false);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
@@ -151,4 +151,4 @@ export default forwardRef(function SignaturePad(
       </div>
     </div>
   );
-});
+}

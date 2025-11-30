@@ -1,106 +1,65 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ListLandingClub from '../../../components/management/Club/ListLandingClubs';
 import StdClubPage from '../../../components/management/Member/ManageClubState';
+import { clubService } from '../../../services/clubService';
 
-export default function StdClubsState() {
-  // Dữ liệu mẫu
-  const TEST = [
-    {
-      id: 1,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 14,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 13,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 12,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 11,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 15,
-      avt: 'https://images.unsplash.com/photo-1502720705749-3cfa19b2b3c7?w=100&h=100&fit=crop',
-      clubName: 'Green Earth Club',
-      members: 128,
-      status: 'Joined',
-      introduction:
-        'A student community promoting sustainable living and environmental awareness through green projects.',
-    },
-    {
-      id: 2,
-      avt: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop',
-      clubName: 'Tech Innovators',
-      members: 95,
-      status: 'Followed',
-      introduction:
-        'A club for technology enthusiasts focusing on innovation and modern software development.',
-    },
-    {
-      id: 3,
-      avt: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=100&h=100&fit=crop',
-      clubName: 'Art & Design Hub',
-      members: 74,
-      status: 'Administered',
-      introduction:
-        'Creative minds collaborating on visual design, painting, and multimedia projects.',
-    },
-    {
-      id: 4,
-      avt: 'https://images.unsplash.com/photo-1515169067865-5387ec356754?w=100&h=100&fit=crop',
-      clubName: 'Sports United',
-      members: 203,
-      status: 'Joined',
-      introduction:
-        'Encouraging teamwork and sportsmanship through football, volleyball, and other activities.',
-    },
-  ];
+export default function MemberClubsState() {
   const [activeTab, setActiveTab] = useState('Joined');
-  // Hàm lọc dữ liệu theo trạng thái của tab
-  const getFilteredEvents = tabKey => {
-    // Lọc các sự kiện có 'status' khớp với 'tabKey'
-    return TEST.filter(club => club.status === tabKey);
-  };
-  // Định nghĩa nội dung cho mỗi Tab
-  const tabContent = {
-    Joined: getFilteredEvents('Joined'),
+  const [clubData, setClubData] = useState({
+    Joined: [],
+    Followed: [],
+    Administered: [],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    Followed: getFilteredEvents('Followed'),
-    Administered: getFilteredEvents('Administered'),
-  };
+  useEffect(() => {
+    const fetchClubs = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        // Fetch đồng thời tất cả các danh sách
+        const [joinedRes, followedRes, adminRes] = await Promise.all([
+          clubService.joinedClub(),
+          clubService.followedClub(),
+          clubService.administeredClub(),
+        ]);
 
+        setClubData({
+          Joined: joinedRes.data,
+          Followed: followedRes.data,
+          Administered: adminRes.data,
+        });
+      } catch (err) {
+        setError('Không thể tải dữ liệu CLB. Vui lòng thử lại.');
+        console.error('Fetch Clubs Error:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchClubs();
+  }, []);
+
+  // Định nghĩa nội dung cho mỗi Tab (Sử dụng dữ liệu từ state)
+  const tabContent = useMemo(
+    () => ({
+      Joined: clubData.Joined,
+      Followed: clubData.Followed,
+      Administered: clubData.Administered,
+    }),
+    [clubData]
+  );
+
+  // Kiểm tra trạng thái Loading và Error
+  if (error) {
+    return (
+      <div className='mx-auto max-w-6xl rounded-lg bg-red-100 p-8 text-center text-red-700 shadow-md'>
+        <p className='text-xl font-bold'>Lỗi tải dữ liệu!</p>
+        <p className='mt-2'>{error}</p>
+      </div>
+    );
+  }
   return (
     <StdClubPage
       tabs={Object.keys(tabContent)}

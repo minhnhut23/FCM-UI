@@ -50,7 +50,21 @@ export const clubService = {
   },
   // 7. fetch role CLB
   createClub: async data => {
-    const response = await get('/create-club', data);
+    const response = await post('/clubs/create', data);
+    return response.data || [];
+  },
+  // 8. fetch join CLB
+  joinedClub: async () => {
+    const response = await get('/clubs/my');
+    return response.data || [];
+  },
+  // 7. fetch follow CLB
+  followedClub: async () => {
+    const response = await get('/clubs/me/followed-clubs');
+    return response.data || [];
+  },
+  administeredClub: async () => {
+    const response = await get('/clubs/my-managed');
     return response.data || [];
   },
 };

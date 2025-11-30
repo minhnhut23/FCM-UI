@@ -101,6 +101,7 @@ export default function EditProfileDetail({ initialProfileData }) {
     Object.entries(dataToSave).forEach(([key, value]) => {
       if (value !== undefined) {
         form.append(key, value);
+        console.log('Dữ liệu gửi đi  ', key, ' ==== ', value);
       }
     });
 

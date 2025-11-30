@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 // Dữ liệu giả lập
 const MOCK_DATA = {
@@ -54,8 +54,9 @@ const formatCurrency = amount => {
 export default function FundDashboard() {
   const [data] = useState(MOCK_DATA);
   const navigate = useNavigate();
+  const { id } = useParams();
   const handleClick = useCallback(() => {
-    navigate(`/fund/QR`);
+    navigate(`/fund/QR/${id}`);
   }, [navigate]);
   // Tính toán các giá trị phái sinh
   const calculatedData = useMemo(() => {

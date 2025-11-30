@@ -13,6 +13,7 @@ export default function EditProfile() {
     try {
       const data = await userService.getCurrentUser();
       setProfileData(data);
+      console.log(data);
     } catch (err) {
       console.error('Lỗi khi tải Profile:', err);
       setError('Không thể tải thông tin profile.');
