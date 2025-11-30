@@ -26,8 +26,8 @@ export default function ListFrame({ list }) {
   return (
     <div className='mb-4'>
       {' '}
-      <h2 className='mb-3 text-lg font-semibold'>{list}</h2>
-      <div className='flex items-center gap-3'>
+      <h2 className='mb-3 p-4 text-lg font-semibold'>{list}</h2>
+      <div className='flex items-center justify-center'>
         {/* Nút trái */}
         <button
           onClick={handlePrev}

@@ -1,0 +1,70 @@
+import { del, get, post, put } from '../utils/api';
+export const clubService = {
+  // LẤY DANH SÁCH YÊU CẦU THAM GIA (
+  fetchJoinRequests: async clubId => {
+    // Giả định API GET danh sách yêu cầu tham gia
+    const response = await get(`/clubs/${clubId}/members?status=PENDING`);
+    // Giả định API trả về mảng dữ liệu yêu cầu
+    return response.data.content;
+  },
+  // 1. Tham gia CLB
+  joinClub: async clubId => {
+    // POST /api/clubs/{clubId}/members/join
+    await post(`/clubs/${clubId}/members/join`);
+    // API trả về 201 CREATED. Không cần trả về dữ liệu.
+  },
+  // 2. Huỷ yêu cầu tham gia CLB
+  cancelJoinRequest: async clubId => {
+    // DELETE /api/clubs/{clubId}/members/cancel
+    await del(`/clubs/${clubId}/members/cancel`);
+    // API trả về 204 NO_CONTENT. Không cần trả về dữ liệu.
+  },
+  // 3. Đồng ý yêu cầu tham gia CLB
+  acceptMember: async (clubId, memberId) => {
+    // PUT /api/clubs/{clubId}/members/{memberId}/accept
+    const response = await put(`/clubs/${clubId}/members/${memberId}/accept`);
+    // API trả về 200 SUCCESS + chuỗi message
+    return response.data;
+  },
+  // 4. TỪ CHỐI YÊU CẦU THAM GIA CLB
+  rejectMember: async (clubId, memberId) => {
+    // PUT /api/clubs/{clubId}/members/{memberId}/reject
+    const response = await put(`/clubs/${clubId}/members/${memberId}/reject`);
+    return response.data;
+  },
+  // 5. fetch chi tiết CLB
+  fetchClubDetails: async clubId => {
+    const response = await get(`/clubs/${clubId}`);
+    return response.data;
+  },
+  // 6. fetch danh sách CLB
+  fetchAllClubs: async () => {
+    const response = await get('/clubs');
+    // object có chứa trường 'content' là mảng
+    return response.data.content || [];
+  },
+  // 7. fetch role CLB
+  fetchRole: async () => {
+    const response = await get('/clubs/roles');
+    return response.data || [];
+  },
+  // 7. fetch role CLB
+  createClub: async data => {
+    const response = await post('/clubs/create', data);
+    return response.data || [];
+  },
+  // 8. fetch join CLB
+  joinedClub: async () => {
+    const response = await get('/clubs/my');
+    return response.data || [];
+  },
+  // 7. fetch follow CLB
+  followedClub: async () => {
+    const response = await get('/clubs/me/followed-clubs');
+    return response.data || [];
+  },
+  administeredClub: async () => {
+    const response = await get('/clubs/my-managed');
+    return response.data || [];
+  },
+};
