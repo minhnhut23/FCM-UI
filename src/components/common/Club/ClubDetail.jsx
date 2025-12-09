@@ -291,7 +291,7 @@ export default function ClubIntro({ club }) {
         show={showLeaveModal}
         onClose={() => setShowLeaveModal(false)}
         onConfirm={handleLeaveConfirm}
-        isSubmitting={isLeaving} // 💡 THÊM PROP MỚI
+        isSubmitting={isLeaving}
       />
     </div>
   );

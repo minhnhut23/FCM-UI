@@ -43,7 +43,7 @@ export const studentRoutes = {
     { path: 'explore/clbpage/:id', element: <ExploreClb /> },
     { path: 'event', element: <Event /> },
     { path: 'form/createevt', element: <CreateEvent /> },
-    { path: 'event/evtdetail', element: <EventDetail /> },
+    { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/listjoin', element: <ListStudentJoin /> },
     { path: 'event/checkattend', element: <CheckAttend /> },
     { path: 'club/:id', element: <ClubPage /> },

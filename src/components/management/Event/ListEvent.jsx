@@ -1,12 +1,46 @@
+import { useNavigate } from 'react-router';
 import Content from '../../common/Frame/Content';
 
 export default function ListEvent({ event }) {
-  const { imgUrl, title, clubName, description, status } = event;
+  const navigate = useNavigate();
+  const { images, name, introduction, status, id } = event;
+
+  // Lấy URL hình ảnh đầu tiên, nếu không có thì dùng placeholder
+  const imgUrl =
+    images && images.length > 0
+      ? images[0].imageUrl
+      : 'https://picsum.photos/600/300';
+
+  // 💡 Sửa lỗi tham chiếu description: giờ dùng introduction
+  const descriptionToShow = introduction;
+
+  // Hàm tạo màu sắc và text cho status
+  const getStatusStyle = status => {
+    switch (status) {
+      case 'ACTIVE':
+        return 'bg-green-100 text-green-700 hover:bg-green-200';
+      case 'ENDED':
+        return 'bg-red-100 text-red-700 hover:bg-red-200';
+      case 'PENDING':
+        return 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200';
+      default:
+        return 'bg-gray-200 text-gray-700 hover:bg-gray-300';
+    }
+  };
+
+  const statusStyle = getStatusStyle(status);
+  // ID sự kiện để chuyển hướng
+
+  console.log('Event ID:', id);
+  const handleEventClick = () => {
+    // Chuyển hướng đến URL chi tiết sự kiện: /events/{eventId}
+    navigate(`/event/detail/${id}`);
+  };
   return (
-    <div className='mb-4'>
+    <div className='mb-4' onClick={handleEventClick}>
       <img
-        src={imgUrl || 'https://picsum.photos/600/300'}
-        alt={title}
+        src={imgUrl}
+        alt={name}
         className='h-60 w-full rounded-t-lg object-cover'
       />
 
@@ -14,18 +48,18 @@ export default function ListEvent({ event }) {
         {/* Header */}
         <div className='flex items-center justify-between space-x-2'>
           <div className='flex items-center justify-between'>
-            <p className='text-xl font-semibold'>
-              {title}
-              <span className=''> - {clubName}</span>
-            </p>
+            <p className='text-xl font-semibold'>{name}</p>
           </div>
-          {/* Button */}
-          <button className='min-w-[100px] rounded-full bg-gray-200 px-3 py-2 text-base text-gray-700 transition hover:bg-gray-300 hover:text-black'>
+          {/* Button Status */}
+          <button
+            className={`min-w-[100px] rounded-full px-3 py-2 text-base transition ${statusStyle}`}
+          >
             {status}
           </button>
         </div>
         {/* Content */}
-        <Content description={description} />
+
+        <Content description={descriptionToShow} />
       </div>
     </div>
   );
