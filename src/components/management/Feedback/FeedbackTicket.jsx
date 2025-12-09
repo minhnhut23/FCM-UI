@@ -13,7 +13,7 @@ export default function FeedbackTicket({ student, onDetailClick }) {
         </div>
       </div>
       <button
-        className='rounded-3xl bg-neutral-200 px-4 py-2 text-sm hover:bg-neutral-400 hover:text-white'
+        className='rounded-3xl bg-gray-200 px-4 py-2 text-sm duration-100 hover:bg-gray-400 hover:font-medium hover:text-white'
         onClick={onDetailClick}
       >
         Details

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import PaginationComponent from '../../../../../components/common/Frame/PaginationComponent';
 import RollbackButton from '../../../../../components/common/Frame/RollbackButton';
 import FeedbackTicket from '../../../../../components/management/Feedback/FeedbackTicket';
@@ -27,7 +27,9 @@ export default function FeedbackManage() {
         label='Back to event'
       />
 
-      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold'>Feedback list:</h1>
+      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
+        Feedback list:
+      </h1>
 
       <div className='grid grid-cols-1 gap-4'>
         {currentReports.map(report => (
