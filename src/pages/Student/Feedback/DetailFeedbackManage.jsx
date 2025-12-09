@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IoStar, IoStarHalf, IoStarOutline } from 'react-icons/io5';
+import { IoStar, IoStarOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
 import Collapsible from '../../../components/common/Frame/Collapsible';
 import EditSaveButton from '../../../components/common/Frame/EditSaveButton';
@@ -7,14 +7,12 @@ import RollbackButton from '../../../components/common/Frame/RollbackButton';
 
 export default function DetailFeedbackManage() {
   const { id } = useParams();
-
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [rating, setRating] = useState(4.5);
   const [comment, setComment] = useState(
     `Lorem ipsum dolor sit amet, consectetuer adipiscing elit...`
   );
-
   const student = {
     avatar: 'https://i.pravatar.cc/100?img=5',
     name: 'Tên sinh viên',
@@ -25,11 +23,9 @@ export default function DetailFeedbackManage() {
     if (isEditing) {
       // When clicking "Save"
       setIsSaving(true);
-
       try {
         // Simulate API call or replace with your real save logic
         await new Promise(resolve => setTimeout(resolve, 1500));
-
         console.log('Saved rating:', rating);
         console.log('Saved comment:', comment);
       } finally {
@@ -41,36 +37,31 @@ export default function DetailFeedbackManage() {
       setIsEditing(true);
     }
   };
-
   const renderStars = ratingValue => {
     const fullStars = Math.floor(ratingValue);
-    const hasHalfStar = ratingValue % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+    const emptyStars = 5 - fullStars;
     return (
-      <div className='flex gap-1 text-yellow-500'>
+      <div className='flex gap-1 text-yellow-400'>
         {[...Array(fullStars)].map((_, i) => (
           <IoStar key={`full-${i}`} />
         ))}
-        {hasHalfStar && <IoStarHalf key='half' />}
         {[...Array(emptyStars)].map((_, i) => (
           <IoStarOutline key={`empty-${i}`} />
         ))}
       </div>
     );
   };
-
   return (
     <div className='p-4'>
       <RollbackButton
-        onClick={() => (window.location.href = '/management/event/feedback')}
+        onClick={() => (window.location.href = '/event/feedback')}
         label='Back to feedback list'
       />
-      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
+      <h1 className='mb-3 pt-8 text-2xl font-semibold text-gray-800'>
         Feedback Detail Page
       </h1>
-
       {/* 🎓 Student Info Plate */}
-      <div className='my-6 flex items-center justify-between gap-4 rounded-xl'>
+      <div className='my-6 flex items-center justify-between gap-4'>
         <div className='flex items-center gap-4'>
           <img
             src={student.avatar}
@@ -90,14 +81,13 @@ export default function DetailFeedbackManage() {
           onToggle={handleToggleEdit}
         />
       </div>
-
       {/* ⭐ Feedback Ratings */}
       <div className='space-y-8'>
         <div>
           <p className='mb-3 text-lg font-semibold text-gray-700'>
             How satisfied are you with the organization of the event?
           </p>
-          <div className='flex gap-1 text-3xl text-yellow-500'>
+          <div className='flex gap-1 text-3xl text-yellow-400'>
             {isEditing
               ? [...Array(5)].map((_, i) => (
                   <button
@@ -112,10 +102,24 @@ export default function DetailFeedbackManage() {
           </div>
         </div>
       </div>
-
       {/* 📝 Student Feedback Text */}
       <div className='mt-8'>
-        <p className='mb-3 text-lg font-semibold text-gray-700'>Feedback</p>
+        <p className='mb-3 text-lg font-semibold text-gray-700'>
+          Which event would you like to have next?
+        </p>
+        {isEditing ? (
+          <textarea
+            value={comment}
+            onChange={e => setComment(e.target.value)}
+            className='w-full rounded-lg border border-gray-300 bg-gray-100 p-2'
+            rows={6}
+          />
+        ) : (
+          <Collapsible text={comment} />
+        )}
+      </div>
+      <div className='mt-8'>
+        <p className='mb-3 text-lg font-semibold text-gray-700'>Others</p>
         {isEditing ? (
           <textarea
             value={comment}

@@ -17,6 +17,9 @@ const StdClubsState = lazy(
 const FeedbackManage = lazy(
   () => import('../pages/Student/Feedback/FeedbackManage')
 );
+const DetailFeedbackManage = lazy(
+  () => import('../pages/Student/Feedback/DetailFeedbackManage')
+);
 
 const MemberRequests = lazy(
   () => import('../pages/Student/Manager/MemberRequests')
@@ -49,5 +52,6 @@ export const studentRoutes = {
     { path: 'form/createclub', element: <CreateClub /> },
     { path: 'stdclb', element: <StdClubsState /> },
     { path: 'event/feedback', element: <FeedbackManage /> },
+    { path: 'event/feedback/detail/:id', element: <DetailFeedbackManage /> },
   ],
 };

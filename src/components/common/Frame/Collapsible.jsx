@@ -5,7 +5,7 @@ export default function Collapsible({ text }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className='rounded-lg border border-gray-300 bg-gray-50 p-4 text-gray-700 shadow-sm transition-all duration-300'>
+    <div className='rounded-lg border border-gray-200 bg-gray-50 p-4 text-gray-600 shadow-sm transition-all duration-300'>
       <div
         className={`transition-all duration-300 ${
           expanded ? 'max-h-[400px] overflow-y-auto' : ''
