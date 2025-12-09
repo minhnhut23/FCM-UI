@@ -1,7 +1,7 @@
 import { IoStar, IoStarHalf, IoStarOutline } from 'react-icons/io5';
-import { useParams } from 'react-router-dom';
-import Collapsible from '../../../../components/common/Collapsible';
-import RollbackButton from '../../../../components/common/RollbackButton';
+import { useParams } from 'react-router';
+import Collapsible from '../../../../components/common/Frame/Collapsible';
+import RollbackButton from '../../../../components/common/Frame/RollbackButton';
 
 export default function DetailFeedbackManage() {
   const { id } = useParams();
@@ -42,14 +42,13 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
       </div>
     );
   };
-
   return (
     <div className='p-4'>
       <RollbackButton
         onClick={() => (window.location.href = '/management/event/feedback')}
         label='Back to feedback list'
       />
-      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold'>
+      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
         Feedback Detail Page
       </h1>
       {/* 🎓 Student Info Plate */}

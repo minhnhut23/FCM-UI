@@ -1,6 +1,6 @@
 // src/routes/index.jsx
 import { lazy } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router';
 import { adminRoutes } from './Admin';
 import { studentRoutes } from './Student';
 

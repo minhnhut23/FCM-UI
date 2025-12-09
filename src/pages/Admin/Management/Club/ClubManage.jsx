@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import ClubInfo from '../../../../components/common/Club/ClubItem';
+import ClubDetail from '../../../../components/common/Club/ClubDetail';
 import ClubListFrame from '../../../../components/common/Club/ClubListFrame';
 import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
 import PendingClub from '../../../../components/management/Club/PendingClub';
@@ -50,7 +50,7 @@ export default function ClubManage() {
       {activeTab === 'Active' ? (
         <ClubListFrame
           clubs={activeClubs} // Sử dụng renderItem để hiển thị ClubInfo
-          renderItem={club => <ClubInfo club={club} />}
+          renderItem={club => <ClubDetail club={club} />}
         />
       ) : (
         <ClubListFrame
