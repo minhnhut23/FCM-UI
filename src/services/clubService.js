@@ -53,6 +53,7 @@ export const clubService = {
     const response = await post('/clubs/create', data);
     return response.data || [];
   },
+
   // 8. fetch join CLB
   joinedClub: async () => {
     const response = await get('/clubs/my');
@@ -66,5 +67,37 @@ export const clubService = {
   administeredClub: async () => {
     const response = await get('/clubs/my-managed');
     return response.data || [];
+  },
+  // API để Follow CLB
+  followClub: async clubId => {
+    const response = await post(`/clubs/${clubId}/follow`);
+    return response.data; // Trả về FollowerResponse
+  },
+
+  // API để Unfollow CLB
+  unfollowClub: async clubId => {
+    await del(`/clubs/${clubId}/unfollow`);
+    // Không trả về nội dung (ResponseEntity<Void>), chỉ cần xác nhận thành công
+  },
+  searchClubs: async keyword => {
+    if (!keyword) return [];
+    try {
+      const response = await get(`/clubs/search?keyword=${keyword}`);
+      // Giả định API trả về mảng CLB trực tiếp
+      return response.data;
+    } catch (error) {
+      console.error('Search API Error:', error);
+      throw error;
+    }
+  },
+  requestLeave: async (clubId, reason) => {
+    const requestBody = {
+      reason: reason,
+    };
+    const response = await post(
+      `/clubs/${clubId}/members/leave-clubs`,
+      requestBody
+    );
+    return response.data;
   },
 };

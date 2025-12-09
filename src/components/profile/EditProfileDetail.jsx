@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { userService } from '../../services/userService';
 import InputAvatar from '../gallery/InputAvatar';
 import InputField from './InputField';
@@ -46,6 +47,7 @@ export default function EditProfileDetail({ initialProfileData }) {
   const [uploading, setUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const fileInputRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (initialProfileData) {
@@ -124,6 +126,7 @@ export default function EditProfileDetail({ initialProfileData }) {
         type: 'success',
         text: `Cập nhật profile thành công! (${result.message})`,
       });
+      navigate('/profile');
     } catch (err) {
       setIsSaving(false);
       setStatusMessage({

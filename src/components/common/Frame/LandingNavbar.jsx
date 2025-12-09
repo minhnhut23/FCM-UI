@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { IoSearchOutline } from 'react-icons/io5';
 
 import { useAuth } from '../../../hooks/useAuth';
 import LoginButton from '../../auth/LoginButton';
 import LogoutButton from '../../auth/LogoutButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
 import ProfileButton from './ProfileButton';
+import SearchClubBar from './SearchClubBar';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();
@@ -27,21 +27,7 @@ export default function LandingNavbar() {
   return (
     <nav className='flex items-center py-3'>
       {/* Search bar */}
-      <div className='relative w-2/3 px-6'>
-        <button
-          type='button'
-          className='tap:scale-95 absolute inset-y-0 right-2 flex items-center pr-10 hover:scale-105 hover:text-blue-600'
-        >
-          <IoSearchOutline className='h-5 w-5' />
-        </button>
-        <input
-          type='text'
-          name='search'
-          placeholder='Search for clubs, events, or users...'
-          className='w-full rounded-full border border-gray-300 bg-white py-3 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
-        />
-      </div>
-
+      <SearchClubBar />
       {/* Right section: notification + avatar OR login */}
       <div className='flex w-1/3 items-center justify-between'>
         {isAuthenticated ? (

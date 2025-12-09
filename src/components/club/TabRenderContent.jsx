@@ -1,3 +1,4 @@
+import VotePost from '../../pages/Student/Vote/VotePost';
 import LandingPosts from '../common/Frame/LandingPosts';
 import FundDashboard from '../fund/FundDashboard';
 
@@ -18,6 +19,12 @@ export default function TabRenderContent({ activeTab, data }) {
       return (
         <div className='space-y-4'>
           <FundDashboard></FundDashboard>
+        </div>
+      );
+    case 'Vote':
+      return (
+        <div className='mx-auto w-full max-w-sm'>
+          <VotePost></VotePost>
         </div>
       );
     default:

@@ -1,19 +1,21 @@
 import { useState } from 'react';
 
-export default function LeavePopup({ name, show, onClose, onConfirm }) {
-  // State để lưu trữ lý do rời nhóm
+export default function LeavePopup({
+  name,
+  show,
+  onClose,
+  onConfirm,
+  isSubmitting,
+}) {
   const [reason, setReason] = useState('');
-
+  const [isLeaving, setIsLeaving] = useState(false);
   // Nếu modal không được hiển thị, return null
   if (!show) {
     return null;
   }
 
   const handleConfirm = () => {
-    // Gọi hàm onConfirm từ component cha, truyền lý do đi kèm
     onConfirm(reason);
-    // Đặt lại lý do và đóng modal
-    setReason('');
   };
 
   return (
@@ -49,15 +51,17 @@ export default function LeavePopup({ name, show, onClose, onConfirm }) {
         <div className='flex justify-end space-x-3'>
           <button
             onClick={onClose}
+            disabled={isSubmitting}
             className='rounded-full bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-300'
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
+            disabled={isSubmitting}
             className='rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700'
           >
-            Leave group
+            {isSubmitting ? 'Leaving...' : 'Leave group'}
           </button>
         </div>
       </div>

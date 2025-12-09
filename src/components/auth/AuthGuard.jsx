@@ -2,7 +2,7 @@ import { useAuthGuard } from '../../hooks/useAuthGuard';
 
 export const AuthGuard = ({
   children,
-  redirectTo = '/login',
+  redirectTo = '/',
   fallback = <div>Checking authentication...</div>,
 }) => {
   const { isAuthenticated, isLoading } = useAuthGuard(redirectTo);

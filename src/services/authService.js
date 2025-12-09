@@ -14,4 +14,16 @@ export const authService = {
     const response = await post('/auth/refresh');
     return response.data;
   },
+  importStudents: async file => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await post('/student/import', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    return response.data; // backend trả về ImportResponse
+  },
 };

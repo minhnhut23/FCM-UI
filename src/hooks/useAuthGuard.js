@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from './useAuth';
 
-export const useAuthGuard = (redirectTo = '/login') => {
+export const useAuthGuard = (redirectTo = '/') => {
   const { isAuthenticated, isLoading, token } = useAuth();
   const navigate = useNavigate();
 
