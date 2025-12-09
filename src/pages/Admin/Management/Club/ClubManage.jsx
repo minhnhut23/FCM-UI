@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import ClubInfo from '../../../../components/common/Club/ClubItem';
 import ClubListFrame from '../../../../components/common/Club/ClubListFrame';
 import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
@@ -32,12 +33,21 @@ export default function ClubManage() {
 
     fetchClubs();
   }, []);
+  const navigate = useNavigate();
+  // Hàm giả định xử lý việc nhấp vào CLB
+  const handleClubClick = useCallback(
+    clubId => {
+      navigate(`/club/${clubId}`);
+    },
+    [navigate]
+  );
   if (loading) return <p className='p-4 text-center'>Loading clubs...</p>;
   if (error)
     return <p className='p-4 text-center text-red-500'>Error: {error}</p>;
   // Lọc dữ liệu
   const activeClubs = clubs.filter(club => club.status === 'ACTIVE');
   const pendingClubs = clubs.filter(club => club.status === 'PENDING');
+
   return (
     <ManagementFrame
       title='Club Managememt'
@@ -50,7 +60,9 @@ export default function ClubManage() {
       {activeTab === 'Active' ? (
         <ClubListFrame
           clubs={activeClubs} // Sử dụng renderItem để hiển thị ClubInfo
-          renderItem={club => <ClubInfo club={club} />}
+          renderItem={club => (
+            <ClubInfo club={club} onClubClick={handleClubClick} />
+          )}
         />
       ) : (
         <ClubListFrame

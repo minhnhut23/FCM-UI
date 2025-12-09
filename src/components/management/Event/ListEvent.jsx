@@ -1,10 +1,15 @@
 import { useNavigate } from 'react-router';
+import { useAuth } from '../../../hooks/useAuth';
 import Content from '../../common/Frame/Content';
 
 export default function ListEvent({ event }) {
   const navigate = useNavigate();
   const { images, name, introduction, status, id } = event;
-
+  const { userRole } = useAuth();
+  const isRole = roleToCheck => userRole === roleToCheck;
+  const isAdmin = isRole('admin');
+  const isStudent = isRole('student');
+  const isGuest = !userRole || isRole('guest');
   // Lấy URL hình ảnh đầu tiên, nếu không có thì dùng placeholder
   const imgUrl =
     images && images.length > 0
@@ -31,8 +36,16 @@ export default function ListEvent({ event }) {
   const statusStyle = getStatusStyle(status);
   // ID sự kiện để chuyển hướng
   const handleEventClick = () => {
-    // Chuyển hướng đến URL chi tiết sự kiện: /events/{eventId}
-    navigate(`/event/detail/${id}`);
+    if (isAdmin) {
+      navigate(`/management/event/detail/${id}`);
+      return;
+    } // 2. Vai trò Sinh viên hoặc Khách (chỉ xem)
+
+    if (isStudent || isGuest) {
+      navigate(`/event/detail/${id}`);
+      return;
+    }
+    navigate(`/`);
   };
   return (
     <div className='mb-4' onClick={handleEventClick}>

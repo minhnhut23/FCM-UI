@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { IoChatbubbles, IoChevronBack, IoPeople } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
-import PostGallery from '../../../components/gallery/PostGallery ';
+import PostGallery from '../../../components/gallery/PostGallery';
 import { eventService } from '../../../services/eventService';
 
 // Dữ liệu

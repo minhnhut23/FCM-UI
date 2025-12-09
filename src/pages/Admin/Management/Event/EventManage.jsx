@@ -27,57 +27,51 @@ export default function EventManage() {
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState(initialPaginationState);
   const currentPage = pagination.page;
+
   // --- HÀM TẢI DỮ LIỆU SỰ KIỆN ---
-  const fetchEvents = useCallback(
-    async (tabKey, pageNumber = 0) => {
-      setIsLoading(true);
-      setError(null);
+  const fetchEvents = useCallback(async (tabKey, pageNumber = 0) => {
+    setIsLoading(true);
+    setError(null);
+    if (pageNumber === 0) {
+      setEvents([]); // Xóa dữ liệu cũ khi chuyển tab/trở về trang 1
+    }
 
-      // ❌ KHÔNG XÓA setEvents([]) ở đây nếu bạn muốn tránh flicker khi chuyển trang
-      if (pageNumber === 0) {
-        setEvents([]); // Xóa dữ liệu cũ khi chuyển tab/trở về trang 1
+    try {
+      // Ánh xạ tabKey (Frontend) sang giá trị Status (Backend)
+      const status = STATUS_MAP[tabKey];
+
+      const response = await eventService.getEvents({
+        page: pageNumber, // Truyền số trang hiện tại
+        size: 10,
+        status: status,
+      });
+      let content = response.content || [];
+
+      // 🔥 Lọc lại theo tab (cứu UI dù backend lỗi)
+      if (status) {
+        content = content.filter(ev => ev.status === status);
       }
+      // ✅ Lấy danh sách sự kiện từ trường 'content'
+      setEvents(content || []);
 
-      try {
-        // Ánh xạ tabKey (Frontend) sang giá trị Status (Backend)
-        const status = STATUS_MAP[tabKey];
-
-        const response = await eventService.getEvents({
-          page: pageNumber, // Truyền số trang hiện tại
-          size: pagination.size,
-          status: status,
-        });
-        let content = response.content || [];
-
-        // 🔥 Lọc lại theo tab (cứu UI dù backend lỗi)
-        if (status) {
-          content = content.filter(ev => ev.status === status);
-        }
-        // ✅ Lấy danh sách sự kiện từ trường 'content'
-        setEvents(content || []);
-        console.error('List events (Status being fetched):', status);
-        // ✅ Lấy thông tin phân trang
-        setPagination({
-          page: response.number, // Số trang hiện tại
-          size: response.size, // Kích thước trang
-          totalPages: response.totalPages, // Tổng số trang
-          totalElements: response.totalElements, // Tổng số phần tử
-        });
-      } catch (err) {
-        console.error('Error fetching events:', err);
-        setError('Không thể tải danh sách sự kiện. Vui lòng thử lại.');
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [pagination.size]
-  );
+      // ✅ Lấy thông tin phân trang
+      setPagination({
+        page: response.number, // Số trang hiện tại
+        size: response.size, // Kích thước trang
+        totalPages: response.totalPages, // Tổng số trang
+        totalElements: response.totalElements, // Tổng số phần tử
+      });
+    } catch (err) {
+      console.error('Error fetching events:', err);
+      setError('Không thể tải danh sách sự kiện. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
   // --- EFFECT: Gọi API khi Tab thay đổi (Trở về trang 0) ---
   useEffect(() => {
-    // Luôn gọi API khi tab thay đổi, và reset về trang 0
     fetchEvents(activeTab, 0);
-  }, [activeTab]);
-
+  }, [activeTab, fetchEvents]);
   // --- HÀM XỬ LÝ CHUYỂN TRANG ---
   const handlePageChange = newPage => {
     // Gọi API với tab hiện tại và số trang mới

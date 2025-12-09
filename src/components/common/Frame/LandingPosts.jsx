@@ -5,7 +5,7 @@ import {
   IoShareSocialOutline,
 } from 'react-icons/io5';
 
-import PostGallery from '../../gallery/PostGallery ';
+import PostGallery from '../../gallery/PostGallery';
 import Content from './Content';
 
 export default function LandingPosts({ post }) {
