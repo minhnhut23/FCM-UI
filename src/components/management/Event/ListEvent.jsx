@@ -30,8 +30,6 @@ export default function ListEvent({ event }) {
 
   const statusStyle = getStatusStyle(status);
   // ID sự kiện để chuyển hướng
-
-  console.log('Event ID:', id);
   const handleEventClick = () => {
     // Chuyển hướng đến URL chi tiết sự kiện: /events/{eventId}
     navigate(`/event/detail/${id}`);

@@ -22,10 +22,10 @@ const ReportManage = lazy(
   () => import('../pages/Admin/Management/Report/ReportManage')
 );
 const FeedbackManage = lazy(
-  () => import('../pages/Admin/Management/Feedback/FeedbackManage')
+  () => import('../pages/Admin/Management/Feedback/Event/FeedbackManage')
 );
 const DetailFeedbackManage = lazy(
-  () => import('../pages/Admin/Management/Feedback/DetailFeedbackManage')
+  () => import('../pages/Admin/Management/Feedback/Event/DetailFeedbackManage')
 );
 
 export const adminRoutes = {
@@ -35,7 +35,7 @@ export const adminRoutes = {
     { path: 'club', element: <ClubManage /> },
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail', element: <EventManageDetail /> },
-    { path: 'event/evtdetail', element: <EventDetail /> },
+    { path: 'event/detail', element: <EventDetail /> },
     {
       path: 'event/join',
       element: <EventJoin />,

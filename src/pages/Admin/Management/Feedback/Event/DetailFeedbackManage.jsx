@@ -1,7 +1,7 @@
 import { IoStar, IoStarHalf, IoStarOutline } from 'react-icons/io5';
 import { useParams } from 'react-router-dom';
-import Collapsible from '../../../../components/common/Collapsible';
-import RollbackButton from '../../../../components/common/RollbackButton';
+import Collapsible from '../../../../../components/common/Frame/Collapsible';
+import RollbackButton from '../../../../../components/common/Frame/RollbackButton';
 
 export default function DetailFeedbackManage() {
   const { id } = useParams();
@@ -52,7 +52,7 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
       <h1 className='mb-3 px-2 py-3 text-2xl font-semibold'>
         Feedback Detail Page
       </h1>
-      {/* 🎓 Student Info Plate */}
+      {/* Student Info Plate */}
       <div className='my-6 flex items-center gap-4 rounded-xl'>
         <img
           src={student.avatar}
@@ -66,7 +66,7 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
           <span className='text-sm text-gray-500'>{student.code}</span>
         </div>
       </div>
-      {/* ⭐ Feedback Ratings */}
+      {/* Feedback Ratings */}
       <div className='space-y-8'>
         {feedbackRatings.map((item, index) => (
           <div key={index}>
@@ -79,7 +79,7 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
           </div>
         ))}
       </div>
-      {/* 📝 Student Feedback Text */}
+      {/* Student Feedback Text */}
       <div className='mt-8'>
         <p className='mb-3 text-lg font-semibold text-gray-800'>Feedback</p>
         <Collapsible text={student.feedback} />
