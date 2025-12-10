@@ -1,3 +1,4 @@
+// ApplicationFileInput.jsx (Đã sửa)
 import { FileText, Quote, X } from 'lucide-react';
 
 export default function ApplicationFileInput({
@@ -5,9 +6,16 @@ export default function ApplicationFileInput({
   currentFile,
   label,
   handleFileSelect,
+  isRuleTextFilled = false, // Prop được truyền từ CreateClub
 }) {
   const isFileSelected = !!currentFile;
   const requiredKeyword = fileType;
+
+  // 🚨 LOGIC MỚI: Định nghĩa khi nào file là BẮT BUỘC
+  const isRequired =
+    fileType === 'plan' // Plan File luôn bắt buộc
+      ? true
+      : fileType === 'rule' && !isRuleTextFilled; // Rule File chỉ bắt buộc nếu Rule Text rỗng
 
   return (
     <div className='mb-4'>
@@ -16,7 +24,8 @@ export default function ApplicationFileInput({
         className='mb-2 block flex items-center text-lg font-semibold text-gray-700'
       >
         <FileText size={20} className='mr-2 text-blue-500' /> {label}{' '}
-        <span className='text-red-500'>*</span>
+        {/* Chỉ hiển thị dấu * nếu file được coi là bắt buộc */}
+        {isRequired && <span className='text-red-500'>*</span>}
       </label>
       <input
         id={`${fileType}File`}
@@ -27,7 +36,10 @@ export default function ApplicationFileInput({
         accept='.pdf,.doc,.docx'
         onChange={e => handleFileSelect(e, fileType)}
         className='w-full cursor-pointer rounded-xl border border-gray-300 bg-gray-50 p-3 text-gray-800 shadow-sm file:mr-4 file:rounded-full file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100'
-        required
+        // 🚨 SỬ DỤNG LOGIC MỚI CHO HTML REQUIRED
+        required={isRequired}
+        // Xóa dòng onChange bị lặp lại
+        // onChange={e => handleFileSelect(e, fileType)}
       />
 
       {isFileSelected && (
@@ -38,7 +50,8 @@ export default function ApplicationFileInput({
           </div>
         </div>
       )}
-      {!isFileSelected && (
+      {/* 🚨 LOGIC MỚI: Chỉ hiển thị lỗi nếu file bắt buộc VÀ chưa được chọn */}
+      {!isFileSelected && isRequired && (
         <p className='mt-2 text-sm text-red-500'>
           <X size={16} className='mr-1 inline' /> File is required. Name must
           contain <Quote>{requiredKeyword}</Quote>.

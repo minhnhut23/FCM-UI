@@ -23,15 +23,19 @@ export const authService = {
   },
   importStudents: async file => {
     const formData = new FormData();
+    // 'file' là tên key mà backend của bạn mong đợi để nhận file
     formData.append('file', file);
 
-    const response = await post('/student/import', formData, {
+    // Gửi request POST đến endpoint '/student/import' với FormData
+    const response = await post('users/student/import', formData, {
       headers: {
+        // Quan trọng: Tự động thiết lập header này sẽ có boundary,
+        // nhưng việc khai báo rõ cũng không sai, đôi khi Axios/fetch tự làm
         'Content-Type': 'multipart/form-data',
       },
     });
 
-    return response.data; // backend trả về ImportResponse
+    return response.data; // backend trả về ImportResponse (hoặc danh sách sinh viên đã import)
   },
   exportStudentTemplate: async () => {
     // Giả định API là /users/student/export-template

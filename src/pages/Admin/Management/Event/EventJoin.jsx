@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { IoArrowBack, IoEllipsisVertical } from 'react-icons/io5';
+import { IoArrowBack } from 'react-icons/io5';
 import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
 import EventJoinTable from '../../../../components/management/Event/EventJoinTable';
+// Thêm icons cần thiết cho các nút hành động
+import { Download, FilePlus2 } from 'lucide-react';
 
 export default function EventJoin() {
   // Create fake data (replace with API data if needed)
@@ -13,63 +15,73 @@ export default function EventJoin() {
   }));
 
   const [page, setPage] = useState(1);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // const [isDropdownOpen, setIsDropdownOpen] = useState(false); // Loại bỏ state dropdown
   const itemsPerPage = 36;
+  const totalElements = students.length; // Tổng số lượng phần tử
 
   // Pagination logic
-  const totalPages = Math.ceil(students.length / itemsPerPage);
+  const totalPages = Math.ceil(totalElements / itemsPerPage);
   const start = (page - 1) * itemsPerPage;
   const currentStudents = students.slice(start, start + itemsPerPage);
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen(prev => !prev);
+  // const toggleDropdown = () => { ... } // Loại bỏ hàm toggleDropdown
+
+  // Giả lập các hàm xử lý Export/Import
+  const handleExport = (isTemplate = false) => {
+    const type = isTemplate ? 'Template' : 'Data';
+    alert(`Thực hiện Export ${type} danh sách tham gia sự kiện.`);
+  };
+
+  const handleImport = () => {
+    alert('Mở Modal Import Danh sách Tham gia...');
+    // Trong thực tế, bạn sẽ mở một Modal Import ở đây
   };
 
   return (
     <div className='p-4'>
-      {/* Rollback Button */}
-      <div className=''>
+      {/* Rollback Button (Giữ nguyên) */}
+      <div className='mb-4'>
         <button
           className='flex items-center gap-2 rounded-lg px-2 py-1 text-sm transition-transform hover:scale-105 hover:bg-gray-200'
           onClick={() => (window.location.href = '/management/event')}
         >
           <IoArrowBack className='h-5 w-5' />
-          Back to event
+          Quay lại Trang Chi tiết Sự kiện
         </button>
       </div>
 
-      {/* Header, Search, Buttons... */}
-      <div
-        className='mb-3 flex items-center justify-between px-2 py-3'
-        style={{ minHeight: '80px' }}
-      >
-        <h1 className='text-2xl font-semibold'>Event participant list</h1>
-        <div className='relative'>
+      {/* Header, Search, Buttons... (Sửa lại theo StudentManage) */}
+      <div className='mb-3 flex items-center justify-between px-2 py-3'>
+        {/* 💡 Thêm tổng số lượng vào tiêu đề */}
+        <h1 className='text-2xl font-semibold'>
+          Danh sách Tham gia Sự kiện ({totalElements})
+        </h1>
+        <div className='flex gap-2'>
+          {/* Nút Export template */}
           <button
-            className='rounded-lg px-3 py-1 text-sm'
-            onClick={toggleDropdown}
+            onClick={() => handleExport(true)}
+            className='flex items-center rounded-lg bg-gray-200 px-3 py-1 text-sm hover:bg-gray-300'
           >
-            <IoEllipsisVertical className='h-5 w-5' />
+            <Download size={14} className='mr-1' /> Export template
           </button>
-          {isDropdownOpen && (
-            <div className='absolute right-0 mt-2 w-48 rounded-md bg-white shadow-lg'>
-              <ul className='py-1'>
-                <li className='cursor-pointer px-4 py-2 hover:bg-gray-100'>
-                  Option 1
-                </li>
-                <li className='cursor-pointer px-4 py-2 hover:bg-gray-100'>
-                  Option 2
-                </li>
-                <li className='cursor-pointer px-4 py-2 hover:bg-gray-100'>
-                  Option 3
-                </li>
-              </ul>
-            </div>
-          )}
+          {/* Nút Export Data */}
+          <button
+            onClick={() => handleExport(false)}
+            className='flex items-center rounded-lg bg-gray-200 px-3 py-1 text-sm hover:bg-gray-300'
+          >
+            <Download size={14} className='mr-1' /> Export Data
+          </button>
+          {/* Nút Import */}
+          <button
+            onClick={handleImport}
+            className='flex items-center rounded-lg bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700'
+          >
+            <FilePlus2 size={14} className='mr-1' /> Import
+          </button>
         </div>
       </div>
 
-      {/* Search */}
+      {/* Search (Giữ nguyên vị trí và style) */}
       <div className='flex items-center gap-2 px-2'>
         <input
           type='text'
@@ -86,7 +98,7 @@ export default function EventJoin() {
       />
 
       {/* Cards grid */}
-      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3'>
         {currentStudents.map(student => (
           <EventJoinTable key={student.id} student={student} />
         ))}

@@ -12,12 +12,12 @@ import LeavePopup from '../../club/LeavePopup';
 import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/Content';
 
-export default function ClubIntro({ club }) {
+export default function ClubDetail({ club }) {
   const {
     id: clubId,
     avatarUrl,
     backgroundUrl,
-    joinedStatus, // Status tổng quát từ API: 'JOINED', 'PENDING', 'FOLLOWING', null
+    joinedStatus,
     followedStatus,
     name,
     numberOfMember,
@@ -29,21 +29,23 @@ export default function ClubIntro({ club }) {
     if (joinedStatus === 'JOINED' || joinedStatus === 'ACTIVE') {
       return 'ACTIVE';
     }
-    // Đảm bảo PENDING được giữ lại khi reload
     if (joinedStatus === 'PENDING') {
       return 'PENDING';
+    }
+    // 💡 BỔ SUNG: Xử lý trạng thái LEAVE_PENDING khi reload
+    if (joinedStatus === 'LEAVE_PENDING') {
+      return 'LEAVE_PENDING';
     }
     return 'NONE';
   };
 
   const [joinStatus, setJoinStatus] = useState(getInitialJoinStatus());
-  // isFollowing: TRUE nếu đã Joined/Pending (vì đã theo dõi) hoặc status là Followed
   const [isFollowing, setIsFollowing] = useState(followedStatus === 'FOLLOWED');
   const [isJoining, setIsJoining] = useState(false); // Loading state cho Join/Cancel
 
-  // State để lưu trữ lý do rời nhóm
-
-  const [isLeaving, setIsLeaving] = useState(false);
+  // 💡 Dùng để quản lý trạng thái đang gửi yêu cầu Rời/Hủy Rời nhóm
+  const [isLeaveProcessing, setIsLeaveProcessing] = useState(false);
+  const [leaveRequestId, setLeaveRequestId] = useState(null);
   // === 2. STATE QUẢN LÝ UI VÀ DROPDOWN ===
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -69,8 +71,9 @@ export default function ClubIntro({ club }) {
     return null;
   }
 
-  // === 4. HÀM XỬ LÝ HÀNH ĐỘNG (Sử dụng console.log/alert thay cho API thực tế) ===
+  // === 4. HÀM XỬ LÝ HÀNH ĐỘNG ===
 
+  // --- Join/Cancel Join ---
   const handleJoin = async () => {
     if (isJoining) return;
     setIsJoining(true);
@@ -78,7 +81,6 @@ export default function ClubIntro({ club }) {
       await clubService.joinClub(clubId);
       console.log(`Yêu cầu tham gia CLB ${name} đã được gửi.`);
       setJoinStatus('PENDING');
-      // Khi gửi yêu cầu tham gia, tự động theo dõi
       if (!isFollowing) setIsFollowing(true);
     } catch (error) {
       console.error('Lỗi Join:', error);
@@ -104,35 +106,56 @@ export default function ClubIntro({ club }) {
     }
   };
 
+  // --- Leave/Cancel Leave ---
   const handleLeaveConfirm = async reason => {
-    if (isLeaving) return;
-    setIsLeaving(true);
+    if (isLeaveProcessing) return;
+    setIsLeaveProcessing(true);
 
-    // Đảm bảo clubId có sẵn từ props/destructuring
     const { id: clubId, name } = club;
 
     try {
       // 💡 GỌI API RỜI NHÓM
-      const result = await clubService.requestLeave(clubId, reason);
+      await clubService.requestLeave(clubId, reason);
 
       console.log(
         `Bạn đã gửi yêu cầu rời khỏi CLB ${name} thành công. Lý do: ${reason}`
       );
-      console.log('API Response:', result);
 
-      // Cập nhật trạng thái UI sau khi API thành công
-      setJoinStatus('NONE');
-      setIsFollowing(false);
+      // 💡 Cập nhật trạng thái UI thành CHỜ DUYỆT RỜI NHÓM
+      setJoinStatus('LEAVE_PENDING');
     } catch (error) {
       const message =
         error.response?.data?.message || 'Rời CLB thất bại. Vui lòng thử lại.';
       alert(message);
     } finally {
       setShowLeaveModal(false);
-      setIsLeaving(false);
+      setIsLeaveProcessing(false);
     }
   };
 
+  // 💡 HÀM MỚI: Hủy yêu cầu Rời nhóm
+  const handleCancelLeave = async () => {
+    if (!window.confirm('Bạn có chắc chắn muốn hủy yêu cầu rời nhóm?')) return;
+    if (isLeaveProcessing) return;
+    setIsLeaveProcessing(true);
+
+    try {
+      // 💡 GỌI API HỦY YÊU CẦU RỜI NHÓM
+      await clubService.cancelLeaveRequest(clubId);
+
+      console.log('Đã hủy yêu cầu rời nhóm thành công.');
+
+      // Quay trở lại trạng thái thành viên bình thường
+      setJoinStatus('ACTIVE');
+    } catch (error) {
+      console.error('Lỗi hủy yêu cầu rời nhóm:', error);
+      alert(`Hủy thất bại: ${error.message || 'Lỗi không xác định.'}`);
+    } finally {
+      setIsLeaveProcessing(false);
+    }
+  };
+
+  // --- Follow/Unfollow ---
   const handleFollow = async () => {
     try {
       await clubService.followClub(clubId);
@@ -142,24 +165,19 @@ export default function ClubIntro({ club }) {
     }
   };
 
-  // === HÀM UNFOLLOW ĐÃ CẬP NHẬT THEO YÊU CẦU MỚI ===
   const handleUnfollow = async () => {
-    // CHỈ CHẶN UNFOLLOW KHI ĐÃ LÀ THÀNH VIÊN (ACTIVE).
-    // CHO PHÉP UNFOLLOW KHI Ở trạng thái NONE HOẶC PENDING.
-    if (joinStatus === 'ACTIVE') {
+    // 💡 Chặn Unfollow khi đang ACTIVE hoặc LEAVE_PENDING
+    if (joinStatus === 'ACTIVE' || joinStatus === 'LEAVE_PENDING') {
       console.log(
-        'Không thể Unfollow khi đang là thành viên. Vui lòng Rời nhóm.'
+        'Không thể Unfollow. Vui lòng Rời nhóm hoặc Hủy yêu cầu Rời nhóm.'
       );
-      alert('Không thể Unfollow. Vui lòng Rời nhóm.');
+      alert('Không thể Unfollow. Vui lòng Rời nhóm hoặc Hủy yêu cầu Rời nhóm.');
       return;
     }
 
     try {
       await clubService.unfollowClub(clubId);
       setIsFollowing(false);
-      // Ghi chú: Nếu Unfollow xảy ra khi đang PENDING, yêu cầu tham gia có thể
-      // vẫn còn trên server. Nếu bạn muốn hủy luôn yêu cầu tham gia,
-      // hãy thêm logic: if (joinStatus === 'PENDING') await handleCancelClick();
     } catch (error) {
       console.error('Lỗi Unfollow:', error);
     }
@@ -194,7 +212,7 @@ export default function ClubIntro({ club }) {
     },
   ];
 
-  // === 6. PHẦN RENDER JSX ĐÃ CẬP NHẬT THEO YÊU CẦU MỚI ===
+  // === 6. PHẦN RENDER JSX ĐÃ CẬP NHẬT TRẠNG THÁI LEAVE_PENDING ===
   return (
     <div className='mb-4 px-1'>
       <img
@@ -227,8 +245,9 @@ export default function ClubIntro({ club }) {
           </div>
           {/* Button Actions */}
           <div className='relative flex items-center space-x-2'>
-            {/* ====== NÚT 1: FOLLOW / UNFOLLOW (Chỉ hiển thị khi KHÔNG phải ACTIVE) ====== */}
+            {/* ====== NÚT 1: FOLLOW / UNFOLLOW (Chỉ hiển thị khi KHÔNG phải ACTIVE/LEAVE_PENDING) ====== */}
             {joinStatus !== 'ACTIVE' &&
+              joinStatus !== 'LEAVE_PENDING' &&
               (isFollowing ? (
                 <button
                   onClick={handleUnfollow}
@@ -244,8 +263,7 @@ export default function ClubIntro({ club }) {
                   <IoAddCircleOutline /> Follow
                 </button>
               ))}
-            {/* ====== NÚT 2: JOIN / PENDING / JOINED (Nút trạng thái chính) ====== */}
-            {/* ... (Giữ nguyên logic JOIN/PENDING/JOINED) ... */}
+            {/* ====== NÚT 2: JOIN / PENDING / LEAVE_PENDING / JOINED (Nút trạng thái chính) ====== */}
             {joinStatus === 'ACTIVE' ? (
               // 2a. ĐÃ LÀ THÀNH VIÊN -> HIỂN THỊ JOINED + MENU (Màu xám)
               <button
@@ -260,18 +278,28 @@ export default function ClubIntro({ club }) {
                   </div>
                 )}
               </button>
+            ) : joinStatus === 'LEAVE_PENDING' ? (
+              // 2b. ĐANG CHỜ RỜI NHÓM -> HIỂN THỊ CANCEL LEAVE (Màu đỏ/hồng)
+              <button
+                onClick={handleCancelLeave}
+                disabled={isLeaveProcessing}
+                className='flex min-w-[100px] items-center justify-center gap-1.5 rounded-full bg-red-100 px-3 py-2 text-base font-semibold text-red-600 transition hover:bg-red-200'
+              >
+                <IoCloseCircleOutline />
+                {isLeaveProcessing ? 'Processing...' : 'Cancel Leave'}
+              </button>
             ) : joinStatus === 'PENDING' ? (
-              // 2b. ĐANG CHỜ DUYỆT -> HIỂN THỊ CANCEL (Màu đỏ/hồng)
+              // 2c. ĐANG CHỜ DUYỆT THAM GIA -> HIỂN THỊ CANCEL (Màu đỏ/hồng)
               <button
                 onClick={handleCancelClick}
                 disabled={isJoining}
                 className='flex min-w-[100px] items-center justify-center gap-1.5 rounded-full bg-red-100 px-3 py-2 text-base font-semibold text-red-600 transition hover:bg-red-200'
               >
                 <IoCloseCircleOutline />
-                {isJoining ? 'Cancelling...' : 'Cancel'}
+                {isJoining ? 'Cancelling...' : 'Cancel Request'}
               </button>
             ) : (
-              // 2c. CHƯA THAM GIA (NONE) -> HIỂN THỊ JOIN (Màu xanh đậm)
+              // 2d. CHƯA THAM GIA (NONE) -> HIỂN THỊ JOIN (Màu xanh đậm)
               <button
                 onClick={handleJoin}
                 disabled={isJoining}
@@ -291,7 +319,7 @@ export default function ClubIntro({ club }) {
         show={showLeaveModal}
         onClose={() => setShowLeaveModal(false)}
         onConfirm={handleLeaveConfirm}
-        isSubmitting={isLeaving}
+        isSubmitting={isLeaveProcessing}
       />
     </div>
   );

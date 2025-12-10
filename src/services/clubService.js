@@ -47,11 +47,15 @@ export const clubService = {
   fetchRole: async () => {
     const response = await get('/clubs/roles');
     return response.data || [];
-  },
-  // 7. fetch role CLB
-  createClub: async data => {
-    const response = await post('/clubs/create', data);
-    return response.data || [];
+  }, // 7. createClub - MUST use api.post
+  createClub: async formData => {
+    const response = await post('/clubs/create', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data;
   },
 
   // 8. fetch join CLB
@@ -97,6 +101,12 @@ export const clubService = {
     const response = await post(
       `/clubs/${clubId}/members/leave-clubs`,
       requestBody
+    );
+    return response.data;
+  },
+  cancelLeaveRequest: async (clubId, requestId) => {
+    const response = await post(
+      `/clubs/${clubId}/members/leave-clubs/${requestId}`
     );
     return response.data;
   },

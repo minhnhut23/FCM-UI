@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  IoAddCircleOutline,
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
   IoChevronBack,
+  IoCloseCircleOutline,
   IoPeople,
   IoTimeOutline,
-} from 'react-icons/io5'; // Thêm icons mới
+} from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
 import ImageCarousel from '../../../components/gallery/ImageCarousel';
 import { eventService } from '../../../services/eventService';
 
-// Dữ liệu ban đầu
+// Dữ liệu ban đầu (Giữ nguyên)
 const initialEventState = {
   id: null,
   name: 'Đang tải...',
-  status: 'PENDING', // Đặt trạng thái loading/mặc định là PENDING để có màu nền
+  status: 'PENDING',
   startDate: '',
   endDate: '',
   startTime: '',
@@ -27,10 +29,9 @@ const initialEventState = {
   images: [],
 };
 
-// Hàm định dạng ngày/giờ (Nên được đặt ở utils)
+// Hàm định dạng ngày/giờ (Giữ nguyên)
 const formatDateTime = (date, time) => {
   if (!date || !time) return 'Chưa xác định';
-  // Giả định date là YYYY-MM-DD
   const parts = date.split('-');
   if (parts.length === 3) {
     return `${parts[2]}/${parts[1]}/${parts[0]} lúc ${time}`;
@@ -38,7 +39,7 @@ const formatDateTime = (date, time) => {
   return `${date} lúc ${time}`;
 };
 
-// Hàm xác định màu sắc và icon dựa trên trạng thái (Tiếng Anh)
+// Hàm xác định màu sắc và icon dựa trên trạng thái (Giữ nguyên)
 const getStatusDisplay = status => {
   switch (status) {
     case 'ACTIVE':
@@ -82,17 +83,74 @@ export default function EventDetail() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // 💡 STATE: Quản lý trạng thái tham gia sự kiện
+  const [isJoined, setIsJoined] = useState(false);
+  const [isParticipationLoading, setIsParticipationLoading] = useState(false);
+
+  // --- HÀM TẢI TRẠNG THÁI THAM GIA ---
+  const checkJoin = useCallback(async eventId => {
+    if (!eventId) return;
+    setIsParticipationLoading(true);
+    try {
+      // Gọi API checkJoin (đã được sửa tên)
+      const response = await eventService.checkJoin(eventId);
+      // Cập nhật trạng thái tham gia dựa trên response { joined: boolean, ... }
+      setIsJoined(response.joined);
+    } catch (err) {
+      console.error('Error checking participation:', err);
+      setIsJoined(false);
+    } finally {
+      setIsParticipationLoading(false);
+    }
+  }, []);
+
+  // --- HÀM THAM GIA SỰ KIỆN ---
+  const handleJoinEvent = useCallback(async () => {
+    if (!event.id || isParticipationLoading) return;
+
+    setIsParticipationLoading(true);
+    try {
+      // Gọi API joinEvent
+      await eventService.joinEvent(event.id);
+      setIsJoined(true);
+      alert('Tham gia sự kiện thành công!');
+    } catch (e) {
+      setError(`Tham gia sự kiện thất bại: ${e.message}`);
+    } finally {
+      setIsParticipationLoading(false);
+    }
+  }, [event.id, isParticipationLoading]);
+
+  // --- HÀM HỦY THAM GIA SỰ KIỆN ---
+  const handleCancelJoin = useCallback(async () => {
+    if (!event.id || isParticipationLoading) return;
+    if (!window.confirm('Bạn có chắc chắn muốn hủy tham gia sự kiện này?'))
+      return;
+
+    setIsParticipationLoading(true);
+    try {
+      // Gọi API cancelJoinEvent
+      await eventService.cancelJoinEvent(event.id);
+      setIsJoined(false);
+      alert('Hủy tham gia sự kiện thành công!');
+    } catch (e) {
+      setError(`Hủy tham gia sự kiện thất bại: ${e.message}`);
+    } finally {
+      setIsParticipationLoading(false);
+    }
+  }, [event.id, isParticipationLoading]);
+
   // --- HÀM TẢI DỮ LIỆU ---
   const fetchEventDetail = useCallback(async eventId => {
     setIsLoading(true);
     setError(null);
     try {
       const response = await eventService.getEventDetail(eventId);
-      // 💡 Đảm bảo dữ liệu mặc định được set nếu API trả về null hoặc undefined cho các trường
+
       setEvent({
-        ...initialEventState, // Dùng initial state làm base để đảm bảo có đủ fields
+        ...initialEventState,
         ...response,
-        images: response.images || [], // Xử lý images null
+        images: response.images || [],
         introduction: response.introduction || 'Không có giới thiệu.',
         content: response.content || 'Không có nội dung chi tiết.',
         reason: response.reason || 'Không có lý do/mục tiêu.',
@@ -113,13 +171,15 @@ export default function EventDetail() {
   useEffect(() => {
     if (id) {
       fetchEventDetail(id);
+      // 💡 Gọi hàm checkJoin (đã được sửa tên)
+      checkJoin(id);
     } else {
       setError('Không tìm thấy ID sự kiện.');
       setIsLoading(false);
     }
-  }, [id, fetchEventDetail]);
+  }, [id, fetchEventDetail, checkJoin]);
 
-  // --- HÀM CHUYỂN TRANG ---
+  // --- HÀM CHUYỂN TRANG (Giữ nguyên) ---
   const handleFeedbackClick = useCallback(() => {
     if (event.id) {
       navigate(`/management/event/feedback-list/${event.id}`);
@@ -185,9 +245,37 @@ export default function EventDetail() {
 
       {/* Tiêu đề & Trạng thái & Thời gian */}
       <div className='mb-8'>
-        <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
-          {event.name}
-        </h1>
+        <div className='flex items-center justify-between'>
+          <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
+            {event.name}
+          </h1>
+          {/* 💡 NÚT HÀNH ĐỘNG CỦA NGƯỜI DÙNG: JOIN/CANCEL JOIN */}
+          {event.status === 'ACTIVE' && (
+            <button
+              onClick={isJoined ? handleCancelJoin : handleJoinEvent}
+              disabled={isParticipationLoading}
+              className={`flex min-w-[120px] items-center space-x-1 rounded-full px-4 py-2 font-semibold transition ${
+                isJoined
+                  ? 'bg-red-500 text-white hover:bg-red-600' // Đã tham gia -> Nút Cancel
+                  : 'bg-green-500 text-white hover:bg-green-600' // Chưa tham gia -> Nút Join
+              } disabled:opacity-50`}
+            >
+              {isParticipationLoading ? (
+                <span>Đang xử lý...</span>
+              ) : isJoined ? (
+                <>
+                  <IoCloseCircleOutline className='h-5 w-5' />
+                  <span>Hủy Tham gia</span>
+                </>
+              ) : (
+                <>
+                  <IoAddCircleOutline className='h-5 w-5' />
+                  <span>Tham gia Sự kiện</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
         {/* Status Chip */}
         <div
           className={`mt-3 inline-flex items-center rounded-full px-4 py-1 text-base font-semibold ${statusDisplay.style}`}

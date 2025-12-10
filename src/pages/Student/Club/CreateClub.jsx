@@ -1,58 +1,122 @@
 import { CheckCircle } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import MemberInputList from '../../../components/form/CreateClub/MemberInputList';
 import SignaturePad from '../../../components/form/CreateClub/SignaturePad';
 import ApplicationFileInput from '../../../components/form/SendApplication/ApplicationFileInput';
 import InputAvatar from '../../../components/gallery/InputAvatar';
 import { clubService } from '../../../services/clubService';
+import { userService } from '../../../services/userService';
 
 export default function CreateClub() {
   const initialClubForm = {
     name: '',
     introduction: '',
     purpose: '',
-    rule: '',
-    file: '',
+    ruleText: '',
     avatarUrl: '',
-    backgroundUrl: '',
+    avatarFile: null,
   };
 
   const fileInputRef = useRef(null);
-
   const [clubForm, setClubForm] = useState(initialClubForm);
   const [uploading, setUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
-  const [applicationFiles, setApplicationFiles] = useState([]);
 
-  const [initialMembers, setInitialMembers] = useState(
-    useMemo(
-      () => [
-        { id: Date.now(), studentCode: 'CE000000', role: '' }, // Thành viên 1: President
-        { id: Date.now() + 1, studentCode: '', role: '' }, // Thành viên 2
-        { id: Date.now() + 2, studentCode: '', role: '' }, // Thành viên 3
-      ],
-      []
-    )
-  );
-  // Logic Signature
+  const [currentUser, setCurrentUser] = useState(null);
+  const [initialMembers, setInitialMembers] = useState([]);
+
   const signaturePadRef = useRef(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
   const [ruleFile, setRuleFile] = useState(null);
   const [planFile, setPlanFile] = useState(null);
+
+  // ========== TẢI USER HIỆN TẠI VÀ THIẾT LẬP PRESIDENT ==========
+  useEffect(() => {
+    async function fetchCurrentUser() {
+      try {
+        const user = await userService.getCurrentUser();
+        // Giả định response.data có { id, code, name }
+
+        setCurrentUser(user);
+
+        if (user) {
+          const newPresident = {
+            id: Date.now(),
+            code: user.code, // <--- Đã đổi thành code
+            name: user.name, // <--- Đã đổi thành name
+            userId: user.id,
+            role: '',
+            isPresident: true,
+          };
+
+          setInitialMembers([
+            newPresident,
+            {
+              id: Date.now() + 1,
+              code: '',
+              name: '',
+              userId: '',
+              role: '',
+              isPresident: false,
+            },
+            {
+              id: Date.now() + 2,
+              code: '',
+              name: '',
+              userId: '',
+              role: '',
+              isPresident: false,
+            },
+          ]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch current user:', error);
+        // Fallback
+        setInitialMembers([
+          {
+            id: Date.now(),
+            code: 'CE000000',
+            name: 'President (Error)',
+            userId: 'CE000000',
+            role: '',
+            isPresident: true,
+          }, // <--- Đã đổi thành code và name
+          {
+            id: Date.now() + 1,
+            code: '',
+            name: '',
+            userId: '',
+            role: '',
+            isPresident: false,
+          },
+          {
+            id: Date.now() + 2,
+            code: '',
+            name: '',
+            userId: '',
+            role: '',
+            isPresident: false,
+          },
+        ]);
+      }
+    }
+    fetchCurrentUser();
+  }, []);
+
   const showTemporaryMessage = useCallback((message, isError = false) => {
     setSuccessMessage(message);
     setTimeout(() => setSuccessMessage(''), 5000);
   }, []);
 
-  const handleSignatureStatusChange = useCallback(isAvailable => {
+  const handleSignatureStatusChange = isAvailable => {
     setSignatureAvailable(isAvailable);
-  }, []);
+  };
 
-  const handleClick = useCallback(ref => {
+  const handleClick = ref => {
     ref.current.click();
-  }, []);
+  };
 
-  // Logic avatar
+  // ========== HANDLE AVATAR ==========
   const handleAvatarSelect = e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -60,11 +124,19 @@ export default function CreateClub() {
     if (clubForm.avatarUrl.startsWith('blob:')) {
       URL.revokeObjectURL(clubForm.avatarUrl);
     }
+
     const fileUrl = URL.createObjectURL(file);
-    setClubForm(prev => ({ ...prev, avatarUrl: fileUrl, avatarFile: file }));
+
+    setClubForm(prev => ({
+      ...prev,
+      avatarUrl: fileUrl,
+      avatarFile: file,
+    }));
+
     setUploading(false);
   };
-  // Logic Files
+
+  // ========== FILE SELECT (Rule và Plan) ==========
   const handleFileSelect = (e, fileType) => {
     const file = e.target.files?.[0];
     if (!file) {
@@ -73,95 +145,111 @@ export default function CreateClub() {
       return;
     }
 
-    const requiredKeyword = fileType; // 'rule' hoặc 'plan'
-
-    if (!file.name.toLowerCase().includes(requiredKeyword)) {
+    if (!file.name.toLowerCase().includes(fileType)) {
       showTemporaryMessage(
-        `File name for ${fileType.toUpperCase()} must contain the word "${requiredKeyword}".`,
+        `File name for ${fileType} must contain "${fileType}".`,
         true
       );
-      e.target.value = null; // Reset input field
+      e.target.value = null;
       return;
     }
-    if (fileType === 'rule') {
-      setRuleFile(file);
-    } else if (fileType === 'plan') {
-      setPlanFile(file);
-    }
+
+    if (fileType === 'rule') setRuleFile(file);
+    else setPlanFile(file);
   };
 
-  // Logic member
+  // ========== MEMBERS ==========
   const handleAddMember = () => {
     setInitialMembers(prev => [
       ...prev,
-      { id: Date.now(), studentCode: '', role: '' },
+      {
+        id: Date.now(),
+        code: '',
+        name: '',
+        userId: '',
+        role: '',
+        isPresident: false,
+      }, // <--- Đã đổi thành code và name
     ]);
   };
 
-  const handleRemoveMember = idToRemove => {
+  const handleRemoveMember = id => {
     if (initialMembers.length <= 2) {
-      showTemporaryMessage(
-        'Cannot remove. The application requires a minimum of two initial members besides the President (e.g., Vice President and Secretary).',
-        true
-      );
+      showTemporaryMessage('A minimum of 3 members is required.', true);
       return;
     }
-    setInitialMembers(prev => prev.filter(member => member.id !== idToRemove));
+
+    setInitialMembers(prev => prev.filter(m => m.id !== id));
   };
 
   const handleMemberChange = (id, field, value) => {
     setInitialMembers(prev =>
-      prev.map(member =>
-        member.id === id ? { ...member, [field]: value } : member
-      )
+      prev.map(m => (m.id === id ? { ...m, [field]: value } : m))
     );
   };
 
-  // Submit form
-  const handleFormChange = useCallback(e => {
+  // ========== INPUT FORM ==========
+  const handleFormChange = e => {
     const { name, value } = e.target;
     setClubForm(prev => ({ ...prev, [name]: value }));
-  }, []);
+  };
 
+  // Convert base64 signature → File
   const dataURLtoFile = (dataurl, filename) => {
     const arr = dataurl.split(',');
     const mime = arr[0].match(/:(.*?);/)[1];
     const bstr = atob(arr[1]);
     let n = bstr.length;
     const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
     return new File([u8arr], filename, { type: mime });
   };
 
+  // ========== SUBMIT ==========
   const handleSubmit = async e => {
     e.preventDefault();
     setUploading(true);
 
     const canvas = signaturePadRef.current;
+    const ruleTextTrimmed = String(clubForm.ruleText).trim();
 
-    // Validate chữ ký
+    // Validate signature
     if (!signatureAvailable || !canvas) {
       showTemporaryMessage('President signature is required.', true);
       setUploading(false);
       return;
     }
 
-    // Validate role members (trừ president)
-    const isAnyMemberMissingRole = initialMembers.slice(1).some(m => !m.role);
-    if (isAnyMemberMissingRole) {
-      showTemporaryMessage('Please assign roles for all members.', true);
+    // Validate rule
+    if (!ruleFile && !ruleTextTrimmed) {
+      showTemporaryMessage('Rule file or rule text must be provided.', true);
       setUploading(false);
       return;
     }
 
-    // Validate studentCode
-    const isAnyMemberMissingCode = initialMembers.some(
-      m => !m.studentCode.trim()
+    // Validate roles
+    if (initialMembers.slice(1).some(m => !m.role)) {
+      showTemporaryMessage('Each member must have a role.', true);
+      setUploading(false);
+      return;
+    }
+
+    // Validate user ID (kiểm tra đã tìm kiếm và chọn user hợp lệ)
+    const isAnyMemberMissingUser = initialMembers.some(
+      m => !m.userId || !m.name.trim() || m.name.includes('Không tìm thấy') // <--- Đã đổi thành name
     );
-    if (isAnyMemberMissingCode) {
-      showTemporaryMessage('Please enter all student codes.', true);
+    if (isAnyMemberMissingUser) {
+      showTemporaryMessage(
+        'Please ensure all members are selected via search and have a valid name.',
+        true
+      );
+      setUploading(false);
+      return;
+    }
+
+    // Validate plan
+    if (!planFile) {
+      showTemporaryMessage('Action plan file is required.', true);
       setUploading(false);
       return;
     }
@@ -170,56 +258,66 @@ export default function CreateClub() {
     const signatureBase64 = canvas.toDataURL('image/png');
     const signatureFile = dataURLtoFile(signatureBase64, 'signature.png');
 
-    // membersJson đúng format API
+    // Convert members → JSON (SỬ DỤNG userId và roleId)
     const membersData = initialMembers.map(m => ({
-      userId: m.studentCode,
+      userId: m.userId,
       roleId: m.role,
     }));
-    // validate file
-    if (!ruleFile) {
-      showTemporaryMessage('Club Rule file is required.', true);
-      setUploading(false);
-      return;
-    }
-    if (!planFile) {
-      showTemporaryMessage('Action Plan file is required.', true);
-      setUploading(false);
-      return;
-    }
-    // ✅ Build FormData
+
+    // ===== BUILD FORM DATA =====
     const formData = new FormData();
     formData.append('name', clubForm.name);
     formData.append('introduction', clubForm.introduction);
     formData.append('purpose', clubForm.purpose);
-    formData.append('ruleFile', ruleFile, `rule_${ruleFile.name}`);
-    formData.append('planFile', planFile, `plan_${planFile.name}`);
-    formData.append('membersJson', JSON.stringify(membersData));
-    formData.append('signature', signatureFile);
 
+    // RULE PROCESSING
+    if (ruleFile) {
+      formData.append('ruleFile', ruleFile, `rule_${ruleFile.name}`);
+      formData.append('ruleText', '');
+    } else {
+      formData.append('ruleText', ruleTextTrimmed);
+
+      // Gửi file rỗng để làm hài lòng server API
+      formData.append(
+        'ruleFile',
+        new File([], 'empty-rule.txt', {
+          type: 'text/plain',
+        })
+      );
+    }
+
+    // PLAN
+    formData.append('planFile', planFile, `plan_${planFile.name}`);
+
+    // AVATAR
     if (clubForm.avatarFile) {
       formData.append('avatarFile', clubForm.avatarFile);
     }
 
-    applicationFiles.forEach(file => {
-      formData.append('files', file);
-    });
+    // MEMBERS
+    formData.append('membersJson', JSON.stringify(membersData));
 
-    // ✅ CALL API
+    // SIGNATURE
+    formData.append('signatureFile', signatureFile, 'signature.png');
+
+    // Debug log
+    console.log('===== FORM DATA =====');
+    for (const [key, value] of formData.entries()) {
+      if (value instanceof File)
+        console.log(key, value.name, value.size, value.type);
+      else console.log(key, value);
+    }
+    console.log('=====================');
+
+    // Submit API
     try {
-      console.log('--- FormData content ---');
-      for (const pair of formData.entries()) {
-        if (pair[1] instanceof File) {
-          console.log(pair[0], pair[1].name, pair[1].size, pair[1].type);
-        } else {
-          console.log(pair[0], pair[1]);
-        }
-      }
-      console.log('-----------------------');
-
       const response = await clubService.createClub(formData);
 
       if (response.success) {
-        showTemporaryMessage('Club proposal submitted successfully!');
+        showTemporaryMessage(
+          '✅ Hồ sơ CLB đã được gửi thành công và đang chờ xét duyệt.',
+          false // isError = false
+        );
       } else {
         showTemporaryMessage(response.message || 'Submission failed.', true);
       }
@@ -232,8 +330,13 @@ export default function CreateClub() {
   };
 
   const textAreas = [
-    { name: 'introduction', rows: 3, placeholder: 'Introduction (About club)' },
-    { name: 'purpose', rows: 3, placeholder: 'Purpose (Club target)' },
+    { name: 'introduction', rows: 3, placeholder: 'Introduction' },
+    { name: 'purpose', rows: 3, placeholder: 'Purpose' },
+    {
+      name: 'ruleText',
+      rows: 5,
+      placeholder: 'Rule Text (if no rule file uploaded)',
+    },
   ];
 
   return (
@@ -247,11 +350,10 @@ export default function CreateClub() {
         </a>
 
         <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-800'>
-          {' '}
           Create new CLUB
         </h1>
 
-        {/* Avatar Upload */}
+        {/* Avatar / President Info */}
         <div className='mb-8 flex items-center gap-6 rounded-lg p-4'>
           <InputAvatar
             label=''
@@ -261,17 +363,20 @@ export default function CreateClub() {
             handleClick={handleClick}
             uploading={uploading}
           />
-          {/* Thông tin mặc định của Trưởng CLB */}
           <div>
             <h2 className='text-lg font-semibold text-gray-700'>
-              Tên sinh viên{' '}
+              {currentUser?.name || 'Loading President...'}{' '}
+              {/* <--- Đã đổi thành name */}
               <span className='font-light text-blue-600'>• President</span>
             </h2>
-            <p className='text-sm text-gray-500'>CE000000</p>
+            <p className='text-sm text-gray-500'>
+              Mã: {currentUser?.code || 'CE000000'}
+            </p>{' '}
+            {/* <--- Đã đổi thành code */}
           </div>
         </div>
 
-        {/* Main Inputs */}
+        {/* Main Text Inputs */}
         <div className='space-y-5'>
           <input
             id='name'
@@ -280,9 +385,10 @@ export default function CreateClub() {
             value={clubForm.name}
             onChange={handleFormChange}
             placeholder='Club Name'
-            className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-gray-800 shadow-sm focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200'
+            className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
             required
           />
+
           {textAreas.map(field => (
             <textarea
               key={field.name}
@@ -292,10 +398,12 @@ export default function CreateClub() {
               value={clubForm[field.name]}
               onChange={handleFormChange}
               placeholder={field.placeholder}
-              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-gray-800 shadow-sm focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200'
-              required
+              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
+              required={field.name !== 'ruleText'}
             />
           ))}
+
+          {/* Files */}
           <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-inner'>
             <h3 className='mb-4 text-xl font-bold text-gray-800'>
               Application Documents
@@ -304,17 +412,20 @@ export default function CreateClub() {
             <ApplicationFileInput
               fileType='rule'
               currentFile={ruleFile}
-              label='1. Club Rule / Constitution (Bắt buộc phải chứa chữ "rule")'
+              label='1. Club Rule File'
               handleFileSelect={handleFileSelect}
+              isRuleTextFilled={clubForm.ruleText.trim().length > 0}
             />
 
             <ApplicationFileInput
               fileType='plan'
               currentFile={planFile}
-              label='2. Action Plan (Bắt buộc phải chứa chữ "plan")'
+              label='2. Action Plan File'
               handleFileSelect={handleFileSelect}
+              isRuleTextFilled={false}
             />
           </div>
+
           {/* Members */}
           <MemberInputList
             members={initialMembers}
@@ -322,12 +433,14 @@ export default function CreateClub() {
             onRemoveMember={handleRemoveMember}
             onMemberChange={handleMemberChange}
           />
+
           {/* Signature */}
           <SignaturePad
             signatureCanvasRef={signaturePadRef}
             onSignatureChange={handleSignatureStatusChange}
             onSuccessMessage={showTemporaryMessage}
           />
+
           {/* Success message */}
           {successMessage && (
             <div className='fixed right-4 bottom-4 z-50 flex items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
@@ -335,11 +448,12 @@ export default function CreateClub() {
               {successMessage}
             </div>
           )}
-          {/* Submit button */}
+
+          {/* Submit */}
           <div className='flex justify-end pt-8'>
             <button
               type='submit'
-              className='rounded-xl bg-blue-600 px-8 py-3 text-base font-medium text-white shadow-md transition-all hover:scale-105 hover:bg-blue-700 active:scale-95 disabled:bg-gray-400'
+              className='rounded-xl bg-blue-600 px-8 py-3 text-base font-medium text-white shadow-md hover:bg-blue-700'
               disabled={uploading}
             >
               Confirm

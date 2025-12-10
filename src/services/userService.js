@@ -11,4 +11,12 @@ export const userService = {
     });
     return response.data;
   },
+  searchUsersForCreateClub: keyword =>
+    get(`/users/search`, {
+      params: { keyword },
+    }),
+  searchUsers: (keyword, page = 0, size = 10) =>
+    get(`/users/search`, {
+      params: { keyword, page, size },
+    }),
 };

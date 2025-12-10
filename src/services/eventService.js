@@ -34,4 +34,26 @@ export const eventService = {
     const response = await post(`/events/${eventId}/reject`);
     return response.data; // Trả về EventResponse (hoặc dữ liệu đã cập nhật)
   },
+
+  // API kiểm tra người dùng đã đăng kí tham gia sự kiện chưa
+  checkJoin: async eventId => {
+    // Dùng POST và không truyền body
+    const response = await get(`/events/${eventId}/check-join`);
+    return response.data; // Trả về EventResponse (hoặc dữ liệu đã cập nhật)
+  },
+  // API kiểm tra người dùng đã đăng kí tham gia sự kiện chưa
+  checkParticipate: async eventId => {
+    // Dùng POST và không truyền body
+    const response = await get(`/events/${eventId}/check-join`);
+    return response.data; // Trả về EventResponse (hoặc dữ liệu đã cập nhật)
+  },
+  joinEvent: async eventId => {
+    const response = await post(`/events/${eventId}/participants/join`);
+    return response.data;
+  },
+  // API hủy đăng kí tham gia sự kiện
+  cancelJoinEvent: async eventId => {
+    const response = await post(`/events/${eventId}/participants/cancel`);
+    return response.data;
+  },
 };
