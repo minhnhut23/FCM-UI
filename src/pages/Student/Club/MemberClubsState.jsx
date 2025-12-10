@@ -3,32 +3,8 @@ import ListLandingClub from '../../../components/management/Club/ListLandingClub
 import StdClubPage from '../../../components/management/Member/ManageClubState';
 import { clubService } from '../../../services/clubService';
 
-// Hàm chung để xử lý việc lấy ID và fetch chi tiết CLB
-const fetchDetailsForClubs = async (apiResponseData, fetchDetailApi) => {
-  // 1. Lọc Club IDs (Giả định clubId nằm trong thuộc tính clubId của đối tượng)
-  const clubIds = apiResponseData
-    .filter(item => item && item.clubId)
-    .map(item => item.clubId);
-
-  let detailedClubs = [];
-
-  if (clubIds.length > 0) {
-    // 2. Tạo Promises để Fetch chi tiết đồng thời
-    const clubDetailsPromises = clubIds.map(clubId => fetchDetailApi(clubId));
-
-    // 3. Chờ tất cả Promises hoàn thành an toàn
-    const clubDetailsResponses = await Promise.allSettled(clubDetailsPromises);
-
-    // 4. Lọc kết quả thành công và lấy dữ liệu chi tiết
-    detailedClubs = clubDetailsResponses
-      .filter(result => result.status === 'fulfilled')
-      .map(result => result.value);
-  }
-  return detailedClubs;
-};
-
 export default function MemberClubsState() {
-  // ... (Các State và Hooks)
+  // ... (Các State và Hooks giữ nguyên)
   const [activeTab, setActiveTab] = useState('Joined');
   const [clubData, setClubData] = useState({
     Joined: [],
@@ -44,43 +20,31 @@ export default function MemberClubsState() {
       setError(null);
 
       try {
-        // 1. Sử dụng Promise.allSettled để KHÔNG thất bại khi một request lỗi
+        // 1. Sử dụng Promise.allSettled để fetch 3 danh sách đồng thời
         const results = await Promise.allSettled([
           clubService.joinedClub(),
           clubService.followedClub(),
           clubService.administeredClub(),
-        ]); // Trích xuất kết quả và kiểm tra trạng thái
-        console.log(results[0], results[1], results[2]);
+        ]);
+        console.log(results[0], results[1], results[2]); // 2. Lấy dữ liệu chi tiết trực tiếp từ kết quả Promise
         const [joinedRes, followedRes, adminRes] = results.map(result => {
           if (result.status === 'rejected') {
-            // Xử lý lỗi riêng cho từng request bị từ chối
-            console.error('Error fetching list:', result.reason);
-            return { data: [] }; // Trả về data rỗng để không crash
-          }
+            console.error('Error fetching list:', result.reason); // Trả về mảng rỗng nếu request lỗi
+            return [];
+          } // 💡 result.value chính là MẢNG DỮ LIỆU CHI TIẾT (ví dụ: [{ id:..., name:..., joinedStatus:... }])
           return result.value;
-        });
+        }); // Kiểm tra lỗi chung
 
-        // Kiểm tra nếu tất cả đều lỗi, thì throw lỗi chung
         if (results.every(res => res.status === 'rejected')) {
           throw new Error('Tất cả các dịch vụ tải CLB đều không phản hồi.');
-        } // Tiếp tục với logic fetch chi tiết...
-
-        const detailPromises = [
-          fetchDetailsForClubs(joinedRes.data, clubService.fetchClubDetails),
-          fetchDetailsForClubs(followedRes.data, clubService.fetchClubDetails),
-          fetchDetailsForClubs(adminRes.data, clubService.fetchClubDetails),
-        ];
-
-        const [detailedJoinedClubs, detailedFollowedClubs, detailedAdminClubs] =
-          await Promise.all(detailPromises);
-
+        }
+        // 3. Cập nhật state với dữ liệu chi tiết
         setClubData({
-          Joined: detailedJoinedClubs,
-          Followed: detailedFollowedClubs,
-          Administered: detailedAdminClubs,
+          Joined: joinedRes, // Dùng joinedRes (là mảng chi tiết) thay vì detailedJoinedClubs
+          Followed: followedRes,
+          Administered: adminRes,
         });
       } catch (err) {
-        // Lỗi ở đây chỉ xảy ra nếu bạn tự throw (ví dụ: tất cả đều rejected)
         setError(err.message || 'Không thể tải dữ liệu CLB. Vui lòng thử lại.');
         console.error('Fetch Clubs Error:', err);
       } finally {
@@ -90,15 +54,14 @@ export default function MemberClubsState() {
 
     fetchClubs();
   }, []);
+
+  // ... (Phần useMemo và render JSX giữ nguyên) ...
   const tabContent = useMemo(
     () => ({
       Joined: clubData.Joined,
-
       Followed: clubData.Followed,
-
       Administered: clubData.Administered,
     }),
-
     [clubData]
   );
 
@@ -114,7 +77,6 @@ export default function MemberClubsState() {
     return (
       <div className='mx-auto max-w-6xl rounded-lg bg-red-100 p-8 text-center text-red-700 shadow-md'>
         <p className='text-xl font-bold'>Lỗi tải dữ liệu!</p>
-
         <p className='mt-2'>{error}</p>
       </div>
     );

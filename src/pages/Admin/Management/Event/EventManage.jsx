@@ -111,9 +111,6 @@ export default function EventManage() {
       </div>
     );
   };
-
-  // 💡 TODO: Tạo component Pagination để dùng các state pagination và handlePageChange
-
   return (
     <ManagementFrame
       title='Event Management'
@@ -125,7 +122,7 @@ export default function EventManage() {
     >
       {renderEventList()}
 
-      {/* 💡 Ví dụ về hiển thị thông tin phân trang: */}
+      {/* Ví dụ về hiển thị thông tin phân trang: */}
       {pagination.totalPages > 1 && (
         <div className='mt-4 flex justify-center space-x-2'>
           <button

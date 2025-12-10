@@ -1,4 +1,4 @@
-import { post } from '../utils/api';
+import { get, post } from '../utils/api';
 
 export const authService = {
   loginWithGoogle: () => {
@@ -14,6 +14,13 @@ export const authService = {
     const response = await post('/auth/refresh');
     return response.data;
   },
+  // API tải danh sách  (sinh viên)
+  findAllUsers: async (page, size, type = 'student') => {
+    const response = await get(
+      `/users/all?page=${page}&size=${size}&type=${type}`
+    );
+    return response.data;
+  },
   importStudents: async file => {
     const formData = new FormData();
     formData.append('file', file);
@@ -25,5 +32,19 @@ export const authService = {
     });
 
     return response.data; // backend trả về ImportResponse
+  },
+  exportStudentTemplate: async () => {
+    // Giả định API là /users/student/export-template
+    return get('/users/student/export-template', {
+      responseType: 'arraybuffer', // Quan trọng để xử lý file binary
+    });
+  },
+
+  // 💡 4. API Tải Data (Backend trả về file stream)
+  exportStudents: async () => {
+    // Giả định API là /users/student/export
+    return get('/users/student/export', {
+      responseType: 'arraybuffer',
+    });
   },
 };

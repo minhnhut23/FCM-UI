@@ -5,7 +5,7 @@ import {
   IoPencil,
   IoPeople,
 } from 'react-icons/io5';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import PostGallery from '../../../../components/gallery/PostGallery';
 import { eventService } from '../../../../services/eventService';
 
@@ -32,6 +32,14 @@ export default function EventDetail() {
   const [event, setEvent] = useState(initialEventState);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
+  const handleFeedbackClick = useCallback(() => {
+    // Đảm bảo event.id đã được tải
+    if (event.id) {
+      // Thay đổi đường dẫn này theo routing của bạn
+      navigate(`/management/event/feedback`);
+    }
+  }, [event.id, navigate]);
   // --- HÀM FETCH DỮ LIỆU ---
   const fetchEvent = useCallback(async eventId => {
     setIsLoading(true);
@@ -147,7 +155,11 @@ export default function EventDetail() {
             <IoPeople />
             <span>Danh sách tham gia</span>
           </button>
-          <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
+          <button
+            onClick={handleFeedbackClick} // 💡 THÊM XỬ LÝ SỰ KIỆN
+            disabled={!event.id} // Vô hiệu hóa nếu ID chưa có
+            className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'
+          >
             <IoChatbubbles />
             <span>Feedback list</span>
           </button>

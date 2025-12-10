@@ -56,12 +56,12 @@ export const clubService = {
 
   // 8. fetch join CLB
   joinedClub: async () => {
-    const response = await get('/clubs/my');
+    const response = await get('/clubs/my-clubs');
     return response.data || [];
   },
   // 7. fetch follow CLB
   followedClub: async () => {
-    const response = await get('/clubs/me/followed-clubs');
+    const response = await get('/clubs/my-followed');
     return response.data || [];
   },
   administeredClub: async () => {

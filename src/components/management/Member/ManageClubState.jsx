@@ -8,7 +8,7 @@ export default function ManageStdClubState({
   children,
 }) {
   return (
-    <div className='rounded-xl bg-white p-6 shadow-lg'>
+    <div className='rounded-xl bg-white p-6'>
       {/* HEADER: Nút Create Club + Tabs */}
       <div className='mb-6 flex flex-col pb-4 sm:flex-row sm:items-center sm:justify-between'>
         {/* 1. Nút + New Club (CTA nổi bật) */}

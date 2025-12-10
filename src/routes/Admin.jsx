@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import LandingPage from '../layouts/LandingPage';
-import EventJoin from '../pages/Admin/Management/Event/EventJoin';
 
 const ClubManage = lazy(
   () => import('../pages/Admin/Management/Club/ClubManage')
@@ -10,6 +9,9 @@ const EventManage = lazy(
 );
 const EventDetail = lazy(
   () => import('../pages/Admin/Management/Event/EventDetail')
+);
+const EventJoin = lazy(
+  () => import('../pages/Admin/Management/Event/EventJoin')
 );
 const StudentManage = lazy(
   () => import('../pages/Admin/Management/Student/StudentManage')
