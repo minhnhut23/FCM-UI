@@ -1,7 +1,7 @@
 import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/Content';
 
-export default function ClubInfo({ club, onClubClick }) {
+export default function ClubItem({ club, onClubClick }) {
   // Thêm onClubClick nếu muốn click vào card
   const {
     id: clubId, // Thêm id để có thể click vào card

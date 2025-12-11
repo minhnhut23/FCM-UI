@@ -10,7 +10,7 @@ import Content from './Content';
 
 export default function LandingPosts({ post }) {
   return (
-    <div className='rounded-lg p-6 shadow-md'>
+    <div className='mb-10 rounded-lg p-6 shadow-md'>
       {/* Header */}
       <div className='flex items-start space-x-3'>
         <img

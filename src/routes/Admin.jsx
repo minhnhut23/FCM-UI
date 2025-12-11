@@ -42,7 +42,7 @@ export const adminRoutes = {
       element: <EventJoin />,
     },
     { path: 'student', element: <StudentManage /> },
-    { path: 'acceptclub', element: <AcceptClub /> },
+    { path: 'club/create/:id', element: <AcceptClub /> },
 
     {
       path: 'report',

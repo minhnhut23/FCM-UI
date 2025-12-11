@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import ClubInfo from '../../common/Club/ClubItem';
+import ClubItem from '../../common/Club/ClubItem';
 
 export default function ListLandingClubs({ clubs }) {
   const navigate = useNavigate(); // điều hướng sang trang detail
@@ -18,7 +18,7 @@ export default function ListLandingClubs({ clubs }) {
     <div className='mb-3 px-1'>
       {clubs.map(club => (
         // Truyền chi tiết của MỘT CLB xuống component con
-        <ClubInfo key={club.id} club={club} onClubClick={handleClubClick} />
+        <ClubItem key={club.id} club={club} onClubClick={handleClubClick} />
       ))}
     </div>
   );

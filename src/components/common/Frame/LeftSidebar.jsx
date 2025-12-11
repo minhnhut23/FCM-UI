@@ -10,11 +10,13 @@ import {
   IoSettingsOutline,
   IoWarningOutline,
 } from 'react-icons/io5';
+import { useNavigate } from 'react-router';
 import { useAuth } from '../../../hooks/useAuth';
 import LinkSidebar from './LinkSidebar';
 
 export default function LandingSidebar() {
   const { userRole } = useAuth();
+  const navigate = useNavigate();
   // State để kiểm soát việc mở/đóng menu Management
   const [isManagementOpen, setIsManagementOpen] = useState(false);
   //chia role
@@ -25,9 +27,15 @@ export default function LandingSidebar() {
   const toggleManagement = () => {
     setIsManagementOpen(!isManagementOpen);
   };
+  const handleGoHome = () => {
+    navigate('/');
+  };
   return (
     <nav className='p-5'>
-      <div className='flex justify-center'>
+      <div
+        className='flex cursor-pointer justify-center' // Thêm cursor-pointer để người dùng biết có thể click
+        onClick={handleGoHome} // <--- GỌI HÀM CHUYỂN HƯỚNG
+      >
         <span className='bg-orange-500 bg-clip-text text-5xl font-bold text-transparent'>
           FCM
         </span>

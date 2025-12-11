@@ -1,8 +1,8 @@
 import { get } from '../utils/api';
 
 export const postService = {
-  getListPost: async () => {
-    const response = await get('/posts');
+  getAllPost: async () => {
+    const response = await get('/posts/all');
     return response.data;
   },
 };

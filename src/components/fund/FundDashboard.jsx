@@ -1,75 +1,76 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-
-// Dữ liệu giả lập
-const MOCK_DATA = {
-  clubName: 'CLB Tình Nguyện Xanh',
-  currentBalance: 49500000, // 49,500,000đ
-  targetAmount: 50000000, // 50,000,000đ
-  unpaidFee: 50000,
-  transactions: [
-    {
-      id: 1,
-      description: 'Mua bánh kẹo',
-      amount: -50000,
-      date: '01/11/24',
-      type: 'expense',
-    },
-    {
-      id: 2,
-      description: 'Tiền thưởng',
-      amount: 150000,
-      date: '05/11/24',
-      type: 'income',
-    },
-    {
-      id: 3,
-      description: 'Thu phí thành viên',
-      amount: 1000000,
-      date: '15/10/24',
-      type: 'income',
-    },
-    {
-      id: 4,
-      description: 'Thanh toán hoá đơn điện',
-      amount: -250000,
-      date: '20/10/24',
-      type: 'expense',
-    },
-    {
-      id: 5,
-      description: 'Quyên góp từ đối tác',
-      amount: 500000,
-      date: '10/09/24',
-      type: 'income',
-    },
-  ],
-};
+import { fundService } from '../../services/fundService';
 
 // Hàm định dạng tiền tệ (VND)
 const formatCurrency = amount => {
+  // Đảm bảo amount là số
+  if (typeof amount !== 'number') return '0 ₫';
   return amount.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
 };
 
+// Dữ liệu ban đầu
+const INITIAL_DATA = {
+  clubName: 'Loading...',
+  currentBalance: 0,
+  targetAmount: 1, // Để tránh lỗi chia cho 0
+  unpaidFee: 0,
+  transactions: [],
+};
+
 export default function FundDashboard() {
-  const [data] = useState(MOCK_DATA);
+  const [data, setData] = useState(INITIAL_DATA);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id } = useParams(); // clubId
+
+  // ========== FETCH DATA TỪ API ==========
+  useEffect(() => {
+    async function fetchFundData() {
+      setLoading(true);
+      setError(null);
+      try {
+        // GỌI API VỚI CLUB ID
+        const response = await fundService.fetchFundDetails(id);
+
+        if (response.success && response.data) {
+          // Cập nhật state với dữ liệu API
+          setData(response.data);
+        } else {
+          throw new Error(response.message || 'Failed to fetch data');
+        }
+      } catch (err) {
+        console.error('Error fetching fund data:', err);
+        setError('Không thể tải dữ liệu quỹ. Vui lòng thử lại sau.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchFundData();
+  }, [id]); // Phụ thuộc vào clubId
+
   const handleClick = useCallback(() => {
     navigate(`/fund/QR/${id}`);
-  }, [navigate]);
+  }, [navigate, id]);
+
   // Tính toán các giá trị phái sinh
   const calculatedData = useMemo(() => {
+    // Đảm bảo targetAmount ít nhất là 1 để tránh lỗi chia 0
+    const safeTargetAmount = data.targetAmount > 0 ? data.targetAmount : 1;
+
     // Tổng chi tiêu (luôn dương)
+    // LƯU Ý: Ta sử dụng data.transactions vì API bạn cung cấp thiếu totalExpense
     const totalExpense = data.transactions
       .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
 
     // Phần trăm đã chi tiêu trên tổng quỹ mục tiêu
-    const expenseRatio = (totalExpense / data.targetAmount) * 100;
+    const expenseRatio = (totalExpense / safeTargetAmount) * 100;
 
     // Phần trăm số dư hiện tại trên tổng quỹ mục tiêu
-    const balanceRatio = (data.currentBalance / data.targetAmount) * 100;
+    const balanceRatio = (data.currentBalance / safeTargetAmount) * 100;
 
     // Tổng phần trăm đã được 'chiếm' trên thanh tiến độ (tối đa 100%)
     const totalRatio = balanceRatio + expenseRatio;
@@ -93,10 +94,9 @@ export default function FundDashboard() {
       displayBalanceWidth: Math.round(displayBalanceWidth),
       displayExpenseWidth: Math.round(displayExpenseWidth),
       remainingWidth: Math.round(remainingWidth),
-      currentBalanceFormatted: formatCurrency(data.currentBalance).replace(
-        '₫',
-        ''
-      ),
+      currentBalanceFormatted: formatCurrency(data.currentBalance)
+        .replace('₫', '')
+        .trim(),
       unpaidFeeFormatted: formatCurrency(data.unpaidFee),
     };
   }, [data]);
@@ -109,16 +109,34 @@ export default function FundDashboard() {
     currentBalanceFormatted,
   } = calculatedData;
 
+  // Xử lý trạng thái tải và lỗi
+  if (loading) {
+    return (
+      <div className='py-10 text-center text-gray-500'>
+        Đang tải dữ liệu quỹ...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className='py-10 text-center font-medium text-red-500'>{error}</div>
+    );
+  }
+
   return (
     <div className='mx-auto space-y-8'>
-      {/* Khối Quỹ của CLB */}
+      <h1 className='text-2xl font-bold text-gray-800'>
+        {data.clubName} - Quỹ hoạt động
+      </h1>
 
+      {/* Khối Quỹ của CLB */}
       <div className='rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8'>
         {/* Số tiền và % */}
         <div className='mb-4 flex items-end justify-between'>
           <p className='text-4xl font-extrabold text-gray-800 sm:text-3xl'>
             <span className='text-green-600'>{currentBalanceFormatted}</span>
-            <span className='text-3xl font-bold text-green-600'>đ</span>
+            <span className='text-3xl font-bold text-green-600'>₫</span>
           </p>
           {/* Sử dụng màu xanh lá cây đậm cho phần trăm để phù hợp với hình ảnh */}
           <p className='text-3xl font-extrabold text-green-600 sm:text-2xl'>
@@ -156,8 +174,7 @@ export default function FundDashboard() {
           </div>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full border border-gray-400 bg-gray-300'></span>
-            {/* Đã chỉnh sửa nhãn từ "Mục tiêu" thành "Chưa đóng" */}
-            <span>Chưa đóng</span>
+            <span>Mục tiêu ({formatCurrency(data.targetAmount)})</span>
           </div>
         </div>
 
@@ -210,7 +227,7 @@ export default function FundDashboard() {
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-200 bg-white text-sm'>
-                {data.transactions.map((t, index) => (
+                {data.transactions.map(t => (
                   <tr key={t.id} className='hover:bg-gray-50'>
                     <td className='px-6 py-4 font-medium whitespace-nowrap text-gray-900'>
                       {t.description}
@@ -220,7 +237,7 @@ export default function FundDashboard() {
                     >
                       {t.type === 'expense' ? '-' : '+'}
                       {formatCurrency(Math.abs(t.amount)).replace('₫', '')}
-                      <span className='text-xs'>đ</span>
+                      <span className='text-xs'>₫</span>
                     </td>
                     <td className='hidden px-6 py-4 whitespace-nowrap text-gray-500 sm:table-cell'>
                       {t.date}
@@ -228,11 +245,13 @@ export default function FundDashboard() {
                   </tr>
                 ))}
                 {/* Hàng trống cuối cùng (để mô phỏng giao diện trong ảnh) */}
-                <tr>
-                  <td className='px-6 py-4'></td>
-                  <td className='px-6 py-4'></td>
-                  <td className='hidden px-6 py-4 sm:table-cell'></td>
-                </tr>
+                {data.transactions.length === 0 && (
+                  <tr>
+                    <td className='px-6 py-4 text-center text-gray-500'>
+                      Chưa có giao dịch nào được ghi nhận.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

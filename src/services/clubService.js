@@ -39,17 +39,40 @@ export const clubService = {
   },
   // 6. fetch danh sách CLB
   fetchAllClubs: async () => {
-    const response = await get('/clubs');
+    const response = await get(`/clubs`);
     // object có chứa trường 'content' là mảng
     return response.data.content || [];
   },
+  fetchPendingClubs: async () => {
+    const response = await get(`/clubs/create`);
+    // object có chứa trường 'content' là mảng
+    return response.data || [];
+  },
+  fetchDetailPendingClubs: async clubId => {
+    const response = await get(`/clubs/create/${clubId}`);
+    // object có chứa trường 'content' là mảng
+    return response.data || [];
+  },
+  // Hàm duyệt CLB mới
+  approveClub: async clubId => {
+    // Gọi API PUT: /{id}/approve
+    const response = await put(`/clubs/create/${clubId}/approve`);
+    return response.data; // Trả về CreateClubResponse
+  },
+
+  // Hàm từ chối CLB mới
+  rejectClub: async clubId => {
+    // Gọi API PUT: /{id}/reject
+    const response = await put(`/clubs/create/${clubId}/reject`);
+    return response.data; // Trả về CreateClubResponse
+  },
   // 7. fetch role CLB
   fetchRole: async () => {
-    const response = await get('/clubs/roles');
+    const response = await get(`/clubs/roles`);
     return response.data || [];
   }, // 7. createClub - MUST use api.post
   createClub: async formData => {
-    const response = await post('/clubs/create', formData, {
+    const response = await post(`/clubs/create`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -60,16 +83,16 @@ export const clubService = {
 
   // 8. fetch join CLB
   joinedClub: async () => {
-    const response = await get('/clubs/my-clubs');
+    const response = await get(`/clubs/my-clubs`);
     return response.data || [];
   },
   // 7. fetch follow CLB
   followedClub: async () => {
-    const response = await get('/clubs/my-followed');
+    const response = await get(`/clubs/my-followed`);
     return response.data || [];
   },
   administeredClub: async () => {
-    const response = await get('/clubs/my-managed');
+    const response = await get(`/clubs/my-managed`);
     return response.data || [];
   },
   // API để Follow CLB
