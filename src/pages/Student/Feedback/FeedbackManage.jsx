@@ -23,7 +23,7 @@ export default function FeedbackManage() {
   return (
     <div className='p-4'>
       <RollbackButton
-        onClick={() => navigate('/management/event')}
+        onClick={() => navigate('/event')}
         label='Back to event'
       />
 
@@ -35,7 +35,7 @@ export default function FeedbackManage() {
             key={report.id}
             student={report}
             onDetailClick={() =>
-              navigate(`/management/event/feedback/${report.id}`)
+              navigate(`/event/feedback/detail/${report.id}`)
             }
           />
         ))}

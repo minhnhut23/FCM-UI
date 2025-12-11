@@ -1,4 +1,4 @@
-import { IoStar, IoStarHalf, IoStarOutline } from 'react-icons/io5';
+import { IoStar, IoStarOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
 import Collapsible from '../../../../../components/common/Frame/Collapsible';
 import RollbackButton from '../../../../../components/common/Frame/RollbackButton';
@@ -23,19 +23,17 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
   const feedbackRatings = [
     {
       title: 'How satisfied are you with the organization of the event?',
-      rating: 4.5,
+      rating: 4.0,
     },
   ];
-  const renderStars = rating => {
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+  const renderStars = ratingValue => {
+    const fullStars = Math.floor(ratingValue);
+    const emptyStars = 5 - fullStars;
     return (
-      <div className='flex gap-1 text-yellow-500'>
+      <div className='flex gap-1 text-yellow-400'>
         {[...Array(fullStars)].map((_, i) => (
           <IoStar key={`full-${i}`} />
         ))}
-        {hasHalfStar && <IoStarHalf key='half' />}
         {[...Array(emptyStars)].map((_, i) => (
           <IoStarOutline key={`empty-${i}`} />
         ))}
@@ -48,21 +46,23 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
         onClick={() => (window.location.href = '/management/event/feedback')}
         label='Back to feedback list'
       />
-      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
+      <h1 className='mb-3 pt-8 text-2xl font-semibold text-gray-800'>
         Feedback Detail Page
       </h1>
-      {/* Student Info Plate */}
-      <div className='my-6 flex items-center gap-4 rounded-xl'>
-        <img
-          src={student.avatar}
-          alt='Avatar'
-          className='h-20 w-20 rounded-full border border-gray-300 shadow-sm'
-        />
-        <div className='flex flex-col'>
-          <p className='text-lg font-semibold text-gray-800'>
-            {student.name} - {student.club}
-          </p>
-          <span className='text-sm text-gray-500'>{student.code}</span>
+      {/* 🎓 Student Info Plate */}
+      <div className='my-6'>
+        <div className='flex items-center gap-4'>
+          <img
+            src={student.avatar}
+            alt='Avatar'
+            className='h-20 w-20 rounded-full border border-gray-300 shadow-sm'
+          />
+          <div className='flex flex-col'>
+            <p className='text-lg font-semibold text-gray-800'>
+              {student.name} - {student.club}
+            </p>
+            <span className='text-sm text-gray-500'>{student.code}</span>
+          </div>
         </div>
       </div>
       {/* Feedback Ratings */}
@@ -80,7 +80,13 @@ Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligu
       </div>
       {/* Student Feedback Text */}
       <div className='mt-8'>
-        <p className='mb-3 text-lg font-semibold text-gray-800'>Feedback</p>
+        <p className='mb-3 text-lg font-semibold text-gray-800'>
+          Which event would you like to have next?
+        </p>
+        <Collapsible text={student.feedback} />
+      </div>
+      <div className='mt-8'>
+        <p className='mb-3 text-lg font-semibold text-gray-800'>Others</p>
         <Collapsible text={student.feedback} />
       </div>
     </div>

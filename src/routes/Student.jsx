@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-
 import LandingPage from '../layouts/LandingPage';
 
 const Home = lazy(() => import('../pages/Student/Home'));
@@ -20,8 +19,12 @@ const UpdateClub = lazy(() => import('../pages/Student/Club/UpdateClub'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
 );
+const ClubMember = lazy(() => import('../pages/Student/Club/ClubMember'));
 const FeedbackManage = lazy(
-  () => import('../pages/Student/Feedback/FeedbackManage')
+  () => import('../pages/Student/Feedback/FeedbackEvent/FeedbackManage')
+);
+const DetailFeedbackManage = lazy(
+  () => import('../pages/Student/Feedback/FeedbackEvent/DetailFeedbackManage')
 );
 
 const MemberRequests = lazy(
@@ -59,5 +62,7 @@ export const studentRoutes = {
     { path: 'form/createclub', element: <CreateClub /> },
     { path: 'stdclb', element: <StdClubsState /> },
     { path: 'event/feedback', element: <FeedbackManage /> },
+    { path: 'event/feedback/detail/:id', element: <DetailFeedbackManage /> },
+    { path: 'club/member', element: <ClubMember /> },
   ],
 };

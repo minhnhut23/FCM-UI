@@ -15,8 +15,8 @@ export default function JoinRequest({ clubId }) {
       const data = await clubService.fetchJoinRequests(clubId);
       setRequests(data);
     } catch (err) {
-      console.error('Lỗi khi lấy yêu cầu tham gia:', err);
-      setError('Không thể tải danh sách yêu cầu.');
+      console.error('Error fetching join requests:', err);
+      setError('Unable to load request list.');
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +43,7 @@ export default function JoinRequest({ clubId }) {
         ))
       ) : (
         <div className='p-4 text-center text-gray-500'>
-          Không có yêu cầu tham gia nào.
+          There are no requests currently.
         </div>
       )}
     </div>

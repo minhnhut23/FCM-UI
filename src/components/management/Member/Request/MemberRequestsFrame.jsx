@@ -6,7 +6,7 @@ export default function MemberRequestsFrame({
 }) {
   return (
     <div>
-      <div className='mb-3 flex justify-center gap-2'>
+      <div className='mt-3 flex justify-start gap-2'>
         {tabs.map(tab => (
           <button
             key={tab}
@@ -20,7 +20,7 @@ export default function MemberRequestsFrame({
         ))}
       </div>
       {/* Content */}
-      <div className=''>{children}</div>
+      <div className='mt-3'>{children}</div>
     </div>
   );
 }

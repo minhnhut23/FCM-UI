@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import RollbackButton from '../../../components/common/Frame/RollbackButton';
 import JoinRequest from '../../../components/management/Member/Request/JoinRequest';
 import MemberRequestsFrame from '../../../components/management/Member/Request/MemberRequestsFrame';
 import OutRequest from '../../../components/management/Member/Request/OutRequest';
@@ -7,32 +8,37 @@ import OutRequest from '../../../components/management/Member/Request/OutRequest
 export default function MemberRequests() {
   const [activeTab, setActiveTab] = useState('Join Request');
   const { id } = useParams();
+
+  const club = {
+    id: 1,
+    name: 'Science Club',
+  };
   return (
     <div className='p-4'>
       {/* Back Link */}
-      <a
-        href='#'
-        className='text-sm font-medium text-blue-600 transition hover:text-blue-800'
-      >
-        ← Back to CLB
-      </a>
+      <RollbackButton
+        onClick={() => (window.location.href = '/club/member')}
+        label='Back to club'
+      />
 
       {/* Tiêu đề */}
-      <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-900'>
-        Quản lý thành viên
-      </h1>
-      {/* Tab Switcher */}
-      <MemberRequestsFrame
-        tabs={['Join Request', 'Out Request']}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      >
-        {activeTab === 'Join Request' ? (
-          <JoinRequest clubId={id}></JoinRequest>
-        ) : (
-          <OutRequest clubId={id}></OutRequest>
-        )}
-      </MemberRequestsFrame>
+      <div className='mb-3 px-2 py-3'>
+        <h1 className='text-2xl font-semibold text-gray-800'>
+          {club.name} Member Management
+        </h1>
+        {/* Tab Switcher */}
+        <MemberRequestsFrame
+          tabs={['Join Request', 'Out Request']}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        >
+          {activeTab === 'Join Request' ? (
+            <JoinRequest clubId={id}></JoinRequest>
+          ) : (
+            <OutRequest clubId={id}></OutRequest>
+          )}
+        </MemberRequestsFrame>
+      </div>
     </div>
   );
 }
