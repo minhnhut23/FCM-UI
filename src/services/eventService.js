@@ -20,6 +20,19 @@ export const eventService = {
     const response = await get(`/events/${eventId}`);
     // API Spring Page trả về: { content: [...], totalPages: N, totalElements: M, ...}
     return response.data;
+  }, // data phải là đối tượng FormData chứa cả text fields và file fields
+
+  // API TẠO SỰ KIỆN MỚI
+  createEvent: async formData => {
+    // Khi truyền FormData, Axios/Fetch tự động đặt Content-Type
+    // là 'multipart/form-data' với boundary thích hợp.
+    const response = await post(`/events`, formData, {
+      // Không cần đặt Content-Type, trình duyệt sẽ tự động làm điều đó cho FormData
+      headers: {
+        // 'Content-Type': 'multipart/form-data' // Bỏ dòng này
+      },
+    });
+    return response.data; // Trả về EventResponse (hoặc dữ liệu đã tạo)
   },
   // API duyệt sự kiện
   approveEvent: async eventId => {
@@ -55,5 +68,10 @@ export const eventService = {
   cancelJoinEvent: async eventId => {
     const response = await post(`/events/${eventId}/participants/cancel`);
     return response.data;
+  },
+  getAllLocations: async () => {
+    const response = await get(`/locations`);
+
+    return response.data; // Trả về dạng { content: [{id: '...', name: '...'}] }
   },
 };

@@ -5,7 +5,7 @@ export default function ClubItem({ club, onClubClick }) {
   // Thêm onClubClick nếu muốn click vào card
   const {
     id: clubId, // Thêm id để có thể click vào card
-    avtUrl,
+    avatarUrl,
     status, // Sử dụng để quyết định nút hành động
     name,
     numberOfMember,
@@ -66,7 +66,7 @@ export default function ClubItem({ club, onClubClick }) {
             <div className='flex flex-grow items-start space-x-4'>
               {/* Avatar: Vuông to (h-16 w-16) và bo góc nhẹ */}
               <img
-                src={avtUrl || 'https://i.pravatar.cc/64'} // Kích thước 64px
+                src={avatarUrl || 'https://i.pravatar.cc/64'} // Kích thước 64px
                 alt='Avatar'
                 className='h-20 w-20 flex-shrink-0 rounded-lg border border-gray-200 object-cover shadow-md'
               />

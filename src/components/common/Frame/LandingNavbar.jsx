@@ -5,7 +5,7 @@ import LoginButton from '../../auth/LoginButton';
 import LogoutButton from '../../auth/LogoutButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
 import ProfileButton from './ProfileButton';
-import SearchClubBar from './SearchClubBar';
+import SearchClubBar from './SearchBar';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();

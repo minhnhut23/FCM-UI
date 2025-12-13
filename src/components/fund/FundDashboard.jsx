@@ -1,105 +1,197 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FaHistory } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { fundService } from '../../services/fundService';
+import PaginationComponent from '../common/Frame/PaginationComponent';
 
 // Hàm định dạng tiền tệ (VND)
 const formatCurrency = amount => {
-  // Đảm bảo amount là số
   if (typeof amount !== 'number') return '0 ₫';
-  return amount.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+  return Math.abs(amount).toLocaleString('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+  });
 };
 
-// Dữ liệu ban đầu
-const INITIAL_DATA = {
-  clubName: 'Loading...',
-  currentBalance: 0,
-  targetAmount: 1, // Để tránh lỗi chia cho 0
-  unpaidFee: 0,
-  transactions: [],
+// Hàm định dạng ngày tháng (Giữ nguyên)
+const formatDate = isoString => {
+  if (!isoString) return '';
+  try {
+    const date = new Date(isoString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch (e) {
+    return 'N/A';
+  }
 };
+
+// Dữ liệu KHỞI TẠO BAN ĐẦU (Rỗng/Zero, sẵn sàng nhận dữ liệu API)
+const INITIAL_FUND_DATA = {
+  clubId: null,
+  fundId: null,
+  membersNotPayYet: 0,
+  percentageMembersNotPayYet: 0, // Giá trị sẽ được sử dụng cho phần Chưa đóng
+  currentBalance: 0,
+  totalExpense: 0,
+  totalIncomeSemester: 0,
+  totalExpenseSemester: 0,
+  monthExpenseSemester: 0,
+};
+
+// Dữ liệu giao dịch ban đầu (Giữ nguyên)
+const INITIAL_TRANSACTION_DATA = {
+  transactions: [],
+  totalPages: 1,
+  currentPage: 0,
+};
+
+// Dữ liệu giả định để tính toán các trường bị thiếu (Giữ nguyên)
+// MỤC TIÊU KHÔNG CÒN ĐƯỢC DÙNG ĐỂ TÍNH % CỦA THANH TIẾN ĐỘ,
+// NHƯNG VẪN CẦN CHO VIỆC TÍNH TOÁN TỶ LỆ KHI KHÔNG CÓ % THÀNH VIÊN.
+const DEFAULT_TARGET_AMOUNT = 10000000;
+const FEE_PER_MEMBER = 50000;
+const PAGE_SIZE = 10;
 
 export default function FundDashboard() {
-  const [data, setData] = useState(INITIAL_DATA);
+  const [fundData, setFundData] = useState(INITIAL_FUND_DATA);
+  const [transactionData, setTransactionData] = useState(
+    INITIAL_TRANSACTION_DATA
+  );
   const [loading, setLoading] = useState(true);
+  const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [error, setError] = useState(null);
+  const [transactionError, setTransactionError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
 
   const navigate = useNavigate();
-  const { id } = useParams(); // clubId
+  const { id } = useParams();
 
-  // ========== FETCH DATA TỪ API ==========
+  // Hàm fetch giao dịch (Giữ nguyên)
+  const fetchTransactions = useCallback(
+    async (page, size) => {
+      if (!id) return;
+
+      setLoadingTransactions(true);
+      setTransactionError(null);
+
+      try {
+        const apiResponse = await fundService.fetchTransactions(id, page, size);
+
+        if (apiResponse && apiResponse.content) {
+          setTransactionData({
+            transactions: apiResponse.content,
+            totalPages: apiResponse.totalPages,
+            currentPage: apiResponse.number,
+          });
+          setCurrentPage(apiResponse.number);
+        } else if (apiResponse && apiResponse.message) {
+          throw new Error(apiResponse.message);
+        }
+      } catch (err) {
+        console.error('Error fetching transactions:', err);
+        setTransactionError('Không thể tải lịch sử giao dịch.');
+      } finally {
+        setLoadingTransactions(false);
+      }
+    },
+    [id]
+  );
+
+  // ========== FETCH DỮ LIỆU QUỸ VÀ GIAO DỊCH (MAIN EFFECT) ==========
   useEffect(() => {
+    if (!id) {
+      setLoading(false);
+      setError('Không tìm thấy ID câu lạc bộ.');
+      return;
+    }
+
     async function fetchFundData() {
       setLoading(true);
       setError(null);
       try {
-        // GỌI API VỚI CLUB ID
-        const response = await fundService.fetchFundDetails(id);
+        const apiResponse = await fundService.fetchFundDetails(id);
 
-        if (response.success && response.data) {
-          // Cập nhật state với dữ liệu API
-          setData(response.data);
+        if (apiResponse && apiResponse.clubId) {
+          setFundData(prev => ({
+            ...prev,
+            ...apiResponse,
+          }));
+        } else if (apiResponse && apiResponse.message) {
+          throw new Error(apiResponse.message);
         } else {
-          throw new Error(response.message || 'Failed to fetch data');
+          throw new Error('Cấu trúc dữ liệu quỹ không hợp lệ.');
         }
       } catch (err) {
         console.error('Error fetching fund data:', err);
-        setError('Không thể tải dữ liệu quỹ. Vui lòng thử lại sau.');
+        setError(
+          err.message || 'Không thể tải dữ liệu quỹ. Vui lòng thử lại sau.'
+        );
+        setFundData(INITIAL_FUND_DATA);
       } finally {
         setLoading(false);
       }
     }
+
     fetchFundData();
-  }, [id]); // Phụ thuộc vào clubId
+    fetchTransactions(0, PAGE_SIZE);
+  }, [id, fetchTransactions]);
+
+  // Xử lý chuyển trang (Giữ nguyên)
+  const handlePageChange = newPage => {
+    if (newPage >= 0 && newPage < transactionData.totalPages) {
+      setCurrentPage(newPage);
+      fetchTransactions(newPage, PAGE_SIZE);
+    }
+  };
 
   const handleClick = useCallback(() => {
     navigate(`/fund/QR/${id}`);
   }, [navigate, id]);
 
-  // Tính toán các giá trị phái sinh
+  // TÍNH TOÁN CÁC GIÁ TRỊ PHÁI SINH DỰA TRÊN PERCENTAGE MEMBERS NOT PAY YET
   const calculatedData = useMemo(() => {
-    // Đảm bảo targetAmount ít nhất là 1 để tránh lỗi chia 0
-    const safeTargetAmount = data.targetAmount > 0 ? data.targetAmount : 1;
+    const currentBalance = fundData.currentBalance;
+    const totalExpense = fundData.totalExpense;
+    const percentageUnpaid = fundData.percentageMembersNotPayYet;
 
-    // Tổng chi tiêu (luôn dương)
-    // LƯU Ý: Ta sử dụng data.transactions vì API bạn cung cấp thiếu totalExpense
-    const totalExpense = data.transactions
-      .filter(t => t.type === 'expense')
-      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+    // 1. Xác định phần trăm CHƯA ĐÓNG (Phần Xám)
+    const percentRemaining = Math.max(0, Math.min(100, percentageUnpaid));
 
-    // Phần trăm đã chi tiêu trên tổng quỹ mục tiêu
-    const expenseRatio = (totalExpense / safeTargetAmount) * 100;
+    // 2. Xác định phần trăm ĐÃ ĐẠT ĐƯỢC (Phần Xanh + Đỏ)
+    // Giả sử Tổng Thu (currentBalance + totalExpense) tương ứng với 100% - percentRemaining
+    const progressPercent = Math.max(0, 100 - percentRemaining);
 
-    // Phần trăm số dư hiện tại trên tổng quỹ mục tiêu
-    const balanceRatio = (data.currentBalance / safeTargetAmount) * 100;
+    // 3. Phân bổ phần trăm Đã Đạt Được (progressPercent) cho Số dư và Chi tiêu
+    const totalIncome = currentBalance + totalExpense;
 
-    // Tổng phần trăm đã được 'chiếm' trên thanh tiến độ (tối đa 100%)
-    const totalRatio = balanceRatio + expenseRatio;
+    let displayBalanceWidth = 0;
+    let displayExpenseWidth = 0;
 
-    // Đảm bảo không vượt quá 100% khi hiển thị thanh tiến độ
-    const progressPercent = Math.min(totalRatio, 100);
+    if (totalIncome > 0) {
+      // Tỷ lệ Chiếm dụng của Số dư trên Tổng Thu nhập
+      const balanceShare = currentBalance / totalIncome;
 
-    // Tính toán chiều rộng cho thanh tiến độ:
-    const displayBalanceWidth = Math.min(balanceRatio, progressPercent);
-    const displayExpenseWidth = Math.min(
-      expenseRatio,
-      progressPercent - displayBalanceWidth
-    );
-    const remainingWidth = 100 - progressPercent;
+      // Chiều rộng hiển thị = Tỷ lệ Chiếm dụng * Tổng phần trăm Đã Đạt được
+      displayBalanceWidth = progressPercent * balanceShare;
+      displayExpenseWidth = progressPercent - displayBalanceWidth;
+    }
+
+    // Giả định Phí chưa đóng = Số thành viên chưa đóng * Phí/người
+    const unpaidFee = fundData.membersNotPayYet * FEE_PER_MEMBER;
 
     return {
-      totalExpense,
-      balanceRatio,
-      expenseRatio,
       progressPercent: Math.round(progressPercent),
       displayBalanceWidth: Math.round(displayBalanceWidth),
       displayExpenseWidth: Math.round(displayExpenseWidth),
-      remainingWidth: Math.round(remainingWidth),
-      currentBalanceFormatted: formatCurrency(data.currentBalance)
+      currentBalanceFormatted: formatCurrency(fundData.currentBalance)
         .replace('₫', '')
         .trim(),
-      unpaidFeeFormatted: formatCurrency(data.unpaidFee),
+      unpaidFeeFormatted: formatCurrency(unpaidFee),
+      percentRemaining: Math.round(percentRemaining), // Sử dụng trực tiếp giá trị từ API
     };
-  }, [data]);
+  }, [fundData]);
 
   const {
     progressPercent,
@@ -107,6 +199,7 @@ export default function FundDashboard() {
     displayExpenseWidth,
     unpaidFeeFormatted,
     currentBalanceFormatted,
+    percentRemaining,
   } = calculatedData;
 
   // Xử lý trạng thái tải và lỗi
@@ -125,10 +218,8 @@ export default function FundDashboard() {
   }
 
   return (
-    <div className='mx-auto space-y-8'>
-      <h1 className='text-2xl font-bold text-gray-800'>
-        {data.clubName} - Quỹ hoạt động
-      </h1>
+    <div className='mx-auto space-y-8 p-4 sm:p-6 lg:p-8'>
+      <h1 className='text-2xl font-bold text-gray-800'>Quỹ hoạt động CLB</h1>
 
       {/* Khối Quỹ của CLB */}
       <div className='rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8'>
@@ -138,20 +229,20 @@ export default function FundDashboard() {
             <span className='text-green-600'>{currentBalanceFormatted}</span>
             <span className='text-3xl font-bold text-green-600'>₫</span>
           </p>
-          {/* Sử dụng màu xanh lá cây đậm cho phần trăm để phù hợp với hình ảnh */}
           <p className='text-3xl font-extrabold text-green-600 sm:text-2xl'>
+            {/* Hiển thị TỔNG PHẦN ĐÃ ĐẠT ĐƯỢC (100% - Chưa đóng) */}
             {progressPercent}%
           </p>
         </div>
 
-        {/* Thanh tiến độ */}
+        {/* Thanh tiến độ (Số dư - Chi tiêu - Chưa đóng) */}
         <div className='relative mb-4 h-3 w-full overflow-hidden rounded-full bg-gray-200'>
-          {/* Xanh (Số dư hiện tại) */}
+          {/* Số dư hiện tại (Xanh) */}
           <div
             className='absolute top-0 left-0 h-full bg-green-500 transition-all duration-700'
             style={{ width: `${displayBalanceWidth}%` }}
           ></div>
-          {/* Đỏ (Đã chi tiêu) - Bắt đầu sau Số dư hiện tại */}
+          {/* Đã chi tiêu (Đỏ) */}
           <div
             className='absolute top-0 h-full bg-red-500 transition-all duration-700'
             style={{
@@ -159,7 +250,6 @@ export default function FundDashboard() {
               width: `${displayExpenseWidth}%`,
             }}
           ></div>
-          {/* Xám (Chưa đóng) - Tự động lấp đầy phần còn lại */}
         </div>
 
         {/* Chú thích thanh tiến độ */}
@@ -170,92 +260,130 @@ export default function FundDashboard() {
           </div>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full bg-red-500'></span>
-            <span>Đã chi tiêu</span>
+            <span>Đã chi tiêu (tổng)</span>
           </div>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full border border-gray-400 bg-gray-300'></span>
-            <span>Mục tiêu ({formatCurrency(data.targetAmount)})</span>
+            <span>Chưa đóng ({percentRemaining}%)</span>
           </div>
         </div>
 
         <hr className='my-6 border-t border-gray-100' />
 
         {/* Thông báo chưa đóng quỹ */}
-        <div className='flex items-center justify-between rounded-xl bg-gray-50 p-3 shadow-inner sm:p-4'>
-          <p className='text-sm text-gray-700 sm:text-base'>
-            Bạn chưa đóng tiền quỹ kỳ này{' '}
-            <span className='font-bold text-red-500'>{unpaidFeeFormatted}</span>
-          </p>
-          <button
-            onClick={handleClick}
-            className='flex-shrink-0 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-orange-600'
-          >
-            Đóng tiền
-          </button>
-        </div>
+        {fundData.membersNotPayYet > 0 && (
+          <div className='flex items-center justify-between rounded-xl bg-red-50 p-3 shadow-inner sm:p-4'>
+            <p className='text-sm text-gray-700 sm:text-base'>
+              Có <strong>{fundData.membersNotPayYet} thành viên</strong> chưa
+              đóng quỹ. Tổng phí chưa đóng ước tính:
+              <span className='font-bold text-red-500'>
+                {' '}
+                {unpaidFeeFormatted}
+              </span>
+            </p>
+            <button
+              onClick={handleClick}
+              className='flex-shrink-0 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-orange-600'
+            >
+              Xem danh sách
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Khối Lịch sử thu chi */}
+      {/* Khối Lịch sử thu chi (Giữ nguyên) */}
       <div>
-        <h2 className='mb-4 inline-block rounded-lg bg-gray-300 px-4 py-2 text-sm font-bold text-gray-800 shadow-inner sm:text-base'>
+        <h2 className='mb-4 flex items-center gap-2 rounded-lg bg-gray-300 px-4 py-2 text-sm font-bold text-gray-800 shadow-inner sm:text-base'>
+          <FaHistory className='text-md text-gray-700' />
           Lịch sử thu chi
         </h2>
 
-        <div className='overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl'>
-          <div className='overflow-x-auto'>
-            <table className='min-w-full divide-y divide-gray-200'>
-              <thead className='bg-gray-50'>
-                <tr>
-                  <th
-                    scope='col'
-                    className='w-1/2 px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:w-auto'
-                  >
-                    Nội dung thu chi
-                  </th>
-                  <th
-                    scope='col'
-                    className='px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase'
-                  >
-                    Tiền thu chi
-                  </th>
-                  <th
-                    scope='col'
-                    className='hidden px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:table-cell'
-                  >
-                    Ngày
-                  </th>
-                </tr>
-              </thead>
-              <tbody className='divide-y divide-gray-200 bg-white text-sm'>
-                {data.transactions.map(t => (
-                  <tr key={t.id} className='hover:bg-gray-50'>
-                    <td className='px-6 py-4 font-medium whitespace-nowrap text-gray-900'>
-                      {t.description}
-                    </td>
-                    <td
-                      className={`px-6 py-4 font-mono whitespace-nowrap ${t.type === 'expense' ? 'text-red-500' : 'text-green-600'}`}
-                    >
-                      {t.type === 'expense' ? '-' : '+'}
-                      {formatCurrency(Math.abs(t.amount)).replace('₫', '')}
-                      <span className='text-xs'>₫</span>
-                    </td>
-                    <td className='hidden px-6 py-4 whitespace-nowrap text-gray-500 sm:table-cell'>
-                      {t.date}
-                    </td>
-                  </tr>
-                ))}
-                {/* Hàng trống cuối cùng (để mô phỏng giao diện trong ảnh) */}
-                {data.transactions.length === 0 && (
-                  <tr>
-                    <td className='px-6 py-4 text-center text-gray-500'>
-                      Chưa có giao dịch nào được ghi nhận.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+        {loadingTransactions && (
+          <div className='py-4 text-center text-gray-500'>
+            Đang tải giao dịch...
           </div>
-        </div>
+        )}
+
+        {transactionError && (
+          <div className='py-4 text-center font-medium text-red-500'>
+            {transactionError}
+          </div>
+        )}
+
+        {!loadingTransactions && !transactionError && (
+          <div className='overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl'>
+            <div className='overflow-x-auto'>
+              <table className='min-w-full divide-y divide-gray-200'>
+                <thead className='bg-gray-50'>
+                  <tr>
+                    <th
+                      scope='col'
+                      className='w-1/2 px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:w-auto'
+                    >
+                      Nội dung thu chi
+                    </th>
+                    <th
+                      scope='col'
+                      className='px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase'
+                    >
+                      Tiền thu chi
+                    </th>
+                    <th
+                      scope='col'
+                      className='hidden px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:table-cell'
+                    >
+                      Ngày
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className='divide-y divide-gray-200 bg-white text-sm'>
+                  {transactionData.transactions.map(t => {
+                    const isExpense = t.type === 'EXPENSE';
+                    const amountValue = parseFloat(t.money);
+
+                    return (
+                      <tr key={t.id} className='hover:bg-gray-50'>
+                        <td className='px-6 py-4 font-medium whitespace-nowrap text-gray-900'>
+                          {t.content}
+                        </td>
+                        <td
+                          className={`px-6 py-4 font-mono whitespace-nowrap ${isExpense ? 'text-red-500' : 'text-green-600'}`}
+                        >
+                          {isExpense ? '-' : '+'}
+                          {formatCurrency(amountValue).replace('₫', '')}
+                          <span className='text-xs'>₫</span>
+                        </td>
+                        <td className='hidden px-6 py-4 whitespace-nowrap text-gray-500 sm:table-cell'>
+                          {formatDate(t.createdAt)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {/* Xử lý trường hợp không có giao dịch */}
+                  {transactionData.transactions.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={3}
+                        className='px-6 py-4 text-center text-gray-500'
+                      >
+                        Chưa có giao dịch nào được ghi nhận.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Thanh Phân trang */}
+            {transactionData.totalPages > 1 && (
+              <PaginationComponent
+                page={currentPage}
+                totalPages={transactionData.totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

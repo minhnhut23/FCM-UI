@@ -1,3 +1,5 @@
+// File: MemberPlate.jsx
+
 import { useEffect, useRef, useState } from 'react';
 import { IoCaretDown } from 'react-icons/io5';
 import { RiVipCrownFill } from 'react-icons/ri';
@@ -10,14 +12,23 @@ export default function MemberPlate({
   const [menuOpen, setMenuOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false); // warning popup
-  const [showSuccess, setShowSuccess] = useState(false); // success popup
+  // const [showSuccess, setShowSuccess] = useState(false); // Removed: Success toast is now handled by the parent component (ClubMember)
   const menuRef = useRef(null);
   const btnRef = useRef(null);
 
   const roleColors = {
-    president: 'text-yellow-500',
-    vice: 'text-blue-500',
-    treasurer: 'text-green-500',
+    president: 'text-red-600', // Màu icon (và chữ) theo hình ảnh bạn cung cấp
+    'vice president': 'text-blue-600', // Phải dùng key là 'vice president'
+    treasurer: 'text-green-600',
+    member: 'text-gray-500', // Thêm màu cho thành viên thường
+  };
+
+  // Label hiển thị (Cũng dùng để hiển thị Vai trò bên dưới tên)
+  const roleLabels = {
+    president: 'President',
+    'vice president': 'Vice President', // Sửa label có khoảng trắng
+    treasurer: 'Treasurer',
+    member: 'Member',
   };
 
   // Close menus when clicking outside
@@ -42,26 +53,17 @@ export default function MemberPlate({
 
   // Role options logic
   const getAvailableRoles = currentRole => {
-    const allRoles = ['president', 'vice', 'treasurer', 'member'];
+    const allRoles = ['president', 'vice president', 'treasurer', 'member']; // Cập nhật role
     if (!currentRole || currentRole === 'member') {
-      return ['president', 'vice', 'treasurer'];
+      return ['president', 'vice president', 'treasurer']; // Cập nhật role
     }
     return allRoles.filter(r => r !== currentRole);
-  };
-
-  const roleLabels = {
-    president: 'Club President',
-    vice: 'Vice President',
-    treasurer: 'Treasurer',
-    member: 'Normal Member',
   };
 
   const confirmExpulsion = () => {
     onKickOut(student.id);
     setShowConfirm(false);
-    setShowSuccess(true); // show success popup
-    // auto-hide success after 4 seconds
-    setTimeout(() => setShowSuccess(false), 4000);
+    // Loại bỏ setShowSuccess(true) ở đây vì success toast được xử lý ở ClubMember.jsx
   };
 
   return (
@@ -74,7 +76,8 @@ export default function MemberPlate({
           className='h-12 w-12 rounded-full border border-gray-200 shadow-sm'
         />
         <div className='flex flex-col'>
-          <p className='flex items-center gap-2 text-lg font-semibold'>
+          {/* Dòng 1: Tên + Vương miện */}
+          <p className='text-md flex items-center gap-2 font-semibold'>
             {student.name}
             {student.role && student.role !== 'member' && (
               <RiVipCrownFill
@@ -82,7 +85,19 @@ export default function MemberPlate({
               />
             )}
           </p>
-          <span className='text-sm text-gray-500'>{student.code}</span>
+
+          {/* Dòng 2: Vai trò */}
+          {student.role && (
+            <p
+              // Cập nhật class: màu chữ của vai trò giờ chỉ dùng màu xám, trừ icon vương miện
+              className='text-sm font-medium text-gray-700'
+            >
+              {roleLabels[student.role] || student.role}
+            </p>
+          )}
+
+          {/* Dòng 3: Mã số */}
+          <span className='mt-0.5 text-xs text-gray-500'>{student.code}</span>
         </div>
       </div>
 
@@ -182,11 +197,6 @@ export default function MemberPlate({
       )}
 
       {/* Success notification */}
-      {showSuccess && (
-        <div className='fixed right-4 bottom-4 z-9999 rounded-md bg-green-600 px-4 py-2 text-sm text-white shadow-lg'>
-          {student.name} has been expelled successfully.
-        </div>
-      )}
     </div>
   );
 }
