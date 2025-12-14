@@ -1,5 +1,5 @@
 // ApplicationFileInput.jsx (Đã sửa)
-import { FileText, Quote, X } from 'lucide-react';
+import { FileText, X } from 'lucide-react';
 
 export default function ApplicationFileInput({
   fileType,
@@ -54,7 +54,7 @@ export default function ApplicationFileInput({
       {!isFileSelected && isRequired && (
         <p className='mt-2 text-sm text-red-500'>
           <X size={16} className='mr-1 inline' /> File is required. Name must
-          contain <Quote>{requiredKeyword}</Quote>.
+          contain &quot;{requiredKeyword}&quot;.
         </p>
       )}
     </div>

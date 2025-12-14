@@ -48,7 +48,7 @@ export default function Home() {
     getScrollElement: () =>
       typeof document !== 'undefined' ? document.documentElement : null, // Khi dùng Window Scroll, cần phải có kích thước của parent element
     // để tính toán vị trí cuộn tương đối
-    scrollMargin: parentRef.current?.offsetTop ?? 0,
+
     measureElement:
       typeof window !== 'undefined'
         ? element => element?.getBoundingClientRect().height

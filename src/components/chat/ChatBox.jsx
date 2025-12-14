@@ -14,23 +14,42 @@ export default function ChatBox() {
   const messages = [
     {
       id: 1,
-      avatar: 'https://i.pravatar.cc/100?img=5',
-      name: 'Người dùng chat',
-      message: 'Đoạn chat mới nhất',
-      type: 'group',
+      avatar:
+        'https://i.pinimg.com/1200x/6f/12/65/6f1265dd6c5354e48446cf2fc7e48800.jpg',
+      name: 'Bánh cute',
+      message: 'Ê tuần sau có đi...',
+      type: 'private',
     },
     {
       id: 2,
-      avatar: 'https://i.pravatar.cc/100?img=6',
-      name: 'Người dùng khác',
-      message: 'Tin nhắn riêng',
+      avatar:
+        'https://i.pinimg.com/736x/8a/58/33/8a5833fb7075cb0d4205a7b16110b709.jpg',
+      name: 'Nhân Nguyễn',
+      message: 'Hi bạn',
       type: 'private',
     },
     {
       id: 3,
-      avatar: 'https://i.pravatar.cc/100?img=7',
+      avatar:
+        'https://i.pinimg.com/736x/e9/33/0d/e9330d6f65c25d2c54cd6079c948b6c9.jpg',
       name: 'Nhóm học tập',
       message: 'Trao đổi bài tập',
+      type: 'group',
+    },
+    {
+      id: 4,
+      avatar:
+        'https://i.pinimg.com/736x/d9/25/b8/d925b87a3f5eddd3b93d487e8467eb59.jpg',
+      name: 'F-BAM GROUP',
+      message: 'Cuối tuần đi đư...',
+      type: 'group',
+    },
+    {
+      id: 5,
+      avatar:
+        'https://i.pinimg.com/736x/a8/79/8d/a8798d7d3b92964e59c4340a32436ee2.jpg',
+      name: 'Đánh bóng FC',
+      message: 'Trận hồi nãy thắ...',
       type: 'group',
     },
   ];
