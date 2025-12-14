@@ -140,7 +140,7 @@ export default function SearchBar() {
         keyword.length >= 2 &&
         results.length === 0 && (
           <div className='absolute right-6 left-6 z-20 mt-2 rounded-lg border border-gray-200 bg-white p-4 text-center text-sm text-gray-500 shadow-xl'>
-            Không tìm thấy kết quả nào cho &quot;{keyword}&quot;.
+            No results found for &quot;{keyword}&quot;.
           </div>
         )}
     </div>

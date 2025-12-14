@@ -17,7 +17,7 @@ export default function LoginButton({ className = '', disabled = false }) {
         <GoogleIcon />
       )}
 
-      <span>{isLoading ? 'Đang xử lý...' : 'Đăng nhập với Google'}</span>
+      <span>{isLoading ? 'Processing...' : 'Sign in with Google'}</span>
     </button>
   );
 }

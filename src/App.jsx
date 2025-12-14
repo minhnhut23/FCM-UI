@@ -1,6 +1,6 @@
 // App.jsx
 import { useEffect } from 'react';
-import { RouterProvider } from 'react-router-dom';
+import { RouterProvider } from 'react-router';
 import { useAuth } from './hooks/useAuth';
 import { router } from './routes/Routes';
 

@@ -37,7 +37,7 @@ export default function ClubManage() {
           // Lọc các CLB có status là 'ACTIVE'. (Có thể có thêm DRAFT, PENDING, REJECTED)
           setActiveClubs(allClubs.filter(club => club.status === 'ACTIVE'));
         } else {
-          console.error('Lỗi: Dữ liệu Active Club không phải là mảng.');
+          console.error('Error: Active Club data is not an array.');
         }
 
         // --- 2. Xử lý Pending Clubs (Từ pendingClubsData) ---
@@ -49,10 +49,10 @@ export default function ClubManage() {
             pendingClubsData.filter(club => club.status === 'PENDING')
           );
         } else {
-          console.error('Lỗi: Dữ liệu Pending Club không phải là mảng.');
+          console.error('Error: Pending Club data is not an array.');
         }
       } catch (err) {
-        setError(err.message || 'Không thể tải dữ liệu CLB.');
+        setError(err.message || 'Cannot load club data.');
         console.error('Error fetching clubs:', err);
       } finally {
         setLoading(false);

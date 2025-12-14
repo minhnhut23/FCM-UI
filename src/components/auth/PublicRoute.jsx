@@ -1,5 +1,5 @@
+import { Navigate } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
-import { Navigate } from 'react-router-dom';
 
 export const PublicRoute = ({ children, redirectTo = '/' }) => {
   const { isAuthenticated, isLoading } = useAuth();

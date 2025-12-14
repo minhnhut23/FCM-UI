@@ -8,7 +8,7 @@ export default function ClubCard({ name }) {
       <div className='flex flex-col items-center p-3'>
         <h3 className='text-base font-semibold'>{name}</h3>
         <button className='mt-2 rounded-full bg-gray-200 px-4 py-1 text-sm font-medium hover:bg-gray-300'>
-          Truy cập
+          Access
         </button>
       </div>
     </div>

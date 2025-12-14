@@ -46,7 +46,7 @@ export default function EventJoin() {
           onClick={() => (window.location.href = '/management/event')}
         >
           <IoArrowBack className='h-5 w-5' />
-          Quay lại Trang Chi tiết Sự kiện
+          Back to event detail
         </button>
       </div>
 
@@ -54,7 +54,7 @@ export default function EventJoin() {
       <div className='mb-3 flex items-center justify-between px-2 py-3'>
         {/* 💡 Thêm tổng số lượng vào tiêu đề */}
         <h1 className='text-2xl font-semibold'>
-          Danh sách Tham gia Sự kiện ({totalElements})
+          Event Participation List ({totalElements})
         </h1>
         <div className='flex gap-2'>
           {/* Nút Export template */}

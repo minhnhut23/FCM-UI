@@ -64,13 +64,13 @@ export default function EventListContainer({
       {/* Loading State */}
       {isLoading && (
         <div className='py-12 text-center text-lg font-medium text-gray-500'>
-          Đang tải dữ liệu...
+          Loading data...
         </div>
       )}
       {/* No Data State */}
       {!isLoading && dataList.length === 0 && page === 0 ? (
         <div className='py-12 text-center text-lg font-medium text-gray-500'>
-          Không tìm thấy dữ liệu nào.
+          No data found.
         </div>
       ) : (
         <>

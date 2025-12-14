@@ -30,7 +30,7 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
     // Giới hạn số lượng ảnh (ví dụ: 5 ảnh)
     const totalImages = images.length + newFiles.length;
     if (totalImages > 5) {
-      alert('Chỉ có thể tải lên tối đa 5 ảnh.');
+      alert('Can only upload up to 5 images.');
       return;
     }
 
@@ -54,12 +54,12 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
     const safeContent = content ? content.trim() : '';
 
     if (!clubId) {
-      alert('Lỗi: Không tìm thấy ID Câu lạc bộ. Vui lòng tải lại trang.');
+      alert('Error: Club ID not found. Please reload the page.');
       return;
     }
 
     if (!safeContent && images.length === 0) {
-      alert('Vui lòng nhập nội dung hoặc thêm ảnh!');
+      alert('Please enter content or add images!');
       return;
     }
 
@@ -81,11 +81,11 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
 
     try {
       await postService.createPost(formData);
-      alert('Đăng bài thành công!');
+      alert('Post created successfully!');
       handleClose();
     } catch (error) {
-      console.error('Lỗi khi đăng bài:', error);
-      alert('Có lỗi xảy ra. Vui lòng thử lại!');
+      console.error('Error uploading post:', error);
+      alert('An error occurred. Please try again!');
     } finally {
       setIsSubmitting(false);
     }
@@ -119,7 +119,7 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
           <textarea
             value={content}
             onChange={e => setContent(e.target.value)}
-            placeholder='Bạn đang nghĩ gì?'
+            placeholder='What do you want to share?'
             rows={5}
             className='w-full resize-none border-none bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none'
           />

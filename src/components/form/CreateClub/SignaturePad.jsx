@@ -101,14 +101,14 @@ export default function SignaturePad({
       link.click();
       document.body.removeChild(link);
     } else {
-      onSuccessMessage('Vui lòng ký trước khi tải xuống!');
+      onSuccessMessage('Please provide a signature before downloading.'); // Thông báo nếu chưa có chữ ký
     }
   }, [signatureAvailable, onSuccessMessage]);
 
   return (
     <div className='space-y-3 border-t pt-4'>
       <h3 className='text-lg font-semibold text-gray-700'>
-        Chữ ký xác nhận Trưởng CLB
+        Signatuire of School/Club Representative
       </h3>
       <div className='rounded-lg border-2 border-dashed border-gray-300 bg-white p-1 shadow-inner'>
         <canvas
@@ -125,7 +125,7 @@ export default function SignaturePad({
         />
       </div>
       <p className='text-xs text-gray-500'>
-        Sử dụng chuột hoặc ngón tay để ký vào ô trên.
+        Use mouse or finger to sign in the box above.
       </p>
 
       <div className='flex space-x-4'>
@@ -136,7 +136,7 @@ export default function SignaturePad({
           disabled={!signatureAvailable}
           className='flex items-center rounded-md border border-red-500 px-4 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 disabled:border-gray-300 disabled:text-gray-400'
         >
-          Xóa Chữ Ký
+          Delete Signature
         </button>
         {/* NÚT Tải xuống PNG */}
         <button
@@ -146,7 +146,7 @@ export default function SignaturePad({
           className='flex items-center rounded-md bg-green-500 px-4 py-2 text-sm font-medium text-white shadow-md transition-colors hover:bg-green-600 disabled:bg-gray-400'
         >
           <Download size={18} className='mr-2' />
-          Tải xuống (PNG)
+          Download (PNG)
         </button>
       </div>
     </div>

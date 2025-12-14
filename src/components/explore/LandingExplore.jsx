@@ -24,11 +24,13 @@ export default function LandingExplore({ club, onClubClick }) {
     setIsJoining(true);
     try {
       await clubService.joinClub(clubId);
-      alert(`Yêu cầu tham gia CLB ${name} đã được gửi. Vui lòng chờ duyệt.`);
+      alert(
+        `Join request for ${name} has been sent. Please wait for approval.`
+      );
       setJoinStatus('PENDING');
     } catch (error) {
-      console.error('Lỗi tham gia CLB:', error);
-      alert(`Tham gia thất bại: ${error.message || 'Lỗi không xác định.'}`);
+      console.error('Error joining club:', error);
+      alert(`Failed to join: ${error.message || 'Unknown error.'}`);
     } finally {
       setIsJoining(false);
     }
@@ -36,15 +38,16 @@ export default function LandingExplore({ club, onClubClick }) {
   // Hàm xử lý khi nhấn nút Hủy yêu cầu tham gia
   const handleCancelClick = async e => {
     e.stopPropagation();
-    if (!window.confirm('Bạn có chắc chắn muốn hủy yêu cầu tham gia?')) return;
+    if (!window.confirm('Are you sure you want to cancel the join request?'))
+      return;
     setIsJoining(true);
     try {
       await clubService.cancelJoinRequest(clubId);
-      alert('Đã hủy yêu cầu thành công.');
+      alert('Request cancelled successfully.');
       setJoinStatus('NONE');
     } catch (error) {
-      console.error('Lỗi hủy yêu cầu:', error);
-      alert(`Hủy thất bại: ${error.message || 'Lỗi không xác định.'}`);
+      console.error('Error cancelling request:', error);
+      alert(`Failed to cancel: ${error.message || 'Unknown error.'}`);
     } finally {
       setIsJoining(false);
     }
@@ -127,7 +130,7 @@ export default function LandingExplore({ club, onClubClick }) {
 
                       {/* NÚT FOLLOW ĐẶT NGANG HÀNG VỚI TÊN CLB */}
                       <button className='flex-shrink-0 px-1 py-1 text-sm font-medium text-blue-600 underline transition hover:text-blue-700'>
-                        Theo dõi
+                        Follow
                       </button>
                     </div>
 

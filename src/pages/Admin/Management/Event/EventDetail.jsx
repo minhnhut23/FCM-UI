@@ -83,7 +83,7 @@ export default function EventDetail() {
         isPending: false,
       }));
     } catch (e) {
-      setError(`Duyệt sự kiện thất bại: ${e.message}`);
+      setError(`Event approval failed: ${e.message}`);
     } finally {
       setIsLoading(false);
     }
@@ -103,7 +103,7 @@ export default function EventDetail() {
         isPending: false,
       }));
     } catch (e) {
-      setError(`Từ chối sự kiện thất bại: ${e.message}`);
+      setError(`Event rejection failed: ${e.message}`);
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +153,7 @@ export default function EventDetail() {
           </button>
           <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
             <IoPeople />
-            <span>Danh sách tham gia</span>
+            <span>Attendance List</span>
           </button>
           <button
             onClick={handleFeedbackClick} // 💡 THÊM XỬ LÝ SỰ KIỆN
@@ -215,7 +215,7 @@ export default function EventDetail() {
       <div className='space-y-8'>
         {/* Giới thiệu */}
         <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>Giới thiệu</h3>
+          <h3 className='mb-2 text-xl font-bold text-gray-800'>Introduction</h3>
           <p className='whitespace-pre-line text-gray-700'>
             {event.introduction}
           </p>
@@ -223,7 +223,7 @@ export default function EventDetail() {
 
         {/* Hình ảnh */}
         <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>Hình ảnh</h3>
+          <h3 className='mb-2 text-xl font-bold text-gray-800'>Images</h3>
           <div className='overflow-hidden rounded-xl border shadow-lg'>
             <PostGallery images={event.images || []} />
           </div>
