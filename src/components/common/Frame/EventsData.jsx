@@ -75,20 +75,18 @@ export default function EventListContainer({
       ) : (
         <>
           {/* Danh sách dữ liệu */}
-          <div style={{ maxHeight: 'calc(100vh - 200px)' }}>
+          <div className='overflow-y-auto'>
             {(dataList || []).map(item => (
               // SỬ DỤNG ItemComponent ĐƯỢC TRUYỀN VÀO
               <ItemComponent key={item.id} item={item} />
             ))}
           </div>
           {/* Pagination */}
-          <div className='mt-6 flex justify-center'>
-            <PaginationComponent
-              page={page + 1}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
-          </div>
+          <PaginationComponent
+            page={page + 1}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
         </>
       )}
     </div>

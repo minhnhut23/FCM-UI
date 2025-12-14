@@ -30,11 +30,11 @@ export default function LandingNavbar() {
       {/* Search bar */}
       <SearchBar />
       {/* Right section: notification + avatar OR login */}
-      <div className='flex w-1/3 items-center justify-between'>
+      <div className='flex w-1/3 items-center justify-end'>
         {isAuthenticated ? (
           <>
             {/* Notification button (left side) */}
-            <div className='flex h-full items-center justify-center'>
+            <div className='flex items-center justify-center'>
               <NotificationDropdown />
             </div>
 
