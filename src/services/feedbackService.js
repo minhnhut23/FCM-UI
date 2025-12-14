@@ -18,7 +18,7 @@ export const feedbackService = {
   },
   // Get club feedback template
   getClubFeedbackTemplate: async () => {
-    const response = await get('/foms/templates/club-feedback');
+    const response = await get('/forms/templates/club-feedback');
     return response.data;
   },
 };

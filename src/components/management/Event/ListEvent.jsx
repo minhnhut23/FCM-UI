@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router';
+
 import { useAuth } from '../../../hooks/useAuth';
 import Content from '../../common/Frame/Content';
 
-export default function ListEvent({ event }) {
+export default function ListEvent({ item }) {
   const navigate = useNavigate();
-  const { images, name, introduction, status, id } = event;
+  const { images = [], name, introduction, status, id } = item;
   const { userRole } = useAuth();
   const isRole = roleToCheck => userRole === roleToCheck;
   const isAdmin = isRole('admin');

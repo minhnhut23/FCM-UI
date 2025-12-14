@@ -56,6 +56,78 @@ const DUMMY_VOTE_LIST = [
       }, // Lựa chọn thứ 5 (sẽ bị ẩn ban đầu)
     ],
   },
+  {
+    id: 5,
+    title: 'Bình chọn địa điểm du lịch (Nhiều lựa chọn)',
+    isEnded: false, // Đang hoạt động
+    totalVoters: 50,
+    options: [
+      { id: 30, text: 'Đà Lạt', votes: 30, isVotedByUser: true }, // Bạn đã vote
+      { id: 31, text: 'Phú Quốc', votes: 10, isVotedByUser: false },
+      { id: 32, text: 'Sapa (Miền Bắc)', votes: 5, isVotedByUser: false },
+      { id: 33, text: 'Hà Giang (Miền Bắc)', votes: 3, isVotedByUser: false }, // Lựa chọn thứ 4 (sẽ bị ẩn ban đầu)
+      {
+        id: 34,
+        text: 'Nha Trang (Miền Trung)',
+        votes: 2,
+        isVotedByUser: false,
+      }, // Lựa chọn thứ 5 (sẽ bị ẩn ban đầu)
+    ],
+  },
+  {
+    id: 6,
+    title: 'Bình chọn địa điểm du lịch (Nhiều lựa chọn)',
+    isEnded: false, // Đang hoạt động
+    totalVoters: 50,
+    options: [
+      { id: 30, text: 'Đà Lạt', votes: 30, isVotedByUser: true }, // Bạn đã vote
+      { id: 31, text: 'Phú Quốc', votes: 10, isVotedByUser: false },
+      { id: 32, text: 'Sapa (Miền Bắc)', votes: 5, isVotedByUser: false },
+      { id: 33, text: 'Hà Giang (Miền Bắc)', votes: 3, isVotedByUser: false }, // Lựa chọn thứ 4 (sẽ bị ẩn ban đầu)
+      {
+        id: 34,
+        text: 'Nha Trang (Miền Trung)',
+        votes: 2,
+        isVotedByUser: false,
+      }, // Lựa chọn thứ 5 (sẽ bị ẩn ban đầu)
+    ],
+  },
+  {
+    id: 7,
+    title: 'Bình chọn địa điểm du lịch (Nhiều lựa chọn)',
+    isEnded: false, // Đang hoạt động
+    totalVoters: 50,
+    options: [
+      { id: 30, text: 'Đà Lạt', votes: 30, isVotedByUser: true }, // Bạn đã vote
+      { id: 31, text: 'Phú Quốc', votes: 10, isVotedByUser: false },
+      { id: 32, text: 'Sapa (Miền Bắc)', votes: 5, isVotedByUser: false },
+      { id: 33, text: 'Hà Giang (Miền Bắc)', votes: 3, isVotedByUser: false }, // Lựa chọn thứ 4 (sẽ bị ẩn ban đầu)
+      {
+        id: 34,
+        text: 'Nha Trang (Miền Trung)',
+        votes: 2,
+        isVotedByUser: false,
+      }, // Lựa chọn thứ 5 (sẽ bị ẩn ban đầu)
+    ],
+  },
+  {
+    id: 8,
+    title: 'Bình chọn địa điểm du lịch (Nhiều lựa chọn)',
+    isEnded: false, // Đang hoạt động
+    totalVoters: 50,
+    options: [
+      { id: 30, text: 'Đà Lạt', votes: 30, isVotedByUser: true }, // Bạn đã vote
+      { id: 31, text: 'Phú Quốc', votes: 10, isVotedByUser: false },
+      { id: 32, text: 'Sapa (Miền Bắc)', votes: 5, isVotedByUser: false },
+      { id: 33, text: 'Hà Giang (Miền Bắc)', votes: 3, isVotedByUser: false }, // Lựa chọn thứ 4 (sẽ bị ẩn ban đầu)
+      {
+        id: 34,
+        text: 'Nha Trang (Miền Trung)',
+        votes: 2,
+        isVotedByUser: false,
+      }, // Lựa chọn thứ 5 (sẽ bị ẩn ban đầu)
+    ],
+  },
 ];
 // Các lựa chọn filter
 const FILTERS = [
@@ -99,7 +171,7 @@ export default function VoteList() {
   }, [voteList, currentFilter]);
 
   return (
-    <div className=''>
+    <div className='p-1'>
       {/* KHỐI FILTER DROP DOWN */}
       <div className='relative mb-6 w-48'>
         {/* Button chính */}

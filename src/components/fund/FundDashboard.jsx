@@ -218,7 +218,7 @@ export default function FundDashboard() {
   }
 
   return (
-    <div className='mx-auto space-y-8 p-4 sm:p-6 lg:p-8'>
+    <div className='p-1'>
       <h1 className='text-2xl font-bold text-gray-800'>Quỹ hoạt động CLB</h1>
 
       {/* Khối Quỹ của CLB */}

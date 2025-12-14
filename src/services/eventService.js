@@ -21,7 +21,11 @@ export const eventService = {
     // API Spring Page trả về: { content: [...], totalPages: N, totalElements: M, ...}
     return response.data;
   }, // data phải là đối tượng FormData chứa cả text fields và file fields
+  getEventsByClubId: async clubId => {
+    const response = await get(`/events/club/${clubId}`);
 
+    return response.data; // Trả về dạng { content: [{id: '...', name: '...'}] }
+  },
   // API TẠO SỰ KIỆN MỚI
   createEvent: async formData => {
     // Khi truyền FormData, Axios/Fetch tự động đặt Content-Type

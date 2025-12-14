@@ -35,33 +35,35 @@ export default function QuickPostCreator() {
     setIsModalOpen(false);
   };
   return (
-    <div className='rounded-xl shadow-lg'>
-      {/* Phần 1: Input Mở Modal Tạo Bài Đăng */}
-      <div className='flex items-center gap-3 p-4'>
-        {/* Avatar */}
-        <div className='flex-shrink-0'>
-          <img
-            src={userAvatar}
-            alt={userName}
-            className='h-10 w-10 rounded-full object-cover'
-            // Thêm hiệu ứng viền hồng như trong ảnh
-          />
-        </div>
+    <div className='p-1'>
+      <div className='rounded-xl shadow-lg'>
+        {/* Phần 1: Input Mở Modal Tạo Bài Đăng */}
+        <div className='flex items-center gap-3 p-4'>
+          {/* Avatar */}
+          <div className='flex-shrink-0'>
+            <img
+              src={userAvatar}
+              alt={userName}
+              className='h-10 w-10 rounded-full object-cover'
+              // Thêm hiệu ứng viền hồng như trong ảnh
+            />
+          </div>
 
-        {/* Input Text/Button */}
-        <button
-          onClick={handleInputClick}
-          className='flex-grow rounded-full bg-gray-100 px-4 py-2 text-left text-gray-400 transition-colors hover:bg-gray-200 focus:outline-none'
-        >
-          Hi {userName}, write something...
-        </button>
+          {/* Input Text/Button */}
+          <button
+            onClick={handleInputClick}
+            className='flex-grow rounded-full bg-gray-100 px-4 py-2 text-left text-gray-400 transition-colors hover:bg-gray-200 focus:outline-none'
+          >
+            Hi {userName}, write something...
+          </button>
+        </div>
+        {/* Component Modal được render ở đây */}
+        <CreatePostModal
+          isOpen={isModalOpen} // ✅ State kiểm soát hiển thị
+          onClose={handleCloseModal} // ✅ Hàm đóng modal
+          clubId={id}
+        />
       </div>
-      {/* Component Modal được render ở đây */}
-      <CreatePostModal
-        isOpen={isModalOpen} // ✅ State kiểm soát hiển thị
-        onClose={handleCloseModal} // ✅ Hàm đóng modal
-        clubId={id}
-      />
     </div>
   );
 }
