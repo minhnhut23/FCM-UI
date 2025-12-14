@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { clubService } from '../../services/clubService';
-import Content from '../common/Frame/Content';
+import Content from '../common/Frame/AttachedItem/Content';
 import ListAvatar from '../gallery/ListAvatar';
 
 export default function LandingExplore({ club, onClubClick }) {

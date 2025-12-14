@@ -1,7 +1,7 @@
 import { FaUser } from 'react-icons/fa';
 import { IoPencilSharp } from 'react-icons/io5';
 import { Link } from 'react-router';
-import Content from '../common/Frame/Content';
+import Content from '../common/Frame/AttachedItem/Content';
 
 export default function Profile({
   avatarURL,

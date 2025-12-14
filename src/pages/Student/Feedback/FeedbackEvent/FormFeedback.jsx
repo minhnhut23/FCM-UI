@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import RollbackButton from '../../../../components/common/Frame/RollbackButton';
+import RollbackButton from '../../../../components/common/Frame/AttachedItem/RollbackButton';
 import { feedbackService } from '../../../../services/feedbackService';
 
 export default function FormFeedback() {

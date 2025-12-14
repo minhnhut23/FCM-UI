@@ -10,7 +10,7 @@ import { clubService } from '../../../services/clubService';
 import DropdownMenu from '../../club/DropdownMenu';
 import LeavePopup from '../../club/LeavePopup';
 import ListAvatar from '../../gallery/ListAvatar';
-import Content from '../Frame/Content';
+import Content from '../Frame/AttachedItem/Content';
 
 export default function ClubDetail({ club }) {
   const {

@@ -1,5 +1,5 @@
 import ListAvatar from '../../gallery/ListAvatar';
-import Content from '../Frame/Content';
+import Content from '../Frame/AttachedItem/Content';
 
 export default function ClubItem({ club, onClubClick }) {
   // Thêm onClubClick nếu muốn click vào card

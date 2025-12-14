@@ -1,7 +1,7 @@
 // EventListContainer.jsx (Hoặc giữ nguyên tên Event.jsx)
 
 import { useCallback, useEffect, useState } from 'react';
-import PaginationComponent from '../../../components/common/Frame/PaginationComponent';
+import PaginationComponent from './AttachedItem/PaginationComponent';
 
 // THAY ĐỔI: Component nhận 2 props:
 // 1. fetchApiFunction: Hàm API để gọi dữ liệu (ví dụ: eventService.getEvents, postService.getPosts)

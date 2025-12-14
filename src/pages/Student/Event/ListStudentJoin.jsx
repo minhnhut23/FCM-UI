@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5'; // Import icon tìm kiếm
-import PaginationComponent from '../../../components/common/Frame/PaginationComponent';
+import PaginationComponent from '../../../components/common/Frame/AttachedItem/PaginationComponent';
 import StudentManageTable from '../../../components/management/Member/StudentManageTable';
 
 export default function ListStudentJoin() {

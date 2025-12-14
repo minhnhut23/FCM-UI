@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import RollbackButton from '../../../components/common/Frame/RollbackButton';
+import RollbackButton from '../../../components/common/Frame/AttachedItem/RollbackButton';
 import JoinRequest from '../../../components/management/Member/Request/JoinRequest';
 import MemberRequestsFrame from '../../../components/management/Member/Request/MemberRequestsFrame';
 import OutRequest from '../../../components/management/Member/Request/OutRequest';

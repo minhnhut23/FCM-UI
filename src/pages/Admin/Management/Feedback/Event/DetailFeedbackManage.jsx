@@ -1,7 +1,7 @@
 import { IoStar, IoStarOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
-import Collapsible from '../../../../../components/common/Frame/Collapsible';
-import RollbackButton from '../../../../../components/common/Frame/RollbackButton';
+import Collapsible from '../../../../../components/common/Frame/AttachedItem/Collapsible';
+import RollbackButton from '../../../../../components/common/Frame/AttachedItem/RollbackButton';
 
 export default function DetailFeedbackManage() {
   const { id } = useParams();

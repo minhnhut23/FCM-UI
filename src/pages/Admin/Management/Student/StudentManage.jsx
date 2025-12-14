@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'; // 💡 Thêm useEffect
-import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
+import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
 import StudentManageTable from '../../../../components/management/Member/StudentManageTable';
 
 // Import thư viện xlsx (Nếu đã cài đặt)

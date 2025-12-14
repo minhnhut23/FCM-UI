@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import FilterButtons from '../../../../components/common/Frame/FilterButtons';
-import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
+import FilterButtons from '../../../../components/common/Frame/AttachedItem/FilterButtons';
+import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
 import ReportTicket from '../../../../components/management/ReportTicket';
 
 export default function ReportManage() {

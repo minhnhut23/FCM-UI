@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IoArrowBack } from 'react-icons/io5';
-import PaginationComponent from '../../../../components/common/Frame/PaginationComponent';
+import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
 import EventJoinTable from '../../../../components/management/Event/EventJoinTable';
 // Thêm icons cần thiết cho các nút hành động
 import { Download, FilePlus2 } from 'lucide-react';

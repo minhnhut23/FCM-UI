@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import PaginationComponent from '../../../components/common/Frame/PaginationComponent';
+import PaginationComponent from '../../../components/common/Frame/AttachedItem/PaginationComponent';
 import MemberPlate from '../../../components/management/Club/MemberList/MemberPlate';
 import { clubService } from '../../../services/clubService';
 

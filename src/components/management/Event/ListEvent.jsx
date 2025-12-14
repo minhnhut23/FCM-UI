@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '../../../hooks/useAuth';
-import Content from '../../common/Frame/Content';
+import Content from '../../common/Frame/AttachedItem/Content';
 
 export default function ListEvent({ item }) {
   const navigate = useNavigate();

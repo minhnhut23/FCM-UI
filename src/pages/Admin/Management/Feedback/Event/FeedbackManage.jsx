@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import PaginationComponent from '../../../../../components/common/Frame/PaginationComponent';
-import RollbackButton from '../../../../../components/common/Frame/RollbackButton';
+import PaginationComponent from '../../../../../components/common/Frame/AttachedItem/PaginationComponent';
+import RollbackButton from '../../../../../components/common/Frame/AttachedItem/RollbackButton';
 import FeedbackTicket from '../../../../../components/management/Feedback/FeedbackTicket';
 
 export default function FeedbackManage() {

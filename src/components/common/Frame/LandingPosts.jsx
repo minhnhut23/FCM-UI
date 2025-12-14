@@ -6,7 +6,7 @@ import {
 } from 'react-icons/io5';
 
 import PostGallery from '../../gallery/PostGallery';
-import Content from './Content';
+import Content from './AttachedItem/Content';
 
 export default function LandingPosts({ post }) {
   return (

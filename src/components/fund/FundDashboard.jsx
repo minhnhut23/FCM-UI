@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FaHistory } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { fundService } from '../../services/fundService';
-import PaginationComponent from '../common/Frame/PaginationComponent';
+import PaginationComponent from '../common/Frame/AttachedItem/PaginationComponent';
 
 // Hàm định dạng tiền tệ (VND)
 const formatCurrency = amount => {

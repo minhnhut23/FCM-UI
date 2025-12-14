@@ -4,9 +4,9 @@ import { IoPerson } from 'react-icons/io5';
 import { useAuth } from '../../../hooks/useAuth';
 import LoginButton from '../../auth/LoginButton';
 import LogoutButton from '../../auth/LogoutButton';
+import ProfileButton from '../../profile/ProfileButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
-import ProfileButton from './ProfileButton';
-import SearchClubBar from './SearchBar';
+import SearchClubBar from './AttachedItem/SearchBar';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();

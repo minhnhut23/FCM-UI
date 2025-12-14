@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router';
-import { clubService } from '../../../services/clubService';
+import { clubService } from '../../../../services/clubService';
 // Debounce function để chờ người dùng ngừng gõ trước khi gọi API
 const debounce = (func, delay) => {
   let timeoutId;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GoSearch } from 'react-icons/go';
 
-import FilterButtons from '../common/Frame/FilterButtons';
+import FilterButtons from '../common/Frame/AttachedItem/FilterButtons';
 import Message from './Message';
 
 export default function ChatBox() {
