@@ -47,14 +47,14 @@ export default function EventManage() {
       });
       let content = response.content || [];
 
-      // 🔥 Lọc lại theo tab (cứu UI dù backend lỗi)
+      // Lọc lại theo tab (cứu UI dù backend lỗi)
       if (status) {
         content = content.filter(ev => ev.status === status);
       }
-      // ✅ Lấy danh sách sự kiện từ trường 'content'
+      // Lấy danh sách sự kiện từ trường 'content'
       setEvents(content || []);
 
-      // ✅ Lấy thông tin phân trang
+      // Lấy thông tin phân trang
       setPagination({
         page: response.number, // Số trang hiện tại
         size: response.size, // Kích thước trang
@@ -106,7 +106,7 @@ export default function EventManage() {
     return (
       <div style={{ maxHeight: 'calc(100vh - 300px)' }}>
         {events.map(event => (
-          <ListEvent key={event.id} event={event} />
+          <ListEvent key={event.id} item={event} />
         ))}
       </div>
     );

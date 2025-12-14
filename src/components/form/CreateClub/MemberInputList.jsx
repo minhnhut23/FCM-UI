@@ -119,9 +119,7 @@ export default function MemberInputList({
 
   return (
     <div className='space-y-3 border-t pt-4'>
-      <h3 className='text-lg font-semibold text-gray-700'>
-        Thành viên ban đầu
-      </h3>
+      <h3 className='text-lg font-semibold text-gray-700'>Started Members</h3>
 
       {members.map((member, index) => {
         const isPresident = member.isPresident;
@@ -153,7 +151,7 @@ export default function MemberInputList({
             className='relative flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4' // Thêm relative cho dropdown
           >
             <label className='w-40 pt-2 text-sm font-medium'>
-              {isPresident ? 'President' : `Thành viên ${index + 1}`}
+              {isPresident ? 'President' : `Member ${index + 1}`}
             </label>
 
             {/* INPUT/SEARCH FIELD */}
@@ -179,8 +177,8 @@ export default function MemberInputList({
                 className={`w-full rounded-md border p-2 ${isPresident ? 'bg-gray-100 text-gray-600' : 'bg-white'}`}
                 placeholder={
                   isPresident
-                    ? 'Tên Chủ tịch CLB'
-                    : 'Tìm kiếm Tên hoặc Mã Sinh viên...'
+                    ? 'President cannot be changed.'
+                    : 'Srearch by name or code...'
                 }
                 required={true}
                 readOnly={isPresident}
@@ -212,8 +210,8 @@ export default function MemberInputList({
                   ) : (
                     <div className='p-2 text-sm text-gray-500'>
                       {member.name.trim().length < 3
-                        ? 'Nhập tối thiểu 3 ký tự để tìm kiếm'
-                        : 'Không tìm thấy người dùng.'}
+                        ? 'At least 3 characters to search.'
+                        : 'Can not find any user.'}
                     </div>
                   )}
                 </div>
@@ -233,7 +231,7 @@ export default function MemberInputList({
                 </option>
               ) : (
                 <option value='' disabled>
-                  Chọn vai trò
+                  Role
                 </option>
               )}
               {rolesToDisplay.map(role => (
@@ -264,7 +262,7 @@ export default function MemberInputList({
           className='mt-2 flex items-center text-sm font-medium text-blue-500 transition hover:text-blue-700'
         >
           <PlusCircle className='mr-1' size={20} />
-          Thêm thành viên
+          Add Member
         </button>
       </div>
     </div>

@@ -1,60 +1,78 @@
 import { useState } from 'react';
 import { HiOutlineUserGroup } from 'react-icons/hi2';
 import {
-  IoAddCircleOutline,
+  IoCaretDownOutline,
   IoCheckboxOutline,
   IoDocumentTextOutline,
   IoEarthOutline,
-  IoHelp,
   IoPeopleOutline,
   IoSettingsOutline,
   IoWarningOutline,
 } from 'react-icons/io5';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../../hooks/useAuth';
-import LinkSidebar from './LinkSidebar';
+import LinkSidebar from './LinkSidebar'; // Component con LinkSidebar
 
-export default function LandingSidebar() {
+export default function LeftSidebar() {
   const { userRole } = useAuth();
   const navigate = useNavigate();
   // State để kiểm soát việc mở/đóng menu Management
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  //chia role
+
+  // chia role
   const isRole = roleToCheck => userRole === roleToCheck;
   const isAdmin = isRole('admin');
   const isStudent = isRole('student');
   const isGuest = !userRole || isRole('guest');
+
   const toggleManagement = () => {
     setIsManagementOpen(!isManagementOpen);
   };
   const handleGoHome = () => {
     navigate('/');
   };
+
   return (
-    <nav className='p-5'>
+    // THAY ĐỔI: p-4 để phù hợp với container cha đã có padding và sử dụng space-y-4
+    <nav className='space-y-4 p-4 text-gray-500'>
+      {/* LOGO */}
       <div
-        className='flex cursor-pointer justify-center' // Thêm cursor-pointer để người dùng biết có thể click
-        onClick={handleGoHome} // <--- GỌI HÀM CHUYỂN HƯỚNG
+        className='flex cursor-pointer justify-center py-2'
+        onClick={handleGoHome}
       >
-        <span className='bg-orange-500 bg-clip-text text-5xl font-bold text-transparent'>
+        {/* Màu Cam Rực rỡ cho logo */}
+        <span className='text-5xl font-extrabold tracking-tight text-orange-600'>
           FCM
         </span>
       </div>
-      <div className='mx-auto my-4 h-px w-50 bg-gray-400' />
-      {isAdmin && (
-        <>
-          <div
-            onClick={toggleManagement}
-            className='flex flex-col items-start justify-center py-2 pl-5 text-gray-500'
-          >
-            <div className='flex cursor-pointer items-center gap-2 py-2 pb-4'>
-              <IoSettingsOutline className='' />
-              <span className='font-medium'>Management</span>
+
+      {/* Đường phân cách - Dùng màu xám 300 nhẹ nhàng, chiếm toàn bộ chiều rộng */}
+      <div className='mx-auto h-px w-full bg-gray-300' />
+
+      {/* Khối Links Chính */}
+      <div className='flex flex-col space-y-2'>
+        {isAdmin && (
+          <>
+            {/* MANAGEMENT SECTION (Là một link chính) */}
+            <div
+              onClick={toggleManagement}
+              // Hover: Nền xám 100, Text: Cam (để thu hút)
+              className='flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-gray-400 transition duration-150 hover:bg-gray-100 hover:text-orange-600'
+            >
+              <div className='flex items-center gap-3'>
+                {/* Icon sẽ kế thừa hover:text-orange-600 */}
+                <IoSettingsOutline className='text-xl' />
+                <span className='text-sm font-semibold'>Management</span>
+              </div>
+              <IoCaretDownOutline
+                className={`transform transition-transform duration-300 ${isManagementOpen ? 'rotate-180 text-orange-600' : 'rotate-0 text-gray-400'}`}
+              />
             </div>
+
+            {/* Sub-menu Management */}
             {isManagementOpen && (
-              <div className='flex w-full flex-col pl-6'>
-                {' '}
-                {/* Thêm padding để tạo thụt lề */}
+              // Thụt lề và sử dụng viền dọc mỏng màu cam
+              <div className='flex w-full flex-col space-y-1 border-l-2 border-orange-500 pl-4'>
                 <LinkSidebar
                   to='/management/student'
                   icon={<IoPeopleOutline />}
@@ -72,24 +90,26 @@ export default function LandingSidebar() {
                 />
               </div>
             )}
-            <div className='font-medium'>
+
+            {/* Các links còn lại của Admin */}
+            <div className='space-y-1 pt-2'>
               <LinkSidebar
-                to='/event'
+                to='/event' // Tên link trong code gốc là '/event'
                 icon={<IoWarningOutline />}
                 description='Report'
               />
               <LinkSidebar
-                to='/event'
+                to='/event' // Tên link trong code gốc là '/event'
                 icon={<IoDocumentTextOutline />}
                 description='Application'
               />
             </div>
-          </div>
-        </>
-      )}
-      {(isStudent || isGuest) && (
-        <>
-          <div className='flex flex-col items-start justify-center py-2 pl-5 text-gray-500'>
+          </>
+        )}
+
+        {/* Links chung cho Student & Guest */}
+        {(isStudent || isGuest) && (
+          <div className='flex flex-col space-y-1 font-bold'>
             <LinkSidebar
               to='/explore'
               icon={<IoEarthOutline />}
@@ -100,33 +120,14 @@ export default function LandingSidebar() {
               icon={<IoPeopleOutline />}
               description='Club'
             />
-
             <LinkSidebar
               to='/event'
               icon={<IoCheckboxOutline />}
               description='Event'
             />
           </div>
-          <div className='mx-auto my-4 h-px w-50 bg-gray-400' />
-          <div className='flex flex-col items-start justify-center py-2 pl-5 text-gray-500'>
-            <LinkSidebar
-              to='#More'
-              icon={<IoAddCircleOutline />}
-              description='More'
-            />
-            <LinkSidebar
-              to='#Setting'
-              icon={<IoSettingsOutline />}
-              description='Setting'
-            />
-            <LinkSidebar
-              to='#Support'
-              icon={<IoHelp />}
-              description='Support'
-            />
-          </div>
-        </>
-      )}
+        )}
+      </div>
     </nav>
   );
 }

@@ -3,37 +3,43 @@ import LandingNavbar from '../components/common/Frame/LandingNavbar';
 import RightSidebar from '../components/common/Frame/RightSidebar';
 
 import LeftSidebar from '../components/common/Frame/LeftSidebar';
+
 export default function LandingPage() {
-  //chia roll
+  // chia roll
   return (
-    <div className='w-ful flex min-h-screen justify-center gap-2 p-3'>
+    // Toàn bộ trang, sử dụng nền xám nhạt để dễ nhìn hơn
+    <div className='flex min-h-screen w-full justify-center gap-4 p-4'>
       {/* Sidebar trái */}
-      <aside className='hidden h-150 w-64 rounded-xl shadow-md lg:block'>
-        <LeftSidebar />
+      {/* Đã xóa shadow-md, thêm border và nền trắng để làm nổi bật so với nền trang */}
+      <aside className='hidden w-64 lg:block'>
+        <div className='sticky top-4 rounded-xl border border-gray-200 bg-white p-4'>
+          <LeftSidebar />
+        </div>
       </aside>
 
-      {/* Post */}
-      <div className='flex flex-1 flex-col'>
+      {/* Khu vực Nội dung chính (Navbar + Content + Sidebar phải) */}
+      <div className='flex max-w-7xl flex-1 flex-col'>
+        {' '}
+        {/* Giới hạn chiều rộng để dễ đọc hơn */}
         {/* Navbar */}
-        <div className='mb-3 w-full'>
+        {/* Thêm nền trắng và border nhẹ cho Navbar */}
+        <div className='sticky top-4 z-20 mb-4 rounded-xl border border-gray-200 bg-white'>
           <LandingNavbar />
         </div>
-
         {/* Content + Sidebar phải */}
-        <div className='flex flex-1'>
-          {/* Content chính */}
-          <main className='flex-1'>
+        <div className='sticky flex flex-1 gap-4'>
+          {/* Content chính (Main) */}
+          {/* Nền trắng, border nhẹ, tạo khối rõ ràng */}
+          <main className='flex-1 rounded-xl'>
             <Outlet />
           </main>
-          {/* Role-specific actions */}
-          {/* {role === 'guest' ? (
-                   <div className='hidden w-72 p-4 xl:block'>Quảng cáo</div> //Quảng cáo
-                 ) : (
-                   <div className='hidden w-72 p-4 xl:block'>Sidebar phải</div> //Sidebar phải
-                 )} */}
-          {/* // Sẽ sửa thành if else cho side bar phải  */}
-          <aside className='hidden w-96 pl-2 xl:block'>
-            <RightSidebar />
+
+          {/* Sidebar phải */}
+          {/* Nền trắng, border nhẹ, tạo khối rõ ràng */}
+          <aside className='hidden w-80 xl:block'>
+            <div className='sticky top-4 rounded-xl border border-gray-200 bg-white'>
+              <RightSidebar />
+            </div>
           </aside>
         </div>
       </div>

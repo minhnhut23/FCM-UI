@@ -236,7 +236,7 @@ export default function CreateClub() {
 
     // Validate user ID (kiểm tra đã tìm kiếm và chọn user hợp lệ)
     const isAnyMemberMissingUser = initialMembers.some(
-      m => !m.userId || !m.name.trim() || m.name.includes('Không tìm thấy') // <--- Đã đổi thành name
+      m => !m.userId || !m.name.trim() || m.name.includes('Can not find user') // <--- Đã đổi thành name
     );
     if (isAnyMemberMissingUser) {
       showTemporaryMessage(
@@ -329,13 +329,26 @@ export default function CreateClub() {
     }
   };
 
+  // Cập nhật cấu trúc mảng để chứa label (Nhãn hiển thị)
   const textAreas = [
-    { name: 'introduction', rows: 3, placeholder: 'Introduction' },
-    { name: 'purpose', rows: 3, placeholder: 'Purpose' },
+    {
+      name: 'introduction',
+      label: '1. Introduction',
+      rows: 3,
+      placeholder: 'Giới thiệu về CLB...',
+    },
+    {
+      name: 'purpose',
+      label: '2. Purpose',
+      rows: 3,
+      placeholder: 'Mục đích thành lập CLB...',
+    },
     {
       name: 'ruleText',
+      label: '3. Rule Text (Optional)',
       rows: 5,
-      placeholder: 'Rule Text (if no rule file uploaded)',
+      placeholder:
+        'Nội dung điều lệ, quy tắc hoạt động của CLB (nếu không tải file)...',
     },
   ];
 
@@ -370,7 +383,7 @@ export default function CreateClub() {
               <span className='font-light text-blue-600'>• President</span>
             </h2>
             <p className='text-sm text-gray-500'>
-              Mã: {currentUser?.code || 'CE000000'}
+              MSSV: {currentUser?.code || 'CE000000'}
             </p>{' '}
             {/* <--- Đã đổi thành code */}
           </div>
@@ -378,29 +391,46 @@ export default function CreateClub() {
 
         {/* Main Text Inputs */}
         <div className='space-y-5'>
-          <input
-            id='name'
-            name='name'
-            type='text'
-            value={clubForm.name}
-            onChange={handleFormChange}
-            placeholder='Club Name'
-            className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
-            required
-          />
-
-          {textAreas.map(field => (
-            <textarea
-              key={field.name}
-              id={field.name}
-              name={field.name}
-              rows={field.rows}
-              value={clubForm[field.name]}
+          {/* CLUB NAME INPUT with Label */}
+          <div>
+            <label
+              htmlFor='name'
+              className='mb-1 block text-lg font-medium text-gray-700'
+            >
+              Club Name
+            </label>
+            <input
+              id='name'
+              name='name'
+              type='text'
+              value={clubForm.name}
               onChange={handleFormChange}
-              placeholder={field.placeholder}
+              placeholder='Tên CLB viết hoa, không dấu (ví dụ: CE CLUB CODE)'
               className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
-              required={field.name !== 'ruleText'}
+              required
             />
+          </div>
+
+          {/* TEXT AREAS with Label */}
+          {textAreas.map(field => (
+            <div key={field.name}>
+              <label
+                htmlFor={field.name}
+                className='mb-1 block text-lg font-medium text-gray-700'
+              >
+                {field.label}
+              </label>
+              <textarea
+                id={field.name}
+                name={field.name}
+                rows={field.rows}
+                value={clubForm[field.name]}
+                onChange={handleFormChange}
+                placeholder={field.placeholder}
+                className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
+                required={field.name !== 'ruleText'}
+              />
+            </div>
           ))}
 
           {/* Files */}
@@ -420,7 +450,7 @@ export default function CreateClub() {
             <ApplicationFileInput
               fileType='plan'
               currentFile={planFile}
-              label='2. Action Plan File'
+              label='2. Action Plan File (Required)'
               handleFileSelect={handleFileSelect}
               isRuleTextFilled={false}
             />

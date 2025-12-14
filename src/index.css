@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @layer base {
   a.active {
-    @apply font-bold text-orange-500;
+    @apply text-lg font-bold text-orange-500;
   }
 }
 
