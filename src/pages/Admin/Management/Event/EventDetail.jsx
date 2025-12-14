@@ -37,7 +37,7 @@ export default function EventDetail() {
     // Đảm bảo event.id đã được tải
     if (event.id) {
       // Thay đổi đường dẫn này theo routing của bạn
-      navigate(`/management/event/feedback`);
+      navigate(`/event/feedback`);
     }
   }, [event.id, navigate]);
   // --- HÀM FETCH DỮ LIỆU ---
@@ -55,7 +55,7 @@ export default function EventDetail() {
       });
     } catch (err) {
       console.error('Error fetching event detail:', err);
-      setError('Không thể tải chi tiết sự kiện.');
+      setError("Can't load event details.");
       setEvent(initialEventState); // Reset state khi lỗi
     } finally {
       setIsLoading(false);
@@ -124,7 +124,7 @@ export default function EventDetail() {
   };
 
   if (isLoading && event.id === null) {
-    return <p className='py-10 text-center'>Đang tải chi tiết sự kiện...</p>;
+    return <p className='py-10 text-center'>Loading event details…</p>;
   }
 
   if (error) {
@@ -149,7 +149,7 @@ export default function EventDetail() {
           {/* ... (Giữ nguyên các nút Chỉnh sửa, Danh sách tham gia, Feedback list) ... */}
           <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
             <IoPencil />
-            <span>Chỉnh sửa</span>
+            <span>Edit</span>
           </button>
           <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
             <IoPeople />
@@ -173,14 +173,14 @@ export default function EventDetail() {
 
       <div className='mb-8 grid grid-cols-1 gap-4 text-sm md:grid-cols-3'>
         <div className='rounded-lg border bg-gray-50 p-3'>
-          <p className='text-xs font-medium text-gray-500'>Thời gian diễn ra</p>
+          <p className='text-xs font-medium text-gray-500'>Event Time</p>
           <p className='text-lg font-semibold'>
             {event.startDate} {event.startTime} - {event.endDate}{' '}
             {event.endTime}
           </p>
         </div>
         <div className='flex flex-col justify-center rounded-lg border p-3'>
-          <p className='text-xs font-medium text-gray-500'>Trạng thái</p>
+          <p className='text-xs font-medium text-gray-500'>Status</p>
           <p
             className={`rounded-full p-1 text-center text-lg font-bold ${getStatusStyles(event.status)}`}
           >
@@ -197,14 +197,14 @@ export default function EventDetail() {
             disabled={isLoading}
             className='rounded-lg border border-green-500 px-6 py-2 font-bold text-green-500 shadow-md transition hover:bg-green-50 hover:text-green-600 disabled:opacity-50'
           >
-            {isLoading ? 'Đang xử lý...' : 'Duyệt'}
+            {isLoading ? 'Processing...' : 'Approve'}
           </button>
           <button
             onClick={handleReject}
             disabled={isLoading}
             className='rounded-lg border border-red-500 px-6 py-2 font-bold text-red-500 shadow-md transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50'
           >
-            {isLoading ? 'Đang xử lý...' : 'Từ chối'}
+            {isLoading ? 'Processing...' : 'Reject'}
           </button>
         </div>
       )}
@@ -240,7 +240,7 @@ export default function EventDetail() {
         {/* Kế hoạch hoạt động */}
         <div>
           <h3 className='mb-2 text-xl font-bold text-gray-800'>
-            Kế hoạch hoạt động
+            Activity Plan
           </h3>
           <p className='whitespace-pre-line text-gray-700'>{event.plan}</p>
         </div>
