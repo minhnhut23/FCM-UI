@@ -21,4 +21,27 @@ export const feedbackService = {
     const response = await get('/forms/templates/club-feedback');
     return response.data;
   },
+  getEventFeedbackTemplate: async () => {
+    const response = await get('/forms/templates/event-feedback');
+    return response.data;
+  },
+  // Submit feedback answers
+  submitFeedbackAnswers: async (formId, payload) => {
+    const token = localStorage.getItem('access_token'); // nếu bạn lưu token ở localStorage
+
+    const response = await fetch(`/forms/${formId}/answers`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to submit feedback');
+    }
+
+    return await response.json();
+  },
 };
