@@ -2,7 +2,7 @@ import { Image, Smile, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { postService } from '../../services/postService';
 
-export default function CreatePostModal({ isOpen, onClose, clubId, clubName }) {
+export default function CreatePostModal({ isOpen, onClose, clubId }) {
   const [content, setContent] = useState('');
   const [images, setImages] = useState([]); // File images
   const [imagePreviews, setImagePreviews] = useState([]); // Preview URLs
@@ -51,42 +51,37 @@ export default function CreatePostModal({ isOpen, onClose, clubId, clubName }) {
 
   // Submit bài đăng
   const handleSubmit = async () => {
-    if (!content.trim() && images.length === 0) {
+    const safeContent = content ? content.trim() : '';
+
+    if (!clubId) {
+      alert('Lỗi: Không tìm thấy ID Câu lạc bộ. Vui lòng tải lại trang.');
+      return;
+    }
+
+    if (!safeContent && images.length === 0) {
       alert('Vui lòng nhập nội dung hoặc thêm ảnh!');
       return;
     }
 
     setIsSubmitting(true);
 
-    // --- BƯỚC QUAN TRỌNG: TẠO FormData ---
+    // --- BƯỚC KHẮC PHỤC: Gửi clubId và content trực tiếp (FormData Phẳng) ---
     const formData = new FormData();
 
-    // 1. Thêm dữ liệu text/JSON (Cần phải JSON.stringify nếu BE mong muốn một object)
-    // Giả định BE mong muốn các trường text riêng biệt, không cần JSON.stringify cho cả object
-    formData.append('clubId', clubId);
-    formData.append('content', content.trim());
+    // 1. Gửi dữ liệu text dưới dạng trường độc lập (khớp với DTO CreatePostRequest)
+    // Backend đang tìm kiếm 2 trường này trực tiếp, chúng ta cung cấp chúng.
+    formData.append('clubId', clubId); // UUID string hợp lệ
+    formData.append('content', safeContent); // Chuỗi nội dung an toàn
 
-    // Nếu BE mong muốn cả object postData được gửi dưới dạng JSON string:
-    // const postDataJson = JSON.stringify({
-    //   clubId: clubId,
-    //   content: content.trim(),
-    //   hashtags: [],
-    // });
-    // formData.append('postData', postDataJson);
-
-    // 2. Thêm các file ảnh
+    // 2. Thêm các file ảnh dưới tên trường 'images'
     images.forEach(file => {
-      // Giả định Backend mong đợi tên trường là 'files' hoặc 'images' cho tất cả các file
       formData.append('images', file);
     });
-    // ----------------------------------------
+    // -------------------------------------------------------------
 
     try {
-      // 💡 Gửi FormData object lên service
       await postService.createPost(formData);
-
       alert('Đăng bài thành công!');
-      // TODO: Refresh danh sách posts (có thể gọi hàm refresh từ props nếu có)
       handleClose();
     } catch (error) {
       console.error('Lỗi khi đăng bài:', error);
@@ -95,7 +90,6 @@ export default function CreatePostModal({ isOpen, onClose, clubId, clubName }) {
       setIsSubmitting(false);
     }
   };
-
   // Không render nếu modal đóng
   if (!isOpen) return null;
 
@@ -109,7 +103,7 @@ export default function CreatePostModal({ isOpen, onClose, clubId, clubName }) {
         {/* Header */}
         <div className='flex items-center justify-between border-b border-gray-200 px-4 py-3'>
           <h2 className='text-lg font-semibold text-gray-800'>
-            Tạo bài đăng cho {clubName || 'Tên CLB'}
+            Create new post
           </h2>
           <button
             onClick={handleClose}
@@ -184,7 +178,7 @@ export default function CreatePostModal({ isOpen, onClose, clubId, clubName }) {
             disabled={isSubmitting || (!content.trim() && images.length === 0)}
             className='rounded-full border border-gray-300 px-6 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50'
           >
-            {isSubmitting ? 'Đang đăng...' : 'Đăng'}
+            {isSubmitting ? 'Posting...' : 'Post'}
           </button>
         </div>
       </div>

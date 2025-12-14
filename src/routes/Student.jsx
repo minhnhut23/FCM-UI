@@ -56,7 +56,7 @@ export const studentRoutes = {
     { path: 'event/checkattend', element: <CheckAttend /> },
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update', element: <UpdateClub /> },
-    { path: 'club/feedback', element: <ClubFeedback /> },
+    { path: 'club/feedback/:id', element: <ClubFeedback /> },
     { path: 'fund/QR/:clubId', element: <PayFundFeeQR /> },
     { path: 'fund/edit/QR', element: <FundBankInfoEdit /> },
     { path: 'club/:id/member/requests', element: <MemberRequests /> },

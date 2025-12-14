@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaVoteYea } from 'react-icons/fa';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useVote } from '../../hooks/useVote';
 import CreateVoteModal from '../vote/CreateVoteModal';
 import VoteModal from '../vote/VoteModal';
@@ -24,6 +24,7 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
     handleCreateVoteSubmit,
   } = useVote(id || 'mock-club-id'); // Dùng mock-club-id nếu clubId chưa có
 
+  const navigate = useNavigate();
   // Định nghĩa các mục menu
   const actions = [
     {
@@ -36,6 +37,11 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
       text: 'Vote',
       icon: FaVoteYea, // Khi click 'Vote', chúng ta gọi hàm xử lý chung
       onClick: () => handleAction('Vote'),
+    },
+    {
+      text: 'Feedback',
+      icon: FaVoteYea, // Khi click 'Vote', chúng ta gọi hàm xử lý chung
+      onClick: () => handleAction('Feedback'),
     },
   ];
   // State để quản lý việc hiển thị Dropdown
@@ -55,7 +61,21 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+  useEffect(() => {
+    const handleClickOutside = event => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
 
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+  const handleNavigateFeedback = () => {
+    navigate(`/club/feedback/${id}`);
+  };
   // Hàm xử lý hành động Dropdown
   const handleAction = action => {
     console.log(`Action executed: ${action}`);
@@ -64,6 +84,9 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
     if (action === 'Vote') {
       // Chỉ gọi hàm mở Modal tạo Vote từ hook
       handleOpenCreateVote();
+    } else if (action === 'Feedback') {
+      // Chỉ gọi hàm mở Modal tạo Vote từ hook
+      handleNavigateFeedback();
     } else {
       // Xử lý các hành động khác (Application...)
       // ...

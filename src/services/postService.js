@@ -20,20 +20,12 @@ export const postService = {
   },
 
   // Create a new post
-  createPost: async (data, images) => {
-    const formData = new FormData();
-    formData.append('data', JSON.stringify(data));
-
-    if (images && images.length > 0) {
-      images.forEach((image, index) => {
-        formData.append(`images[${index}]`, image);
-      });
-    }
-
+  createPost: async formData => {
     const response = await post('/posts/create', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      timeout: 30000,
     });
     return response.data;
   },

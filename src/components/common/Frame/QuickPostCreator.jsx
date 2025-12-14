@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 import { userService } from '../../../services/userService';
+import CreatePostModal from '../../post/CreatePostModal';
 
 export default function QuickPostCreator() {
-  const [content, setContent] = useState('');
-  const [userAvatar, setUserAvatar] = useState('');
-  const [userName, setUserName] = useState(''); // Giả định tên người dùng
+  const [userAvatar, setUserAvatar] = useState(null);
+  const [userName, setUserName] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { id } = useParams();
+
+  // Lấy thông tin người dùng khi component mount
   useEffect(() => {
     // Giả định ta có một hàm fetchUserProfile để lấy thông tin người dùng
     const fetchUserProfile = async () => {
@@ -15,19 +20,20 @@ export default function QuickPostCreator() {
 
     fetchUserProfile();
   }, []);
-  // Hàm xử lý khi người dùng nhấn vào input (Giả định sẽ mở modal Tạo bài đăng đầy đủ)
+  // Hàm xử lý khi người dùng nhấn vào input
   const handleInputClick = () => {
-    console.log('Mở modal tạo bài đăng...');
-    // Thường thì bạn sẽ gọi một hàm prop để mở modal ở đây, ví dụ: onOpenModal()
-    alert(`Mở modal tạo bài đăng cho ${userName}`);
+    handleOpenModal();
+  };
+  // Hàm mở modal (Được gọi khi click vào input hoặc các nút hành động)
+  const handleOpenModal = (initialAction = null) => {
+    console.log(`Mở modal. Hành động ban đầu: ${initialAction}`);
+    setIsModalOpen(true);
   };
 
-  // Hàm xử lý cho từng action button (placeholder)
-  const handleActionClick = action => {
-    console.log(`Nhấn nút: ${action}`);
-    alert(`Thực hiện hành động: ${action}`);
+  // Hàm đóng modal (Được truyền vào modal)
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
   };
-
   return (
     <div className='rounded-xl shadow-lg'>
       {/* Phần 1: Input Mở Modal Tạo Bài Đăng */}
@@ -50,6 +56,12 @@ export default function QuickPostCreator() {
           Hi {userName}, write something...
         </button>
       </div>
+      {/* Component Modal được render ở đây */}
+      <CreatePostModal
+        isOpen={isModalOpen} // ✅ State kiểm soát hiển thị
+        onClose={handleCloseModal} // ✅ Hàm đóng modal
+        clubId={id}
+      />
     </div>
   );
 }
