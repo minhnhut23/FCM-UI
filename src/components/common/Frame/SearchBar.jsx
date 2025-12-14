@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
+import { useNavigate } from 'react-router';
 import { clubService } from '../../../services/clubService';
 // Debounce function để chờ người dùng ngừng gõ trước khi gọi API
 const debounce = (func, delay) => {
@@ -13,7 +14,7 @@ const debounce = (func, delay) => {
     }, delay);
   };
 };
-export default function SearchClubBar() {
+export default function SearchBar() {
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,8 +69,17 @@ export default function SearchClubBar() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+  const navigate = useNavigate();
+
+  const handleResultClick = clubId => {
+    navigate(`/club/${clubId}`);
+    // Đóng dropdown sau khi chuyển hướng
+    setIsDropdownOpen(false);
+    setKeyword(''); // Reset keyword
+    setResults([]); // Reset results
+  };
   return (
-    <div className='relative w-2/3 px-6'>
+    <div className='relative w-2/3 px-6' ref={dropdownRef}>
       <button
         type='button'
         className='tap:scale-95 absolute inset-y-0 right-2 flex items-center pr-10 hover:scale-105 hover:text-blue-600'
@@ -86,9 +96,14 @@ export default function SearchClubBar() {
         placeholder='Search for clubs'
         value={keyword}
         onChange={handleInputChange}
+        onFocus={() => {
+          // Mở dropdown nếu đã có kết quả
+          if (results.length > 0) setIsDropdownOpen(true);
+        }}
         className='w-full rounded-full border border-gray-300 bg-white py-3 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
       />
       {/* Results Dropdown */}
+      {/* Chỉ hiển thị dropdown nếu có kết quả VÀ đang mở */}
       {isDropdownOpen && results.length > 0 && (
         <div className='absolute right-6 left-6 z-20 mt-2 rounded-lg border border-gray-200 bg-white shadow-xl'>
           <ul className='max-h-80 overflow-y-auto py-1'>
@@ -98,12 +113,12 @@ export default function SearchClubBar() {
             {results.map(club => (
               <li
                 key={club.id}
+                // 💡 SỬA LỖI: Gọi hàm điều hướng với ID của CLB
+                onClick={() => handleResultClick(club.id)}
                 className='flex cursor-pointer items-center p-3 transition hover:bg-gray-100'
-                // Thêm logic điều hướng tới trang chi tiết CLB
               >
-                {/* Có thể thay bằng ảnh avatar thực tế của CLB */}
                 <img
-                  src={club.avatarURL || 'https://i.pravatar.cc/40'}
+                  src={club.avatarUrl || 'https://i.pravatar.cc/40'}
                   alt={club.name}
                   className='mr-3 h-8 w-8 rounded-full object-cover'
                 />
@@ -125,7 +140,7 @@ export default function SearchClubBar() {
         keyword.length >= 2 &&
         results.length === 0 && (
           <div className='absolute right-6 left-6 z-20 mt-2 rounded-lg border border-gray-200 bg-white p-4 text-center text-sm text-gray-500 shadow-xl'>
-            Không tìm thấy kết quả nào cho &quot;{keyword}&quot.
+            Không tìm thấy kết quả nào cho &quot;{keyword}&quot;.
           </div>
         )}
     </div>

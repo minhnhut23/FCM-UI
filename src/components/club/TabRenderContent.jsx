@@ -1,5 +1,7 @@
+import ClubMember from '../../pages/Student/Manager/ClubMember';
 import VoteList from '../../pages/Student/Vote/VoteList';
 import LandingPosts from '../common/Frame/LandingPosts';
+import QuickPostCreator from '../common/Frame/QuickPostCreator';
 import FundDashboard from '../fund/FundDashboard';
 
 // Component này nhận activeTab và TẤT CẢ dữ liệu cần thiết (posts, members, events, fund)
@@ -9,6 +11,7 @@ export default function TabRenderContent({ activeTab, data }) {
     case 'Post':
       return (
         <div className='space-y-4'>
+          <QuickPostCreator />
           {data.posts.map(singlePost => (
             // Gọi LandingPost cho TỪNG bài đăng
             <LandingPosts key={singlePost.id} post={singlePost} />
@@ -25,6 +28,12 @@ export default function TabRenderContent({ activeTab, data }) {
       return (
         <div className='space-y-4'>
           <VoteList></VoteList>
+        </div>
+      );
+    case 'Members':
+      return (
+        <div className='space-y-4'>
+          <ClubMember></ClubMember>
         </div>
       );
     default:

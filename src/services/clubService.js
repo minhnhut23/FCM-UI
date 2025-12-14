@@ -19,6 +19,17 @@ export const clubService = {
     await del(`/clubs/${clubId}/members/cancel`);
     // API trả về 204 NO_CONTENT. Không cần trả về dữ liệu.
   },
+  fetchClubMembers: async (clubId, page, size) => {
+    // API của bạn: GET /clubs/{clubId}/members
+    const response = await get(`/clubs/${clubId}/members`, {
+      params: {
+        page: page, // Backend Spring thường dùng page 0-based
+        size: size,
+        status: 'ACTIVE', // Giả định bạn chỉ muốn thành viên ACTIVE
+      },
+    });
+    return response.data;
+  },
   // 3. Đồng ý yêu cầu tham gia CLB
   acceptMember: async (clubId, memberId) => {
     // PUT /api/clubs/{clubId}/members/{memberId}/accept
@@ -32,6 +43,7 @@ export const clubService = {
     const response = await put(`/clubs/${clubId}/members/${memberId}/reject`);
     return response.data;
   },
+
   // 5. fetch chi tiết CLB
   fetchClubDetails: async clubId => {
     const response = await get(`/clubs/${clubId}`);

@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-
 import LandingPage from '../layouts/LandingPage';
 
 const Home = lazy(() => import('../pages/Student/Home'));
@@ -16,12 +15,15 @@ const ListStudentJoin = lazy(
 const CheckAttend = lazy(() => import('../pages/Student/Event/CheckAttend'));
 const CreateEvent = lazy(() => import('../pages/Student/Event/CreateEvent'));
 const ClubPage = lazy(() => import('../pages/Student/Club/ClubPage'));
+const ClubFeedback = lazy(
+  () => import('../pages/Student/Feedback/FeedbackClub/ClubFeedback')
+);
 const UpdateClub = lazy(() => import('../pages/Student/Club/UpdateClub'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
 );
 const FeedbackManage = lazy(
-  () => import('../pages/Student/Feedback/Event/FeedbackManage')
+  () => import('../pages/Student/Feedback/FeedbackEvent/FeedbackManage')
 );
 
 const MemberRequests = lazy(
@@ -36,10 +38,10 @@ const FundBankInfoEdit = lazy(
 const ProfileStd = lazy(() => import('../pages/Student/Profile/ProfileStd'));
 const EditProfile = lazy(() => import('../pages/Student/Profile/EditProfile'));
 const FormFeedback = lazy(
-  () => import('../pages/Student/Feedback/Event/FormFeedback')
+  () => import('../pages/Student/Feedback/FeedbackEvent/FormFeedback')
 );
 const DetailFeedbackManage = lazy(
-  () => import('../pages/Student/Feedback/Event/DetailFeedbackManage')
+  () => import('../pages/Student/Feedback/FeedbackEvent/DetailFeedbackManage')
 );
 
 export const studentRoutes = {
@@ -57,6 +59,7 @@ export const studentRoutes = {
     { path: 'event/checkattend', element: <CheckAttend /> },
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update', element: <UpdateClub /> },
+    { path: 'club/feedback/:id', element: <ClubFeedback /> },
     { path: 'fund/QR/:clubId', element: <PayFundFeeQR /> },
     { path: 'fund/edit/QR', element: <FundBankInfoEdit /> },
     { path: 'club/:id/member/requests', element: <MemberRequests /> },
