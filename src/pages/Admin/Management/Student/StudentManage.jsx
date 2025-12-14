@@ -42,7 +42,8 @@ const ImportModal = ({ isOpen, onClose, onImportSubmit }) => {
           </button>
         </div>
         <p className='mb-4 text-sm text-gray-600'>
-          Vui lòng chọn file Excel (.xlsx hoặc .csv) theo mẫu quy định.
+          Please select an Excel file (.xlsx or .csv) that follows the
+          prescribed template.
         </p>
         <input
           type='file'
@@ -52,7 +53,7 @@ const ImportModal = ({ isOpen, onClose, onImportSubmit }) => {
         />
         {file && (
           <p className='mb-4 text-sm text-gray-700'>
-            File đã chọn: **{file.name}**
+            Selected file: **{file.name}**
           </p>
         )}
 
@@ -61,7 +62,7 @@ const ImportModal = ({ isOpen, onClose, onImportSubmit }) => {
             onClick={onClose}
             className='rounded-lg bg-gray-300 px-4 py-2 text-gray-800 hover:bg-gray-400'
           >
-            Hủy
+            Cancel
           </button>
           <button
             onClick={handleSubmit}

@@ -26,7 +26,7 @@ export default function QuickPostCreator() {
   };
   // Hàm mở modal (Được gọi khi click vào input hoặc các nút hành động)
   const handleOpenModal = (initialAction = null) => {
-    console.log(`Mở modal. Hành động ban đầu: ${initialAction}`);
+    console.log(`Open modal. Initial action: ${initialAction}`);
     setIsModalOpen(true);
   };
 

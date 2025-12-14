@@ -19,7 +19,7 @@ export default function ClubItem({ club, onClubClick }) {
     let hoverColor = 'hover:bg-blue-700';
 
     if (status === 'Followed') {
-      text = 'Thành viên';
+      text = 'Member';
       bgColor = 'bg-green-500';
       hoverColor = 'cursor-default';
     } else if (status === 'Join') {
@@ -77,7 +77,7 @@ export default function ClubItem({ club, onClubClick }) {
                 <div className='flex items-start justify-between'>
                   {/* Tên CLB */}
                   <p className='truncate text-xl leading-snug font-bold text-gray-900 transition hover:text-blue-600'>
-                    {name || 'CLB Mới'}
+                    {name || 'New Club'}
                   </p>
 
                   {/* NÚT THEO DÕI */}

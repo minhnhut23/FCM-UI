@@ -17,8 +17,8 @@ export default function PostListRenderer({ clubId }) {
         const response = await postService.getPostsByClubId(clubId);
         setPosts(response.content || response); // Giả định cấu trúc response
       } catch (err) {
-        setError('Không thể tải bài đăng. Vui lòng thử lại.');
-        console.error('Lỗi khi tải bài đăng:', err);
+        setError('Cannot load posts. Please try again.');
+        console.error('Error fetching posts:', err);
       } finally {
         setLoading(false);
       }

@@ -10,11 +10,11 @@ export const useVote = clubId => {
     // 💡 Tạm thời: Sử dụng dữ liệu mẫu.
     const fetchedVoteData = {
       id: voteId,
-      title: 'Vote cho sự kiện ABC',
+      title: 'Vote for event ABC',
       isActive: true,
       results: [
-        { id: 'opt-1', name: 'Tùy chọn A', sum: 15 },
-        { id: 'opt-2', name: 'Tùy chọn B', sum: 10 },
+        { id: 'opt-1', name: 'Option A', sum: 15 },
+        { id: 'opt-2', name: 'Option B', sum: 10 },
       ],
     };
     setCurrentVoteData(fetchedVoteData);

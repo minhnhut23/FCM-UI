@@ -91,7 +91,7 @@ export default function FundDashboard() {
         }
       } catch (err) {
         console.error('Error fetching transactions:', err);
-        setTransactionError('Không thể tải lịch sử giao dịch.');
+        setTransactionError("Can't load transaction history.");
       } finally {
         setLoadingTransactions(false);
       }
@@ -103,7 +103,7 @@ export default function FundDashboard() {
   useEffect(() => {
     if (!id) {
       setLoading(false);
-      setError('Không tìm thấy ID câu lạc bộ.');
+      setError("Can't find club ID.");
       return;
     }
 
@@ -121,12 +121,12 @@ export default function FundDashboard() {
         } else if (apiResponse && apiResponse.message) {
           throw new Error(apiResponse.message);
         } else {
-          throw new Error('Cấu trúc dữ liệu quỹ không hợp lệ.');
+          throw new Error('Invalid fund data received from server.');
         }
       } catch (err) {
         console.error('Error fetching fund data:', err);
         setError(
-          err.message || 'Không thể tải dữ liệu quỹ. Vui lòng thử lại sau.'
+          err.message || "Can't load fund data. Please try again later."
         );
         setFundData(INITIAL_FUND_DATA);
       } finally {
@@ -206,7 +206,7 @@ export default function FundDashboard() {
   if (loading) {
     return (
       <div className='py-10 text-center text-gray-500'>
-        Đang tải dữ liệu quỹ...
+        Loading fund data...
       </div>
     );
   }
@@ -256,15 +256,15 @@ export default function FundDashboard() {
         <div className='flex justify-between text-xs font-medium text-gray-600 sm:text-sm'>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full bg-green-500'></span>
-            <span>Số dư hiện tại</span>
+            <span>Current Balance</span>
           </div>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full bg-red-500'></span>
-            <span>Đã chi tiêu (tổng)</span>
+            <span>Expenses (total)</span>
           </div>
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full border border-gray-400 bg-gray-300'></span>
-            <span>Chưa đóng ({percentRemaining}%)</span>
+            <span>Not paid yet ({percentRemaining}%)</span>
           </div>
         </div>
 
@@ -274,8 +274,7 @@ export default function FundDashboard() {
         {fundData.membersNotPayYet > 0 && (
           <div className='flex items-center justify-between rounded-xl bg-red-50 p-3 shadow-inner sm:p-4'>
             <p className='text-sm text-gray-700 sm:text-base'>
-              Có <strong>{fundData.membersNotPayYet} thành viên</strong> chưa
-              đóng quỹ. Tổng phí chưa đóng ước tính:
+              There are <strong>{fundData.membersNotPayYet} members</strong> who have not paid the fund yet. Estimated unpaid fee:
               <span className='font-bold text-red-500'>
                 {' '}
                 {unpaidFeeFormatted}
@@ -285,7 +284,7 @@ export default function FundDashboard() {
               onClick={handleClick}
               className='flex-shrink-0 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-orange-600'
             >
-              Xem danh sách
+              View list
             </button>
           </div>
         )}
@@ -295,12 +294,12 @@ export default function FundDashboard() {
       <div>
         <h2 className='mb-4 flex items-center gap-2 rounded-lg bg-gray-300 px-4 py-2 text-sm font-bold text-gray-800 shadow-inner sm:text-base'>
           <FaHistory className='text-md text-gray-700' />
-          Lịch sử thu chi
+          Transaction History
         </h2>
 
         {loadingTransactions && (
           <div className='py-4 text-center text-gray-500'>
-            Đang tải giao dịch...
+            Loading transactions...
           </div>
         )}
 
@@ -320,19 +319,19 @@ export default function FundDashboard() {
                       scope='col'
                       className='w-1/2 px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:w-auto'
                     >
-                      Nội dung thu chi
+                      Transaction Content
                     </th>
                     <th
                       scope='col'
                       className='px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase'
                     >
-                      Tiền thu chi
+                      Transaction Amount
                     </th>
                     <th
                       scope='col'
                       className='hidden px-6 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase sm:table-cell'
                     >
-                      Ngày
+                      Date
                     </th>
                   </tr>
                 </thead>
@@ -366,7 +365,7 @@ export default function FundDashboard() {
                         colSpan={3}
                         className='px-6 py-4 text-center text-gray-500'
                       >
-                        Chưa có giao dịch nào được ghi nhận.
+                        No transactions have been recorded.
                       </td>
                     </tr>
                   )}

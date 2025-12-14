@@ -48,9 +48,7 @@ export default function TabRenderContent({ activeTab, data }) {
 
     default:
       return (
-        <div className='p-4 text-center text-gray-500'>
-          Nội dung không tồn tại.
-        </div>
+        <div className='p-4 text-center text-gray-500'>Content not found.</div>
       );
   }
 }

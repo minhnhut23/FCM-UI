@@ -103,7 +103,7 @@ export default function EditProfileDetail({ initialProfileData }) {
     Object.entries(dataToSave).forEach(([key, value]) => {
       if (value !== undefined) {
         form.append(key, value);
-        console.log('Dữ liệu gửi đi  ', key, ' ==== ', value);
+        console.log('Outgoing data  ', key, ' ==== ', value);
       }
     });
 
@@ -124,16 +124,16 @@ export default function EditProfileDetail({ initialProfileData }) {
       setIsSaving(false);
       setStatusMessage({
         type: 'success',
-        text: `Cập nhật profile thành công! (${result.message})`,
+        text: `Profile updated successfully (${result.message})`,
       });
       navigate('/profile');
     } catch (err) {
       setIsSaving(false);
       setStatusMessage({
         type: 'error',
-        text: `Lỗi khi cập nhật: ${err.message || 'Lỗi không xác định.'}`,
+        text: `Error updating profile: ${err.message || 'Unknown error.'}`,
       });
-      console.error('Lỗi API Update:', err);
+      console.error('API Update Error:', err);
     }
   };
 
@@ -201,7 +201,7 @@ export default function EditProfileDetail({ initialProfileData }) {
             <textarea
               value={profile.introduction ? profile.introduction : ''}
               onChange={handleChange('introduction')}
-              placeholder='Viết giới thiệu về bản thân...'
+              placeholder='Write a short introduction about yourself...'
               rows={2}
               className='mt-3 w-full resize-none rounded-md border border-gray-200 bg-gray-50 p-2 text-sm text-gray-700 transition hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
             />
@@ -223,7 +223,7 @@ export default function EditProfileDetail({ initialProfileData }) {
             label='Major'
             value={profile.major}
             onChange={handleChange('major')}
-            placeholder='Ví dụ: Công nghệ thông tin'
+            placeholder='Example: Information Technology'
             type='text'
           />
 

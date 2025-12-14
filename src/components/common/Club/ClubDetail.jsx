@@ -79,28 +79,31 @@ export default function ClubDetail({ club }) {
     setIsJoining(true);
     try {
       await clubService.joinClub(clubId);
-      console.log(`Yêu cầu tham gia CLB ${name} đã được gửi.`);
+      console.log(`Join request for ${name} club has been sent.`);
       setJoinStatus('PENDING');
       if (!isFollowing) setIsFollowing(true);
     } catch (error) {
-      console.error('Lỗi Join:', error);
-      alert('Tham gia thất bại. Vui lòng thử lại.');
+      console.error('Join Error:', error);
+      alert('Joining failed. Please try again.');
     } finally {
       setIsJoining(false);
     }
   };
 
   const handleCancelClick = async () => {
-    if (!window.confirm('Bạn có chắc chắn muốn hủy yêu cầu tham gia?')) return;
+    if (!window.confirm('Are you sure you want to cancel the join request?'))
+      return;
     if (isJoining) return;
     setIsJoining(true);
     try {
       await clubService.cancelJoinRequest(clubId);
-      console.log('Đã hủy yêu cầu thành công.');
+      console.log('Join request cancelled successfully.');
       setJoinStatus('NONE');
     } catch (error) {
-      console.error('Lỗi hủy yêu cầu:', error);
-      alert(`Hủy thất bại: ${error.message || 'Lỗi không xác định.'}`);
+      console.error('Error cancelling join request:', error);
+      alert(
+        `Join request cancellation failed: ${error.message || 'Error unknown.'}`
+      );
     } finally {
       setIsJoining(false);
     }
@@ -118,14 +121,15 @@ export default function ClubDetail({ club }) {
       await clubService.requestLeave(clubId, reason);
 
       console.log(
-        `Bạn đã gửi yêu cầu rời khỏi CLB ${name} thành công. Lý do: ${reason}`
+        `You have successfully sent a leave request for club ${name}. Reason: ${reason}`
       );
 
       // 💡 Cập nhật trạng thái UI thành CHỜ DUYỆT RỜI NHÓM
       setJoinStatus('LEAVE_PENDING');
     } catch (error) {
       const message =
-        error.response?.data?.message || 'Rời CLB thất bại. Vui lòng thử lại.';
+        error.response?.data?.message ||
+        'Leaving CLB failed. Please try again.';
       alert(message);
     } finally {
       setShowLeaveModal(false);
@@ -135,7 +139,8 @@ export default function ClubDetail({ club }) {
 
   // 💡 HÀM MỚI: Hủy yêu cầu Rời nhóm
   const handleCancelLeave = async () => {
-    if (!window.confirm('Bạn có chắc chắn muốn hủy yêu cầu rời nhóm?')) return;
+    if (!window.confirm('Are you sure you want to cancel the leave request?'))
+      return;
     if (isLeaveProcessing) return;
     setIsLeaveProcessing(true);
 
@@ -143,13 +148,15 @@ export default function ClubDetail({ club }) {
       // 💡 GỌI API HỦY YÊU CẦU RỜI NHÓM
       await clubService.cancelLeaveRequest(clubId);
 
-      console.log('Đã hủy yêu cầu rời nhóm thành công.');
+      console.log('Leave request cancelled successfully.');
 
       // Quay trở lại trạng thái thành viên bình thường
       setJoinStatus('ACTIVE');
     } catch (error) {
-      console.error('Lỗi hủy yêu cầu rời nhóm:', error);
-      alert(`Hủy thất bại: ${error.message || 'Lỗi không xác định.'}`);
+      console.error('Error cancelling leave request:', error);
+      alert(
+        `Cancel leave request failed: ${error.message || 'Unknown error.'}`
+      );
     } finally {
       setIsLeaveProcessing(false);
     }
@@ -169,9 +176,11 @@ export default function ClubDetail({ club }) {
     // 💡 Chặn Unfollow khi đang ACTIVE hoặc LEAVE_PENDING
     if (joinStatus === 'ACTIVE' || joinStatus === 'LEAVE_PENDING') {
       console.log(
-        'Không thể Unfollow. Vui lòng Rời nhóm hoặc Hủy yêu cầu Rời nhóm.'
+        'Cannot unfollow while being an active member or having a pending leave request.'
       );
-      alert('Không thể Unfollow. Vui lòng Rời nhóm hoặc Hủy yêu cầu Rời nhóm.');
+      alert(
+        'Cannot unfollow while being an active member or having a pending leave request.'
+      );
       return;
     }
 

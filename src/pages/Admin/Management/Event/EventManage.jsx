@@ -63,7 +63,7 @@ export default function EventManage() {
       });
     } catch (err) {
       console.error('Error fetching events:', err);
-      setError('Không thể tải danh sách sự kiện. Vui lòng thử lại.');
+      setError('Unable to load the event list. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -82,7 +82,7 @@ export default function EventManage() {
   const renderEventList = () => {
     if (isLoading) {
       return (
-        <p className='py-8 text-center text-gray-500'>Đang tải sự kiện...</p>
+        <p className='py-8 text-center text-gray-500'>Loading events...</p>
       );
     }
 
@@ -98,7 +98,7 @@ export default function EventManage() {
     if (events.length === 0) {
       return (
         <p className='py-8 text-center text-gray-500'>
-          Không có sự kiện nào trong danh mục này.
+          No events in this category.
         </p>
       );
     }
@@ -114,7 +114,7 @@ export default function EventManage() {
   return (
     <ManagementFrame
       title='Event Management'
-      placeholder='Tìm kiếm sự kiện'
+      placeholder='Search events'
       extraButton=''
       tabs={TABS}
       activeTab={activeTab}
@@ -130,17 +130,17 @@ export default function EventManage() {
             disabled={currentPage === 0}
             className='rounded-md border bg-gray-100 px-3 py-1 disabled:opacity-50'
           >
-            Trang trước
+            Previos page
           </button>
           <span className='px-3 py-1'>
-            Trang {currentPage + 1} / {pagination.totalPages}
+            Page {currentPage + 1} / {pagination.totalPages}
           </span>
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === pagination.totalPages - 1}
             className='rounded-md border bg-gray-100 px-3 py-1 disabled:opacity-50'
           >
-            Trang sau
+            Next page
           </button>
         </div>
       )}

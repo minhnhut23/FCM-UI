@@ -6,7 +6,7 @@ export default function AuthCallback() {
     <div className='flex min-h-screen items-center justify-center'>
       <div className='text-center'>
         <div className='spinner mb-4'></div>
-        <p>Đang xử lý đăng nhập...</p>
+        <p>Processing login…</p>
       </div>
     </div>
   );

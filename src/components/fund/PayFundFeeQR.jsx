@@ -24,8 +24,8 @@ export default function PayFundFeeQR({ paymentData }) {
     // Logic xác nhận thanh toán giả định
     setIsConfirmed(true);
     // Trong ứng dụng thực tế, sẽ có logic gọi API thanh toán ở đây
-    console.log('Xác nhận thanh toán đã được nhấn.');
-    alert('Xác nhận thành công! Vui lòng hoàn tất giao dịch chuyển khoản.');
+    console.log('Payment confirmed!');
+    alert('Confirmation successful. Please proceed with the bank transfer.');
   };
 
   return (
@@ -46,9 +46,9 @@ export default function PayFundFeeQR({ paymentData }) {
         <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12'>
           {/* Left Column: Bank Details */}
           <div className='space-y-6'>
-            <DetailRow label='Ngân hàng' value={paymentData.bank} />
+            <DetailRow label='Bank' value={paymentData.bank} />
             <DetailRow
-              label='Số tài khoản thu hưởng'
+              label='Recipient account number'
               value={
                 <span className='text-blue-600'>
                   {paymentData.accountNumber}
@@ -56,7 +56,7 @@ export default function PayFundFeeQR({ paymentData }) {
               }
             />
             <DetailRow
-              label='Tên chủ tài khoản'
+              label='Account holder name'
               value={
                 <span className='uppercase'>{paymentData.accountName}</span>
               }
@@ -64,7 +64,7 @@ export default function PayFundFeeQR({ paymentData }) {
 
             <div className='mt-6 border-t pt-6'>
               <DetailRow
-                label='Số tiền chuyển khoản'
+                label='Amount to transfer'
                 value={
                   <span className='text-lg font-bold text-red-600'>
                     {paymentData.money} ₫
@@ -72,7 +72,7 @@ export default function PayFundFeeQR({ paymentData }) {
                 }
               />
               <DetailRow
-                label='Nội dung chuyển khoản'
+                label='Content of transfer'
                 value={
                   <span className='rounded bg-yellow-100 p-1 font-mono text-sm break-all'>
                     {paymentData.content}
@@ -82,8 +82,8 @@ export default function PayFundFeeQR({ paymentData }) {
             </div>
 
             <p className='mt-4 text-xs text-gray-500 italic'>
-              *Lưu ý: Vui lòng nhập đúng số tiền và nội dung chuyển khoản để hệ
-              thống tự động xác nhận.
+              Note: Please enter the exact amount and transfer description so
+              the system can automatically verify the transaction.
             </p>
           </div>
 
@@ -92,7 +92,7 @@ export default function PayFundFeeQR({ paymentData }) {
             <div className='flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50'>
               <img
                 src={qrCodeUrl}
-                alt='Mã QR VietQR'
+                alt='QR Code for VietQR'
                 className='h-full w-full rounded-lg shadow-md'
               />
             </div>
@@ -107,7 +107,7 @@ export default function PayFundFeeQR({ paymentData }) {
           disabled={isConfirmed}
           className='w-full rounded-lg bg-gray-300 px-6 py-3 text-lg font-semibold text-gray-800 shadow-md transition-all duration-200 hover:bg-gray-400 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-64'
         >
-          {isConfirmed ? 'Đã Xác Nhận' : 'Xác nhận'}
+          {isConfirmed ? 'Confirmed' : 'Confirm'}
         </button>
       </div>
 

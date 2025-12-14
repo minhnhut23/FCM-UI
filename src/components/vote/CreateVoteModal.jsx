@@ -29,7 +29,7 @@ export default function CreateVoteModal({ show, onClose, onCreateSubmit }) {
   const handleSubmit = () => {
     const validOptions = options.filter(opt => opt.text.trim() !== '');
     if (voteTitle.trim() === '' || validOptions.length < 2) {
-      alert('Vui lòng nhập tiêu đề vote và ít nhất 2 lựa chọn hợp lệ.');
+      alert('Please enter a vote title and at least two valid options.');
       return;
     }
     onCreateSubmit({
@@ -70,7 +70,7 @@ export default function CreateVoteModal({ show, onClose, onCreateSubmit }) {
             id='voteTitle'
             value={voteTitle}
             onChange={e => setVoteTitle(e.target.value)}
-            placeholder='Nhập tiêu đề vote'
+            placeholder='Enter vote title...'
             className='w-full rounded-md border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500'
           />
         </div>

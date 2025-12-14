@@ -2,11 +2,7 @@ import React from 'react';
 
 export default function ClubListFrame({ clubs, renderItem }) {
   if (!clubs || clubs.length === 0) {
-    return (
-      <p className='p-4 text-center text-gray-500'>
-        Không có câu lạc bộ nào trong danh mục này.
-      </p>
-    );
+    return <p className='p-4 text-center text-gray-500'>No clubs available.</p>;
   }
 
   return (
