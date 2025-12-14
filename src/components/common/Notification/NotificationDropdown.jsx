@@ -25,7 +25,7 @@ export default function NotificationDropdown() {
   }, []);
 
   return (
-    <div className='relative' ref={dropdownRef}>
+    <div className='items-center' ref={dropdownRef}>
       <NotificationButton onClick={toggleDropdown} />
       {isOpen && (
         <div className='absolute right-0 z-50 mt-2 w-80 rounded-md bg-stone-50 shadow-lg'>

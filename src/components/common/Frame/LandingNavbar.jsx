@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { IoPerson } from 'react-icons/io5';
 
 import { useAuth } from '../../../hooks/useAuth';
 import LoginButton from '../../auth/LoginButton';
 import LogoutButton from '../../auth/LogoutButton';
 import ProfileButton from '../../profile/ProfileButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
-import SearchClubBar from './AttachedItem/SearchBar';
+import SearchBar from './AttachedItem/SearchBar';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();
@@ -28,35 +27,24 @@ export default function LandingNavbar() {
   return (
     <nav className='flex items-center py-3'>
       {/* Search bar */}
-      <SearchClubBar />
+      <SearchBar />
       {/* Right section: notification + avatar OR login */}
       <div className='flex w-1/3 items-center justify-between'>
         {isAuthenticated ? (
           <>
             {/* Notification button (left side) */}
-            <div className='flex h-full items-center justify-center'>
+            <div className='flex items-center'>
               <NotificationDropdown />
             </div>
 
             {/* Avatar + Dropdown (right side) */}
             <div className='relative px-6' ref={dropdownRef}>
-              {user?.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt='Avatar'
-                  className='h-10 w-10 cursor-pointer rounded-full border border-black'
-                  onClick={toggleDropdown}
-                />
-              ) : (
-                <div
-                  className='flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-gray-500'
-                  onClick={toggleDropdown}
-                >
-                  {/* smaller icon, shifted down */}
-                  <IoPerson className='mt-1 h-10 w-10 translate-y-1 text-gray-700' />
-                </div>
-              )}
-
+              <img
+                src={user?.avatar || 'https://i.pravatar.cc/100'}
+                alt='Avatar'
+                className='h-12 w-12 cursor-pointer rounded-full border border-black'
+                onClick={toggleDropdown}
+              />
               {isDropdownOpen && (
                 <div className='absolute right-0 z-10 mt-6 w-48 rounded-md bg-stone-50 shadow-lg'>
                   <div className='py-1'>
