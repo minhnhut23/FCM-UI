@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { clubService } from '../../services/clubService';
+<<<<<<< HEAD
 import Content from '../common/Frame/AttachedItem/Content';
 import ListAvatar from '../gallery/ListAvatar';
+=======
+import Content from '../common/Content';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 
 export default function LandingExplore({ club, onClubClick }) {
   // Destructuring các thuộc tính cần thiết từ club

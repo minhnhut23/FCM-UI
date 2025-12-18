@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+<<<<<<< HEAD
 import ClubIntro from '../../../components/common/Club/ClubDetail.jsx';
+=======
+import ClubIntro from '../../../components/common/ClubIntro';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 import ClubPost from '../../../components/explore/ClubPost';
 import { clubService } from '../../../services/clubService';
 

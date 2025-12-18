@@ -1,9 +1,14 @@
 import { Outlet } from 'react-router';
-import LandingNavbar from '../components/common/Frame/LandingNavbar';
-import RightSidebar from '../components/common/Frame/RightSidebar';
+import LandingNavbar from '../components/common/LandingNavbar';
 
+import LeftSidebar from '../components/common/LeftSidebar';
+import RightSidebar from '../components/common/RightSidebar';
+
+<<<<<<< HEAD
 import LeftSidebar from '../components/common/Frame/LeftSidebar';
 
+=======
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 export default function LandingPage() {
   // chia roll
   return (

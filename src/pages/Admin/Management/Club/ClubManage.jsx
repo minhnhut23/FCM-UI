@@ -1,7 +1,13 @@
+<<<<<<< HEAD
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import ClubItem from '../../../../components/common/Club/ClubItem';
 import ClubListFrame from '../../../../components/common/Club/ClubListFrame';
+=======
+import { useEffect, useState } from 'react';
+import ClubInfo from '../../../../components/common/ClubInfo';
+import ClubListFrame from '../../../../components/common/ClubListFrame';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 import ManagementFrame from '../../../../components/management/Club/ManagementFrame';
 import PendingClub from '../../../../components/management/Club/PendingClub';
 import { clubService } from '../../../../services/clubService';

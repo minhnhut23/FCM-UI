@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-
-import ClubListFrame from '../../../components/common/Club/ClubListFrame';
+import ClubListFrame from '../../../components/common/ClubListFrame';
 import LandingExplore from '../../../components/explore/LandingExplore';
 import { clubService } from '../../../services/clubService';
 
@@ -9,6 +8,7 @@ export default function ExploreStd() {
   const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedClub, setSelectedClub] = useState(null); // State để lưu CLB được chọn
 
   const navigate = useNavigate(); // điều hướng sang trang detail
   // Hàm giả định xử lý việc nhấp vào CLB

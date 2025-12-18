@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import { useCallback, useEffect, useState } from 'react'; // 💡 Thêm useEffect
 import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
+=======
+import { useState } from 'react';
+import PaginationComponent from '../../../../components/common/PaginationComponent';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 import StudentManageTable from '../../../../components/management/Member/StudentManageTable';
 
 // Import thư viện xlsx (Nếu đã cài đặt)
@@ -251,12 +256,23 @@ export default function StudentManage() {
       />
 
       {/* Cards grid */}
+<<<<<<< HEAD
       <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3'>
         {students.map(
           (
             student // 💡 Dùng students (đã là dữ liệu của trang hiện tại)
           ) => (
             <StudentManageTable key={student.id} student={student} />
+=======
+      <div className='grid grid-cols-1 justify-items-center gap-8 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+        {currentStudents.map(student => (
+          <StudentManageTable key={student.id} student={student} />
+        ))}
+        {/* Add placeholders to maintain consistent grid spacing */}
+        {Array.from({ length: itemsPerPage - currentStudents.length }).map(
+          (_, index) => (
+            <div key={`placeholder-${index}`} className='h-12 w-12'></div>
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
           )
         )}
       </div>

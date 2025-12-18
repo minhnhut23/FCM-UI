@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useNavigate } from 'react-router';
+=======
+import Content from '../../common/Content';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 
 import { useAuth } from '../../../hooks/useAuth';
 import Content from '../../common/Frame/AttachedItem/Content';

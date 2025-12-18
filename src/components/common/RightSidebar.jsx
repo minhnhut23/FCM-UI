@@ -1,4 +1,4 @@
-import ChatBox from '../../chat/ChatBox';
+import ChatBox from '../chat/ChatBox';
 
 export default function RightSidebar() {
   return (

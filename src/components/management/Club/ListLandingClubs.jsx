@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import ClubItem from '../../common/Club/ClubItem';
+=======
+import ClubInfo from '../../common/ClubInfo';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 
 export default function ListLandingClubs({ clubs }) {
   const navigate = useNavigate(); // điều hướng sang trang detail

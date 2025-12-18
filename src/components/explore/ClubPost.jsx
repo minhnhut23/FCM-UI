@@ -4,7 +4,12 @@ import {
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
+<<<<<<< HEAD
 import Content from '../common/Frame/AttachedItem/Content';
+=======
+import Content from '../common/Content';
+
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 export default function ClubPost() {
   return (
     <div className='mb-4 px-1'>

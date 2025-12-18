@@ -4,9 +4,14 @@ import {
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
+<<<<<<< HEAD:src/components/common/Frame/LandingPosts.jsx
 
 import PostGallery from '../../gallery/PostGallery';
 import Content from './AttachedItem/Content';
+=======
+import PostGallery from '../gallery/PostGallery ';
+import Content from './Content';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa:src/components/common/LandingPosts.jsx
 
 export default function LandingPosts({ post }) {
   return (

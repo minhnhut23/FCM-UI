@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import Content from '../../common/Frame/AttachedItem/Content';
+=======
+import Content from '../../common/Content';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 import ListAvatar from '../../gallery/ListAvatar';
 
 // Giả định: Bạn sẽ truyền các hàm xử lý hành động (onAccept, onRefuse) từ component cha

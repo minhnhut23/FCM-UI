@@ -1,6 +1,11 @@
 import { useState } from 'react';
+<<<<<<< HEAD
 import { IoArrowBack } from 'react-icons/io5';
 import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
+=======
+import { IoArrowBack, IoEllipsisVertical } from 'react-icons/io5';
+import PaginationComponent from '../../../../components/common/PaginationComponent';
+>>>>>>> 1268676814dfd0bc95b2d47d681ec3e1edc2a5fa
 import EventJoinTable from '../../../../components/management/Event/EventJoinTable';
 // Thêm icons cần thiết cho các nút hành động
 import { Download, FilePlus2 } from 'lucide-react';

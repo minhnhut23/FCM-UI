@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoPerson } from 'react-icons/io5';
-
-import { useAuth } from '../../../hooks/useAuth';
-import LoginButton from '../../auth/LoginButton';
-import LogoutButton from '../../auth/LogoutButton';
-import ProfileButton from '../../profile/ProfileButton';
-import NotificationDropdown from '../Notification/NotificationDropdown';
+import { useAuth } from '../../hooks/useAuth';
+import LoginButton from '../auth/LoginButton';
+import LogoutButton from '../auth/LogoutButton';
 import SearchBar from './AttachedItem/SearchBar';
+import NotificationDropdown from './Notification/NotificationDropdown';
 
 export default function LandingNavbar() {
   const { user, isAuthenticated } = useAuth();
