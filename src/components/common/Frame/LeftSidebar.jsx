@@ -34,7 +34,7 @@ export default function LeftSidebar() {
 
   return (
     // THAY ĐỔI: p-4 để phù hợp với container cha đã có padding và sử dụng space-y-4
-    <nav className='space-y-4 p-4 text-gray-500'>
+    <nav className='space-y-4 py-4 text-gray-500'>
       {/* LOGO */}
       <div
         className='flex cursor-pointer justify-center py-2'
@@ -50,19 +50,19 @@ export default function LeftSidebar() {
       <div className='mx-auto h-px w-full bg-gray-300' />
 
       {/* Khối Links Chính */}
-      <div className='flex flex-col space-y-2'>
+      <div className='flex flex-col space-y-1'>
         {isAdmin && (
           <>
             {/* MANAGEMENT SECTION (Là một link chính) */}
             <div
               onClick={toggleManagement}
               // Hover: Nền xám 100, Text: Cam (để thu hút)
-              className='flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-gray-400 transition duration-150 hover:bg-gray-100 hover:text-orange-600'
+              className='flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-gray-400 transition duration-150 hover:bg-gray-100 hover:text-orange-600'
             >
               <div className='flex items-center gap-3'>
                 {/* Icon sẽ kế thừa hover:text-orange-600 */}
                 <IoSettingsOutline className='text-xl' />
-                <span className='text-sm font-semibold'>Management</span>
+                <span className='text-base font-semibold'>Management</span>
               </div>
               <IoCaretDownOutline
                 className={`transform transition-transform duration-300 ${isManagementOpen ? 'rotate-180 text-orange-600' : 'rotate-0 text-gray-400'}`}
@@ -72,37 +72,48 @@ export default function LeftSidebar() {
             {/* Sub-menu Management */}
             {isManagementOpen && (
               // Thụt lề và sử dụng viền dọc mỏng màu cam
-              <div className='flex w-full flex-col space-y-1 border-l-2 border-orange-500 pl-4'>
+              <div className='flex w-full flex-col space-y-1 border-l-2 border-orange-500 pl-4 text-sm'>
                 <LinkSidebar
                   to='/management/student'
                   icon={<IoPeopleOutline />}
-                  description='Student '
+                  description='Student'
                 />
                 <LinkSidebar
                   to='/management/club'
                   icon={<HiOutlineUserGroup />}
-                  description='Club '
+                  description='Club'
                 />
                 <LinkSidebar
                   to='/management/event'
                   icon={<IoCheckboxOutline />}
-                  description='Event '
+                  description='Event'
                 />
               </div>
             )}
 
             {/* Các links còn lại của Admin */}
-            <div className='space-y-1 pt-2'>
-              <LinkSidebar
-                to='/event' // Tên link trong code gốc là '/event'
-                icon={<IoWarningOutline />}
-                description='Report'
-              />
-              <LinkSidebar
-                to='/event' // Tên link trong code gốc là '/event'
-                icon={<IoDocumentTextOutline />}
-                description='Application'
-              />
+            <div className='space-y-1'>
+              {/* REPORT BUTTON */}
+              <div
+                onClick={() => navigate('/event')}
+                className='flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-gray-400 transition duration-150 hover:bg-gray-100 hover:text-orange-600'
+              >
+                <div className='flex items-center gap-3'>
+                  <IoWarningOutline className='text-xl' />
+                  <span className='text-base font-semibold'>Report</span>
+                </div>
+              </div>
+
+              {/* APPLICATION BUTTON */}
+              <div
+                onClick={() => navigate('/event')}
+                className='flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-gray-400 transition duration-150 hover:bg-gray-100 hover:text-orange-600'
+              >
+                <div className='flex items-center gap-3'>
+                  <IoDocumentTextOutline className='text-xl' />
+                  <span className='text-base font-semibold'>Application</span>
+                </div>
+              </div>
             </div>
           </>
         )}
