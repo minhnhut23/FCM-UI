@@ -32,6 +32,7 @@ export default function ClubPage() {
     const fetchClubDetails = async () => {
       try {
         const data = await clubService.fetchClubDetails(id);
+        console.log('Fetched club details:', data);
         const userStatus = data.currentUserStatus || 'NOT_JOINED';
         setClubData(prev => ({
           ...prev,

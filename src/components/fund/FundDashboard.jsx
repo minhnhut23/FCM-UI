@@ -219,7 +219,7 @@ export default function FundDashboard() {
 
   return (
     <div className='p-1'>
-      <h1 className='text-2xl font-bold text-gray-800'>Quỹ hoạt động CLB</h1>
+      <h1 className='ml-2 text-2xl font-bold text-gray-800'>Fund CLB</h1>
 
       {/* Khối Quỹ của CLB */}
       <div className='rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8'>
@@ -274,7 +274,8 @@ export default function FundDashboard() {
         {fundData.membersNotPayYet > 0 && (
           <div className='flex items-center justify-between rounded-xl bg-red-50 p-3 shadow-inner sm:p-4'>
             <p className='text-sm text-gray-700 sm:text-base'>
-              There are <strong>{fundData.membersNotPayYet} members</strong> who have not paid the fund yet. Estimated unpaid fee:
+              There are <strong>{fundData.membersNotPayYet} members</strong> who
+              have not paid the fund yet. Estimated unpaid fee:
               <span className='font-bold text-red-500'>
                 {' '}
                 {unpaidFeeFormatted}
@@ -291,7 +292,7 @@ export default function FundDashboard() {
       </div>
 
       {/* Khối Lịch sử thu chi (Giữ nguyên) */}
-      <div>
+      <div className='mt-5'>
         <h2 className='mb-4 flex items-center gap-2 rounded-lg bg-gray-300 px-4 py-2 text-sm font-bold text-gray-800 shadow-inner sm:text-base'>
           <FaHistory className='text-md text-gray-700' />
           Transaction History

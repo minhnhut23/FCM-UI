@@ -8,7 +8,7 @@ export default function LandingPage() {
   // chia roll
   return (
     // Toàn bộ trang, sử dụng nền xám nhạt để dễ nhìn hơn
-    <div className='flex min-h-screen w-full justify-center gap-4 p-4'>
+    <div className='flex min-h-screen w-full justify-center gap-2 p-4'>
       {/* Sidebar trái */}
       {/* Đã xóa shadow-md, thêm border và nền trắng để làm nổi bật so với nền trang */}
       <aside className='hidden w-64 lg:block'>
@@ -27,7 +27,7 @@ export default function LandingPage() {
           <LandingNavbar />
         </div>
         {/* Content + Sidebar phải */}
-        <div className='sticky flex flex-1 gap-4'>
+        <div className='sticky flex flex-1 gap-2'>
           {/* Content chính (Main) */}
           {/* Nền trắng, border nhẹ, tạo khối rõ ràng */}
           <main className='flex-1 rounded-xl'>

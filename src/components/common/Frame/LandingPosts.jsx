@@ -1,12 +1,11 @@
 import {
   IoChatbubbleEllipsesOutline,
-  IoEllipsisVertical,
+  IoEllipsisHorizontal,
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
 
 import PostGallery from '../../gallery/PostGallery';
-import Content from './AttachedItem/Content';
 
 export default function LandingPosts({ post }) {
   return (
@@ -14,28 +13,31 @@ export default function LandingPosts({ post }) {
       {/* Header */}
       <div className='flex items-start space-x-3'>
         <img
-          src={post.img || 'https://i.pravatar.cc/48'}
+          src={
+            post.img ||
+            'https://tse4.mm.bing.net/th/id/OIP.T45Xgb6Yr836ofy98vQBjAHaHa?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3'
+          }
           alt='Avatar'
           className='h-12 w-12 rounded-full border'
         />
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
             <p className='font-semibold'>
-              {post.title}{' '}
-              <span className='font-normal text-gray-600'>• {post.role}</span>
+              Trieu Minh Quang
+              <span className='font-normal text-gray-600'> • Student</span>
             </p>
             <button className='text-xl font-bold text-gray-500 hover:text-black'>
-              <IoEllipsisVertical />
+              <IoEllipsisHorizontal />
             </button>
           </div>
-          <p className='text-xs text-gray-500'>dd/mm/YY</p>
+          <p className='text-xs text-gray-500'> 22/08/2025</p>
         </div>
       </div>
 
       {/* Content */}
-      <Content description={post.description} />
+
       {/* Media Placeholder */}
-      <PostGallery images={post.images} />
+      <PostGallery images={post.imagesUrl} />
 
       {/* Actions */}
       <div className='flex justify-around border-t pt-6 font-semibold text-gray-500'>
