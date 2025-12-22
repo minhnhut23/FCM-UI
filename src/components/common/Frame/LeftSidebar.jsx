@@ -62,7 +62,7 @@ export default function LeftSidebar() {
               <div className='flex items-center gap-3'>
                 {/* Icon sẽ kế thừa hover:text-orange-600 */}
                 <IoSettingsOutline className='text-xl' />
-                <span className='text-base font-semibold'>Management</span>
+                <span className='text-lg font-semibold'>Management</span>
               </div>
               <IoCaretDownOutline
                 className={`transform transition-transform duration-300 ${isManagementOpen ? 'rotate-180 text-orange-600' : 'rotate-0 text-gray-400'}`}
@@ -72,7 +72,7 @@ export default function LeftSidebar() {
             {/* Sub-menu Management */}
             {isManagementOpen && (
               // Thụt lề và sử dụng viền dọc mỏng màu cam
-              <div className='flex w-full flex-col space-y-1 border-l-2 border-orange-500 pl-4 text-sm'>
+              <div className='flex w-full flex-col space-y-1 border-l-2 border-orange-500 pl-4 text-base'>
                 <LinkSidebar
                   to='/management/student'
                   icon={<IoPeopleOutline />}
@@ -100,7 +100,7 @@ export default function LeftSidebar() {
               >
                 <div className='flex items-center gap-3'>
                   <IoWarningOutline className='text-xl' />
-                  <span className='text-base font-semibold'>Report</span>
+                  <span className='text-lg font-semibold'>Report</span>
                 </div>
               </div>
 
@@ -111,7 +111,7 @@ export default function LeftSidebar() {
               >
                 <div className='flex items-center gap-3'>
                   <IoDocumentTextOutline className='text-xl' />
-                  <span className='text-base font-semibold'>Application</span>
+                  <span className='text-lg font-semibold'>Application</span>
                 </div>
               </div>
             </div>
