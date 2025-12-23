@@ -147,8 +147,8 @@ workbox-*.js.map
 .sentryclirc
 
 # Docker
-.dockerignore
-Dockerfile
+# .dockerignore
+# Dockerfile
 docker-compose*.yml
 
 # Misc
