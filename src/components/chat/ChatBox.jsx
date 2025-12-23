@@ -1,16 +1,10 @@
 import { useMemo, useState } from 'react';
 import { GoSearch } from 'react-icons/go';
-import FilterButtons from '../common/Frame/AttachedItem/FilterButtons';
 import ChatDetail from './ChatDetail';
 import Message from './Message';
 
 export default function ChatBox() {
-  const [filter, setFilter] = useState('All chats');
-  const filterOptions = [
-    { value: 'All chats', label: 'All Chats' },
-    { value: 'Group', label: 'Group' },
-  ];
-
+  // Dữ liệu tin nhắn cố định
   const messages = [
     {
       id: 1,
@@ -54,24 +48,21 @@ export default function ChatBox() {
     },
   ];
 
-  // Centralized state
+  // Quản lý trạng thái cửa sổ chat
   const [windows, setWindows] = useState({}); // { [id]: { minimized: boolean } }
-  const [order, setOrder] = useState([]); // end = rightmost (expanded) / bottom-most (minimized)
-
-  const filteredMessages =
-    filter === 'Group' ? messages.filter(m => m.type === 'group') : messages;
+  const [order, setOrder] = useState([]); // Thứ tự hiển thị
 
   const usersById = useMemo(
     () => Object.fromEntries(messages.map(u => [u.id, u])),
     [messages]
   );
 
-  // Actions
+  // --- Các hành động (Actions) ---
   const handleOpenChat = msg => {
     setWindows(prev => ({ ...prev, [msg.id]: { minimized: false } }));
     setOrder(prev => {
       const filtered = prev.filter(id => id !== msg.id);
-      return [...filtered, msg.id]; // newest/restored goes rightmost/bottom-most
+      return [...filtered, msg.id];
     });
   };
 
@@ -86,18 +77,17 @@ export default function ChatBox() {
 
   const handleMinimizeChat = id => {
     setWindows(prev => ({ ...prev, [id]: { minimized: true } }));
-    // Keep order; avatar remains in stack respecting recency
   };
 
   const handleRestoreChat = id => {
     setWindows(prev => ({ ...prev, [id]: { minimized: false } }));
     setOrder(prev => {
       const filtered = prev.filter(x => x !== id);
-      return [...filtered, id]; // move to end → rightmost
+      return [...filtered, id];
     });
   };
 
-  // Derived views
+  // Các danh sách ID thu nhỏ/mở rộng
   const expandedIds = useMemo(
     () => order.filter(id => windows[id] && !windows[id].minimized),
     [order, windows]
@@ -111,43 +101,39 @@ export default function ChatBox() {
     <div className='z-0 rounded-xl bg-white p-4 shadow-lg'>
       <div className='flex justify-center p-4 text-3xl font-bold'>Chat</div>
 
-      {/* Search bar */}
-      <div className='relative'>
+      {/* Thanh tìm kiếm */}
+      <div className='relative mb-4'>
         <button
           type='button'
-          className='tap:scale-95 absolute inset-y-0 right-2 flex items-center p-5 hover:scale-105 hover:text-blue-600'
+          className='absolute inset-y-0 right-2 flex items-center p-5 hover:scale-105 hover:text-blue-600'
         >
           <GoSearch className='h-5 w-5' />
         </button>
         <input
           type='text'
-          name='search'
           placeholder='Search...'
           className='w-full rounded-full border border-gray-300 py-2 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
         />
       </div>
 
-      {/* Filter buttons */}
-      <FilterButtons
-        filter={filter}
-        onFilterChange={setFilter}
-        options={filterOptions}
-        className='w-full py-4'
-        buttonClassName='flex-1'
-      />
+      {/* Danh sách chat (Luôn hiện tất cả) */}
+      <div className='space-y-1'>
+        {messages.map(msg => (
+          <div
+            key={msg.id}
+            onClick={() => handleOpenChat(msg)}
+            className='cursor-pointer rounded-lg transition-colors hover:bg-gray-50'
+          >
+            <Message
+              avatar={msg.avatar}
+              name={msg.name}
+              message={msg.message}
+            />
+          </div>
+        ))}
+      </div>
 
-      {/* Danh sách chat */}
-      {filteredMessages.map(msg => (
-        <div
-          key={msg.id}
-          onClick={() => handleOpenChat(msg)}
-          className='cursor-pointer'
-        >
-          <Message avatar={msg.avatar} name={msg.name} message={msg.message} />
-        </div>
-      ))}
-
-      {/* Vùng khung chat mở rộng */}
+      {/* Vùng khung chat đang mở */}
       <div className='pointer-events-auto fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
         {expandedIds.map(id => {
           const chat = usersById[id];
@@ -167,7 +153,7 @@ export default function ChatBox() {
         })}
       </div>
 
-      {/* Vùng avatar thu nhỏ */}
+      {/* Vùng các nút tròn thu nhỏ */}
       <div className='pointer-events-auto fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
         {minimizedIds.map(id => {
           const chat = usersById[id];
@@ -176,8 +162,7 @@ export default function ChatBox() {
               key={id}
               onClick={() => handleRestoreChat(id)}
               title={chat.name}
-              aria-label={`Restore chat with ${chat.name}`}
-              className='h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg'
+              className='h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg transition-transform hover:scale-110'
             >
               <img
                 src={chat.avatar}

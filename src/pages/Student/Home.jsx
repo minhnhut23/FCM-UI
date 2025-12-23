@@ -1,42 +1,14 @@
 // src/pages/Home.jsx
 
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import LandingPosts from '../../components/common/Frame/LandingPosts';
-import { postService } from '../../services/postService';
-import { mapApiToPostProps } from '../../utils/postMapper';
+import { useFetchPosts } from '../../hooks/useFetchPost';
 // Import service và hàm ánh xạ
 
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { posts, loading } = useFetchPosts();
 
-  // KHÔNG CẦN DÙNG useRef cho scrollRef nữa
-  // const scrollRef = useRef(null);
-
-  const currentPage = 0;
-  const pageSize = 10;
-
-  // Logic gọi API (Giữ nguyên)
-  useEffect(() => {
-    // ... (logic fetchPosts giữ nguyên) ...
-    const fetchPosts = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await postService.getAllPost();
-        const mappedPosts = response.content.map(mapApiToPostProps);
-        setPosts(mappedPosts);
-      } catch (err) {
-        setError(err.message || 'Lỗi khi tải bài viết');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPosts();
-  }, [currentPage, pageSize]);
   // LOGIC INIFINITE SCROLL / VIRTUALIZER ĐÃ ĐIỀU CHỈNH
   const parentRef = useRef(null); // Ref mới để đo kích thước container của Posts
 
@@ -59,18 +31,6 @@ export default function Home() {
     return (
       <div className='p-6 text-center text-xl font-medium text-gray-600'>
         Đang tải bài viết...
-      </div>
-    );
-  if (error)
-    return (
-      <div className='p-6 text-center text-xl font-medium text-red-500'>
-        Lỗi: {error}
-      </div>
-    );
-  if (posts.length === 0)
-    return (
-      <div className='p-6 text-center text-xl font-medium text-gray-500'>
-        Không có bài viết nào để hiển thị.
       </div>
     );
 
@@ -97,7 +57,7 @@ export default function Home() {
               }}
               data-index={vItem.index}
             >
-              <LandingPosts key={post.id} post={post} />
+              <LandingPosts post={post} author={post.author} />
             </div>
           );
         })}

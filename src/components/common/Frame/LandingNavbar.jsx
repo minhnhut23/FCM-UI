@@ -26,7 +26,7 @@ export default function LandingNavbar() {
   }, []);
 
   return (
-    <nav className='flex items-center py-3'>
+    <nav className='flex items-center px-2 py-3'>
       {/* Search bar */}
       <SearchBar />
       {/* Right section: notification + avatar OR login */}
@@ -40,9 +40,9 @@ export default function LandingNavbar() {
 
             {/* Avatar + Dropdown (right side) */}
             <div className='relative px-6' ref={dropdownRef}>
-              {user?.avatar ? (
+              {user?.avatarURL ? (
                 <img
-                  src={user.avatar}
+                  src={user.avatarURL}
                   alt='Avatar'
                   className='h-10 w-10 cursor-pointer rounded-full border border-black'
                   onClick={toggleDropdown}
@@ -60,7 +60,10 @@ export default function LandingNavbar() {
               {isDropdownOpen && (
                 <div className='absolute right-0 z-10 mt-6 w-48 rounded-md bg-stone-50 shadow-lg'>
                   <div className='py-1'>
-                    <ProfileButton className='w-full px-4 py-2 text-left' />
+                    <ProfileButton
+                      onClick={toggleDropdown}
+                      className='w-full px-4 py-2 text-left'
+                    />
                     <div className='border-t border-gray-300' />
                     <LogoutButton className='w-full px-4 py-2 text-left' />
                   </div>

@@ -1,58 +1,36 @@
-// EventListContainer.jsx (Hoặc giữ nguyên tên Event.jsx)
-
 import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 import PaginationComponent from './AttachedItem/PaginationComponent';
 
-// THAY ĐỔI: Component nhận 2 props:
-// 1. fetchApiFunction: Hàm API để gọi dữ liệu (ví dụ: eventService.getEvents, postService.getPosts)
-// 2. ItemComponent: Component để render từng mục (ví dụ: ListEvent, LandingPost)
-
-export default function EventListContainer({
-  fetchApiFunction,
-  ItemComponent,
-}) {
+export default function EventsData({ fetchApiFunction, ItemComponent }) {
   // === STATE DATA VÀ LOADING ===
   const [dataList, setDataList] = useState([]); // Đổi tên state từ events sang dataList
   const [isLoading, setIsLoading] = useState(false);
   // === STATE PHÂN TRANG ===
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const { id } = useParams();
   const size = 10;
 
-  // --- HÀM TẢI DỮ LIỆU ---
+  // --- HÀM TẢI DỮ LIỆU (Chạy 1 lần duy nhất) ---
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      // Gọi API (không cần truyền params phân trang)
+      const response = await fetchApiFunction(id);
 
-  // Thay thế eventService.getEvents bằng fetchApiFunction
-  const fetchData = useCallback(
-    async currentPage => {
-      setIsLoading(true);
-      try {
-        // Gọi hàm API được truyền vào
-        const response = await fetchApiFunction({
-          page: currentPage,
-          size: size,
-          sortBy: 'startDate', // Có thể làm linh hoạt hơn bằng cách truyền prop sortBy
-          direction: 'desc',
-        });
-
-        setDataList(response.content);
-        setTotalPages(response.totalPages);
-        console.log(`Loaded page ${currentPage} of data.`);
-      } catch (error) {
-        console.error('❌ Error fetching data:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [fetchApiFunction]
-  ); // BẮT BUỘC: Thêm fetchApiFunction vào dependency array
-
-  // --- EFFECT: Gọi API khi component mount và khi page thay đổi ---
+      // Theo service của bạn: response trả về { content: [...] }
+      setDataList(response.content || []);
+    } catch (error) {
+      console.error('❌ Error fetching data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchApiFunction]);
 
   useEffect(() => {
-    fetchData(page);
-    // window.scrollTo(0, 0); // Giữ nguyên nếu cần
-  }, [page, fetchData]);
-
+    fetchData();
+  }, [fetchData]);
   // --- Xử lý sự kiện chuyển trang ---
 
   const handlePageChange = newPage => {

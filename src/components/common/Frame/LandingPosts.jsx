@@ -6,15 +6,16 @@ import {
 } from 'react-icons/io5';
 
 import PostGallery from '../../gallery/PostGallery';
+import Content from './AttachedItem/Content';
 
-export default function LandingPosts({ post }) {
+export default function LandingPosts({ post, author }) {
   return (
     <div className='mb-10 rounded-lg p-6 shadow-md'>
       {/* Header */}
       <div className='flex items-start space-x-3'>
         <img
           src={
-            post.img ||
+            author?.avatarURL ||
             'https://tse4.mm.bing.net/th/id/OIP.T45Xgb6Yr836ofy98vQBjAHaHa?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3'
           }
           alt='Avatar'
@@ -23,19 +24,22 @@ export default function LandingPosts({ post }) {
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
             <p className='font-semibold'>
-              Trieu Minh Quang
-              <span className='font-normal text-gray-600'> • Student</span>
+              {author?.name || 'Unknown User'}
+              <span className='font-normal text-gray-600'>
+                {' '}
+                • {author?.role || 'Student'}
+              </span>
             </p>
             <button className='text-xl font-bold text-gray-500 hover:text-black'>
               <IoEllipsisHorizontal />
             </button>
           </div>
-          <p className='text-xs text-gray-500'> 22/08/2025</p>
+          <p className='text-xs text-gray-500'> post.createAt</p>
         </div>
       </div>
 
       {/* Content */}
-
+      <Content description={post.content} />
       {/* Media Placeholder */}
       <PostGallery images={post.imagesUrl} />
 

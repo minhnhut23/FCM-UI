@@ -108,7 +108,7 @@ export default function LeftSidebar() {
         )}
 
         {/* Links chung cho Student & Guest */}
-        {(isStudent || isGuest) && (
+        {isStudent && (
           <div className='flex flex-col space-y-1 font-bold'>
             <LinkSidebar
               to='/explore'
@@ -120,6 +120,21 @@ export default function LeftSidebar() {
               icon={<IoPeopleOutline />}
               description='Club'
             />
+            <LinkSidebar
+              to='/event'
+              icon={<IoCheckboxOutline />}
+              description='Event'
+            />
+          </div>
+        )}
+        {isGuest && (
+          <div className='flex flex-col space-y-1 font-bold'>
+            <LinkSidebar
+              to='/explore'
+              icon={<IoEarthOutline />}
+              description='Explore'
+            />
+
             <LinkSidebar
               to='/event'
               icon={<IoCheckboxOutline />}

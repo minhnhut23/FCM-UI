@@ -1,58 +1,83 @@
 import { useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 import { postService } from '../../../services/postService';
+import { userService } from '../../../services/userService';
 import LandingPosts from './LandingPosts';
 import QuickPostCreator from './QuickPostCreator';
 
-export default function PostListRenderer({ clubId }) {
-  const [posts, setPosts] = useState([]);
+export default function PostListRenderer() {
+  const [combinedData, setCombinedData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { id } = useParams();
 
+  console.log('💎 Current ID from Params:', id); // Thêm dòng này
   useEffect(() => {
-    const fetchPosts = async () => {
+    let isApiSubscribed = true;
+
+    const fetchPostsAndUsers = async () => {
       setLoading(true);
-      setError(null);
       try {
-        // Thay thế bằng hàm gọi API thực tế của bạn, sử dụng clubId
-        const response = await postService.getPostsByClubId(clubId);
-        setPosts(response.content || response); // Giả định cấu trúc response
+        const postResponse = id
+          ? await postService.getPostsByClubId(id)
+          : await postService.getAllPost();
+
+        // Nếu component đã bị unmount hoặc có effect mới chạy, dừng xử lý data
+        if (!isApiSubscribed) return;
+
+        const postsArray = postResponse.content || postResponse || [];
+        console.log('Fetched posts:', postsArray);
+
+        // Lấy User (bỏ qua id null)
+        const uniqueUserIds = [
+          ...new Set(postsArray.map(p => p.userId).filter(id => id)),
+        ];
+
+        const userMap = {};
+        if (uniqueUserIds.length > 0) {
+          const usersResponses = await Promise.all(
+            uniqueUserIds.map(id =>
+              userService.getUserById(id).catch(() => null)
+            )
+          );
+          usersResponses.forEach(user => {
+            if (user) userMap[user.id] = user;
+          });
+        }
+
+        const mergedData = postsArray.map(post => ({
+          ...post,
+          author: userMap[post.userId] || null,
+        }));
+
+        // Chỉ set state nếu effect này vẫn còn hiệu lực
+        if (isApiSubscribed) {
+          setCombinedData(mergedData);
+        }
       } catch (err) {
-        setError('Cannot load posts. Please try again.');
-        console.error('Error fetching posts:', err);
+        if (isApiSubscribed) setError('Không thể tải bài đăng.');
       } finally {
-        setLoading(false);
+        if (isApiSubscribed) setLoading(false);
       }
     };
 
-    if (clubId) {
-      fetchPosts();
-    }
-  }, [clubId]); // Dependency là clubId
+    fetchPostsAndUsers();
 
-  if (loading) {
-    return (
-      <div className='p-4 text-center text-gray-500'>Đang tải bài đăng...</div>
-    );
-  }
+    // 2. CLEANUP FUNCTION: Sẽ chạy khi component unmount hoặc clubId đổi
+    return () => {
+      isApiSubscribed = false;
+    };
+  }, [id]); // Chỉ phụ thuộc vào clubId
 
-  if (error) {
-    return <div className='p-4 text-center text-red-500'>{error}</div>;
-  }
-
-  if (posts.length === 0) {
-    return (
-      <div>
-        <QuickPostCreator />
-        <p className='p-4 text-center text-gray-500'>There are no posts yet.</p>
-      </div>
-    );
-  }
+  // --- RENDER ---
+  if (loading) return <div className='p-4 text-center'>Đang tải...</div>;
+  if (error) return <div className='p-4 text-center text-red-500'>{error}</div>;
 
   return (
     <div className='space-y-4'>
       <QuickPostCreator />
-      {posts.map(singlePost => (
-        <LandingPosts key={singlePost.id} post={singlePost} />
+      {combinedData.map((item, index) => (
+        <LandingPosts key={item.id || index} post={item} author={item.author} />
       ))}
     </div>
   );
