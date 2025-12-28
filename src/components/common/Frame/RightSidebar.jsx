@@ -12,12 +12,11 @@ export default function RightSidebar() {
 
   return (
     <div className=''>
-      {isAdmin ||
-        (isStudent && (
-          <div className='rounded-xl border border-gray-200'>
-            <ChatBox />
-          </div>
-        ))}
+      {isAdmin || isStudent ? (
+        <div className='rounded-xl border border-gray-200'>
+          <ChatBox />
+        </div>
+      ) : null}
 
       {isGuest && <></>}
     </div>

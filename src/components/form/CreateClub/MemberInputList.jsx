@@ -12,259 +12,173 @@ export default function MemberInputList({
   const [roles, setRoles] = useState([]);
   const [rolesLoaded, setRolesLoaded] = useState(false);
   const [presidentRoleId, setPresidentRoleId] = useState(null);
+  const [searchResults, setSearchResults] = useState({});
+  const [activeSearchId, setActiveSearchId] = useState(null);
 
-  // THÊM STATE ĐỂ LƯU KẾT QUẢ TÌM KIẾM VÀ QUẢN LÝ DROPDOWN
-  const [searchResults, setSearchResults] = useState({}); // { memberId: [user1, user2, ...] }
-  const [activeSearchId, setActiveSearchId] = useState(null); // Để kiểm soát dropdown nào đang mở
-
-  // Xử lý khi chọn một user từ dropdown
-  const handleUserSelect = useCallback(
-    (memberId, selectedUser) => {
-      onMemberChange(memberId, 'userId', selectedUser.id);
-      onMemberChange(memberId, 'name', selectedUser.name);
-      onMemberChange(memberId, 'code', selectedUser.code);
-      onMemberChange(memberId, 'role', '');
-
-      // Đóng dropdown sau khi chọn
-      setSearchResults(prev => ({ ...prev, [memberId]: [] }));
-      setActiveSearchId(null);
-    },
-    [onMemberChange]
-  );
-
-  // ========== TÌM KIẾM NGƯỜI DÙNG ==========
-  const handleUserSearch = useCallback(
-    async (searchTerm, memberId) => {
-      searchTerm = searchTerm.trim();
-
-      // Cho phép gõ, chỉ reset userId/code và không gọi API nếu chưa đủ 3 ký tự
-      if (!searchTerm || searchTerm.length < 3) {
-        onMemberChange(memberId, 'userId', '');
-        onMemberChange(memberId, 'code', '');
-
-        // Hiển thị thông báo trong dropdown
-        setSearchResults(prev => ({ ...prev, [memberId]: [] }));
-        setActiveSearchId(memberId);
-        return;
-      }
-
-      try {
-        const response = await userService.searchUsers(searchTerm);
-        const users = response.data?.content || [];
-
-        // LƯU TOÀN BỘ KẾT QUẢ VÀO STATE
-        setSearchResults(prev => ({ ...prev, [memberId]: users }));
-        setActiveSearchId(memberId);
-
-        if (users.length === 0) {
-          // Nếu không tìm thấy, reset userId và code
-          onMemberChange(memberId, 'userId', '');
-          onMemberChange(memberId, 'code', '');
-        }
-        // KHÔNG tự động gán user đầu tiên
-      } catch (error) {
-        console.error('User search failed:', error);
-        setSearchResults(prev => ({ ...prev, [memberId]: [] }));
-        onMemberChange(memberId, 'userId', '');
-        onMemberChange(memberId, 'code', '');
-      }
-    },
-    [onMemberChange]
-  );
-
-  // ========== TẢI ROLES VÀ GÁN ROLE CHO PRESIDENT ==========
+  // 1. Fetch roles once and identify the "President" role
   useEffect(() => {
     async function loadRoles() {
       try {
         const data = await clubService.fetchRole();
-
-        const roleList = data.map(r => ({
-          value: r.id,
-          label: r.name,
-        }));
+        const roleList = data.map(r => ({ value: r.id, label: r.name }));
         setRoles(roleList);
 
-        const presidentRole = roleList.find(r => r.label === 'President');
-        if (presidentRole) {
-          setPresidentRoleId(presidentRole.value);
-        }
+        const pRole = roleList.find(r => r.label === 'President');
+        if (pRole) setPresidentRoleId(pRole.value);
         setRolesLoaded(true);
       } catch (error) {
         console.error('Failed to load roles:', error);
       }
     }
-
     loadRoles();
   }, []);
 
+  // 2. Fix the President Role ID sync issue
   useEffect(() => {
-    if (!rolesLoaded || members.length === 0 || !presidentRoleId) {
-      return;
+    if (!rolesLoaded || !presidentRoleId) return;
+    const president = members.find(m => m.isPresident);
+    // If president exists but role is not yet assigned, assign it
+    if (president && president.role !== presidentRoleId) {
+      onMemberChange(president.id, 'role', presidentRoleId);
     }
+  }, [rolesLoaded, presidentRoleId, members, onMemberChange]);
 
-    const presidentMember = members.find(m => m.isPresident);
+  const handleUserSearch = useCallback(
+    async (searchTerm, memberId) => {
+      const term = searchTerm.trim();
+      if (term.length < 3) {
+        setSearchResults(prev => ({ ...prev, [memberId]: [] }));
+        onMemberChange(memberId, 'userId', '');
+        return;
+      }
+      try {
+        const response = await userService.searchUsers(term);
+        setSearchResults(prev => ({
+          ...prev,
+          [memberId]: response.data?.content || [],
+        }));
+        setActiveSearchId(memberId);
+      } catch (error) {
+        console.error('Search failed:', error);
+      }
+    },
+    [onMemberChange]
+  );
 
-    if (presidentMember && presidentMember.role !== presidentRoleId) {
-      onMemberChange(presidentMember.id, 'role', presidentRoleId);
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rolesLoaded, presidentRoleId, members.length]);
-
-  // Xử lý click bên ngoài (nên dùng ref để đóng dropdown, nhưng ta chỉ cần reset activeSearchId)
-  useEffect(() => {
-    // Bạn có thể cần triển khai logic đóng dropdown chi tiết hơn trong môi trường thực tế
-    // Ví dụ: sử dụng useRef và kiểm tra event.target.closest()
-  }, []);
+  const selectUser = (memberId, user) => {
+    onMemberChange(memberId, 'userId', user.id);
+    onMemberChange(memberId, 'name', user.name);
+    onMemberChange(memberId, 'code', user.code);
+    onMemberChange(memberId, 'role', ''); // Reset role for new selection
+    setSearchResults(prev => ({ ...prev, [memberId]: [] }));
+    setActiveSearchId(null);
+  };
 
   return (
-    <div className='space-y-3 border-t pt-4'>
-      <h3 className='text-lg font-semibold text-gray-700'>Started Members</h3>
+    <div className='space-y-4 border-t pt-6'>
+      <h3 className='text-xl font-bold text-gray-800'>Founding Members</h3>
+      {members.map((member, index) => (
+        <div
+          key={member.id}
+          className='relative flex flex-col gap-3 sm:flex-row sm:items-center'
+        >
+          <label className='w-32 text-sm font-bold text-gray-600'>
+            {member.isPresident ? 'President' : `Member ${index + 1}`}
+          </label>
 
-      {members.map((member, index) => {
-        const isPresident = member.isPresident;
-        let rolesToDisplay = roles;
-
-        if (!isPresident && rolesLoaded) {
-          rolesToDisplay = roles.filter(role => role.value !== presidentRoleId);
-        } else if (isPresident && presidentRoleId && rolesLoaded) {
-          rolesToDisplay = roles.filter(role => role.value === presidentRoleId);
-        } else if (!rolesLoaded) {
-          rolesToDisplay = [];
-        }
-
-        // Giá trị hiển thị trong ô input
-        // Nếu đã có userId (đã chọn), hiển thị Mã - Tên, nếu không, hiển thị giá trị đang gõ (member.name)
-        const displayValue = member.userId
-          ? `${member.code || 'N/A'} - ${member.name}`
-          : member.name;
-
-        // Kiểm tra xem có kết quả tìm kiếm để hiển thị dropdown không
-        const currentResults = searchResults[member.id] || [];
-        const isDropdownOpen =
-          activeSearchId === member.id &&
-          (currentResults.length > 0 || member.name.length >= 3);
-
-        return (
-          <div
-            key={member.id}
-            className='relative flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4' // Thêm relative cho dropdown
-          >
-            <label className='w-40 pt-2 text-sm font-medium'>
-              {isPresident ? 'President' : `Member ${index + 1}`}
-            </label>
-
-            {/* INPUT/SEARCH FIELD */}
-            <div className='relative w-full flex-1'>
-              <input
-                type='text'
-                value={displayValue}
-                onChange={e => {
-                  if (!isPresident) {
-                    // Cập nhật tạm thời name (search term)
-                    onMemberChange(member.id, 'name', e.target.value);
-                    // GỌI SEARCH API
-                    handleUserSearch(e.target.value, member.id);
-                  }
-                }}
-                onFocus={() => setActiveSearchId(member.id)}
-                onBlur={() => {
-                  // Đóng dropdown sau một khoảng trễ nhỏ để cho phép click vào kết quả
-                  setTimeout(() => {
-                    setActiveSearchId(null);
-                  }, 200);
-                }}
-                className={`w-full rounded-md border p-2 ${isPresident ? 'bg-gray-100 text-gray-600' : 'bg-white'}`}
-                placeholder={
-                  isPresident
-                    ? 'President cannot be changed.'
-                    : 'Srearch by name or code...'
+          {/* Search Input */}
+          <div className='relative flex-1'>
+            <input
+              type='text'
+              value={
+                member.userId ? `${member.code} - ${member.name}` : member.name
+              }
+              onChange={e => {
+                if (!member.isPresident) {
+                  onMemberChange(member.id, 'name', e.target.value);
+                  handleUserSearch(e.target.value, member.id);
                 }
-                required={true}
-                readOnly={isPresident}
+              }}
+              onFocus={() => setActiveSearchId(member.id)}
+              onBlur={() => setTimeout(() => setActiveSearchId(null), 200)}
+              readOnly={member.isPresident}
+              className={`w-full rounded-lg border p-2.5 ${member.isPresident ? 'bg-gray-100 italic' : 'bg-white'}`}
+              placeholder={
+                member.isPresident ? '' : 'Search name or student ID...'
+              }
+            />
+            {!member.isPresident && (
+              <Search
+                size={16}
+                className='absolute top-3 right-3 text-gray-400'
               />
+            )}
 
-              {!isPresident && (
-                <Search
-                  size={18}
-                  className='pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-400'
-                />
-              )}
-
-              {/* HIỂN THỊ DROPDOWN KẾT QUẢ TÌM KIẾM */}
-              {isDropdownOpen && (
-                <div className='absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg'>
-                  {currentResults.length > 0 ? (
-                    currentResults.map(user => (
-                      <div
-                        key={user.id}
-                        onClick={() => handleUserSelect(member.id, user)}
-                        className='cursor-pointer p-2 transition-colors hover:bg-blue-100'
-                      >
-                        <span>{user.name}</span>
-                        <span className='ml-2 text-sm text-gray-500'>
-                          ({user.code})
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className='p-2 text-sm text-gray-500'>
-                      {member.name.trim().length < 3
-                        ? 'At least 3 characters to search.'
-                        : 'Can not find any user.'}
+            {/* Search Dropdown */}
+            {activeSearchId === member.id && !member.isPresident && (
+              <div className='absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border bg-white shadow-2xl'>
+                {(searchResults[member.id] || []).length > 0 ? (
+                  searchResults[member.id].map(u => (
+                    <div
+                      key={u.id}
+                      onClick={() => selectUser(member.id, u)}
+                      className='cursor-pointer border-b p-3 last:border-0 hover:bg-blue-50'
+                    >
+                      <p className='text-sm font-semibold'>{u.name}</p>
+                      <p className='text-xs text-gray-500'>{u.code}</p>
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* SELECT ROLE */}
-            <select
-              value={member.role || ''}
-              onChange={e => onMemberChange(member.id, 'role', e.target.value)}
-              className='w-30 cursor-pointer rounded-md border border-gray-300 p-2 text-sm'
-              disabled={isPresident || !rolesLoaded}
-            >
-              {isPresident && rolesLoaded ? (
-                <option key={presidentRoleId} value={presidentRoleId}>
-                  President
-                </option>
-              ) : (
-                <option value='' disabled>
-                  Role
-                </option>
-              )}
-              {rolesToDisplay.map(role => (
-                <option key={role.value} value={role.value}>
-                  {role.label}
-                </option>
-              ))}
-            </select>
-
-            {members.length > 1 && !isPresident && (
-              <button
-                type='button'
-                onClick={() => onRemoveMember(member.id)}
-                className='p-1 text-red-500 transition hover:text-red-700'
-                title='Delete'
-              >
-                <MinusCircle size={24} />
-              </button>
+                  ))
+                ) : (
+                  <div className='p-3 text-xs text-gray-400'>
+                    {member.name.length < 3
+                      ? 'Type 3+ chars...'
+                      : 'No users found.'}
+                  </div>
+                )}
+              </div>
             )}
           </div>
-        );
-      })}
 
-      <div className='flex justify-start'>
-        <button
-          type='button'
-          onClick={onAddMember}
-          className='mt-2 flex items-center text-sm font-medium text-blue-500 transition hover:text-blue-700'
-        >
-          <PlusCircle className='mr-1' size={20} />
-          Add Member
-        </button>
-      </div>
+          {/* Role Select */}
+          <select
+            value={member.role}
+            onChange={e => onMemberChange(member.id, 'role', e.target.value)}
+            disabled={member.isPresident || !rolesLoaded}
+            className='w-40 rounded-lg border bg-white p-2.5 text-sm'
+          >
+            <option value='' disabled>
+              Select Role
+            </option>
+            {roles
+              .filter(r =>
+                member.isPresident
+                  ? r.value === presidentRoleId
+                  : r.value !== presidentRoleId
+              )
+              .map(r => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+          </select>
+
+          {!member.isPresident && (
+            <button
+              onClick={() => onRemoveMember(member.id)}
+              className='text-red-400 hover:text-red-600'
+            >
+              <MinusCircle size={22} />
+            </button>
+          )}
+        </div>
+      ))}
+      <button
+        type='button'
+        onClick={onAddMember}
+        className='flex items-center text-sm font-bold text-blue-600 transition-colors hover:text-blue-800'
+      >
+        <PlusCircle size={18} className='mr-1' /> Add Founder Member
+      </button>
     </div>
   );
 }

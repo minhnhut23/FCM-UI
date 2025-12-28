@@ -5,7 +5,7 @@ import ListAvatar from '../../gallery/ListAvatar';
 export default function PendingClub({ club, onClubClick }) {
   const {
     id: clubId, // Thêm clubId để dùng trong hành động
-    avtUrl,
+    avatarUrl,
     name,
     numberOfMember,
     introduction,
@@ -23,7 +23,7 @@ export default function PendingClub({ club, onClubClick }) {
             <div className='flex flex-grow items-start space-x-4'>
               {/* Avatar: H-20 W-20 và bo góc nhẹ (Giống ClubItem) */}
               <img
-                src={avtUrl || 'https://i.pravatar.cc/64'}
+                src={avatarUrl || 'https://i.pravatar.cc/64'}
                 alt='Avatar'
                 className='h-20 w-20 flex-shrink-0 rounded-lg border border-gray-200 object-cover shadow-md'
               />

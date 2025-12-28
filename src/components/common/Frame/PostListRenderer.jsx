@@ -11,7 +11,6 @@ export default function PostListRenderer() {
   const [error, setError] = useState(null);
   const { id } = useParams();
 
-  console.log('💎 Current ID from Params:', id); // Thêm dòng này
   useEffect(() => {
     let isApiSubscribed = true;
 

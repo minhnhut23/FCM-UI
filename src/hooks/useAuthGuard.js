@@ -1,21 +1,43 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
+import Swal from 'sweetalert2';
 import { useAuth } from './useAuth';
 
-export const useAuthGuard = (redirectTo = '/') => {
-  const { isAuthenticated, isLoading, token } = useAuth();
-  const navigate = useNavigate();
+export const useAuthGuard = (allowedRoles = []) => {
+  const { isAuthenticated, isLoading, token, user } = useAuth();
+  const hasShownAlert = useRef(false); // Dùng để chặn việc hiện popup nhiều lần
 
   useEffect(() => {
-    if (!token) {
-      navigate(redirectTo);
-      return;
-    }
+    // Chỉ thực hiện khi đã load xong thông tin auth
+    if (!isLoading) {
+      // TRƯỜNG HỢP 1: Chưa đăng nhập
+      if (!token || !isAuthenticated) {
+        if (!hasShownAlert.current) {
+          Swal.fire({
+            title: 'Login Required',
+            text: 'Please log in to access this feature.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#3b82f6', // Màu xanh giống ảnh của bạn
+          });
+          hasShownAlert.current = true;
+        }
+        return;
+      }
 
-    if (!isLoading && !isAuthenticated && token) {
-      navigate(redirectTo);
+      // TRƯỜNG HỢP 2: Đã đăng nhập nhưng sai Role
+      if (
+        allowedRoles.length > 0 &&
+        user &&
+        !allowedRoles.includes(user.role)
+      ) {
+        Swal.fire({
+          title: 'Access Denied',
+          text: 'Bạn không có quyền truy cập tính năng này.',
+          icon: 'error',
+        });
+      }
     }
-  }, [isAuthenticated, isLoading, token, navigate, redirectTo]);
+  }, [isAuthenticated, isLoading, token, user, allowedRoles]);
 
   return { isAuthenticated, isLoading };
 };

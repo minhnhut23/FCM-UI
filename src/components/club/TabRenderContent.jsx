@@ -1,4 +1,3 @@
-import { useParams } from 'react-router';
 import ClubMember from '../../pages/Student/Manager/ClubMember';
 import VoteList from '../../pages/Student/Vote/VoteList';
 import { eventService } from '../../services/eventService';
@@ -7,15 +6,13 @@ import PostListRenderer from '../common/Frame/PostListRenderer';
 import FundDashboard from '../fund/FundDashboard';
 import ListEvent from '../management/Event/ListEvent';
 
-// Component này nhận activeTab và TẤT CẢ dữ liệu cần thiết (posts, members, events, fund)
 export default function TabRenderContent({ activeTab, data }) {
-  const { id } = useParams();
   // Hàm render nội dung tab
   switch (activeTab) {
     case 'Post':
       return (
         <div className='space-y-4'>
-          <PostListRenderer clubId={id} />
+          <PostListRenderer />
         </div>
       );
     case 'Fund':

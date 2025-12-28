@@ -5,10 +5,14 @@ import {
   IoShareSocialOutline,
 } from 'react-icons/io5';
 
+import { useState } from 'react';
 import PostGallery from '../../gallery/PostGallery';
+import CommentModal from '../../post/CommentModal';
 import Content from './AttachedItem/Content';
 
 export default function LandingPosts({ post, author }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <div className='mb-10 rounded-lg p-6 shadow-md'>
       {/* Header */}
@@ -44,20 +48,34 @@ export default function LandingPosts({ post, author }) {
       <PostGallery images={post.imagesUrl} />
 
       {/* Actions */}
-      <div className='flex justify-around border-t pt-6 font-semibold text-gray-500'>
-        <button className='tap:scale-95 flex items-center space-x-1 text-sm text-gray-500 hover:scale-105 hover:text-black'>
-          <IoHappyOutline className='h-4 w-4' />
-          <span>React</span>
+      <div className='mt-4 flex justify-around border-t pt-3'>
+        <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'>
+          <IoHappyOutline size={20} />
+          <span className='text-sm font-semibold'>Cảm xúc</span>
         </button>
-        <button className='tap:scale-95 flex items-center space-x-1 text-sm text-gray-500 hover:scale-105 hover:text-black'>
-          <IoChatbubbleEllipsesOutline className='h-4 w-4' />
-          <span>Comment</span>
+
+        {/* CLICK VÀO ĐÂY ĐỂ MỞ MODAL TOÀN TRANG */}
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
+        >
+          <IoChatbubbleEllipsesOutline size={20} />
+          <span className='text-sm font-semibold'>Bình luận</span>
         </button>
-        <button className='tap:scale-95 flex items-center space-x-1 text-sm text-gray-500 hover:scale-105 hover:text-black'>
-          <IoShareSocialOutline className='h-4 w-4' />
-          <span>Share</span>
+
+        <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'>
+          <IoShareSocialOutline size={20} />
+          <span className='text-sm font-semibold'>Chia sẻ</span>
         </button>
       </div>
+
+      {/* Modal nằm ngoài luồng render của bài viết */}
+      <CommentModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        post={post}
+        author={author}
+      />
     </div>
   );
 }

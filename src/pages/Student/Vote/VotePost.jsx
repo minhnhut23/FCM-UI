@@ -1,143 +1,157 @@
-// File: VotePost.jsx (Đã loại bỏ Progress Bar và số vote)
-
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BsPersonFill } from 'react-icons/bs';
 import { FaCheckCircle } from 'react-icons/fa';
+import { useParams } from 'react-router';
+import { voteService } from '../../../services/voteService';
 
-// Giả định cấu trúc dữ liệu cho một bài vote
-const dummyVoteData = {
-  id: 1,
-  title: 'NHHT TUẦN 47',
-  totalVoters: 5,
-  options: [
-    { id: 1, text: 'Mì 3', votes: 1, isVotedByUser: true },
-    { id: 2, text: 'Sáng 3', votes: 1, isVotedByUser: false },
-    { id: 3, text: 'Sáng 1', votes: 1, isVotedByUser: false },
-    { id: 4, text: 'Trưa 2', votes: 0, isVotedByUser: false },
-    { id: 5, text: 'Tối 1', votes: 0, isVotedByUser: false },
-  ],
-  isEnded: false,
-};
-
-// Loại bỏ component ProgressBar
-
-export default function VotePost({ voteData = dummyVoteData }) {
-  const [voteState, setVoteState] = useState(voteData);
+export default function VotePost({ voteId }) {
+  const { id: clubId } = useParams();
+  const [voteState, setVoteState] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showAllOptions, setShowAllOptions] = useState(false);
 
-  // Dùng useEffect để đồng bộ state khi prop thay đổi (khi dùng trong Modal)
+  // 1. Fetch Vote Detail
   useEffect(() => {
-    setVoteState(voteData);
-    setShowAllOptions(false);
-  }, [voteData]);
+    const getVoteDetail = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await voteService.fetchVoteById(clubId, voteId);
+        setVoteState(data);
+      } catch (err) {
+        console.error('Error fetching vote details:', err);
+        setError('Failed to load poll details.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const visibleOptions = showAllOptions
-    ? voteState.options
-    : voteState.options.slice(0, 3);
-  const remainingOptions = voteState.options.length - visibleOptions.length;
+    if (clubId && voteId) {
+      getVoteDetail();
+    }
+  }, [clubId, voteId]);
 
-  const handleVote = optionId => {
-    // Không cho vote nếu đã kết thúc
-    if (voteState.isEnded) return;
+  // 2. Calculate total voters based on the sum of all options
+  const totalVoters = useMemo(() => {
+    if (!voteState?.results) return 0;
+    return voteState.results.reduce((acc, curr) => acc + curr.sum, 0);
+  }, [voteState]);
 
-    setVoteState(prev => {
-      let oldSelectedId = null;
+  // 3. Option Visibility Logic
+  const visibleOptions = useMemo(() => {
+    if (!voteState?.results) return [];
+    return showAllOptions ? voteState.results : voteState.results.slice(0, 3);
+  }, [voteState, showAllOptions]);
 
-      // tìm option đang được chọn trước đó
-      prev.options.forEach(opt => {
-        if (opt.isVotedByUser) oldSelectedId = opt.id;
-      });
+  const remainingOptionsCount = voteState?.results
+    ? voteState.results.length - visibleOptions.length
+    : 0;
 
-      let newTotalVoters = prev.totalVoters;
+  // 4. Handle Voting Action
+  const handleVote = async optionId => {
+    // Prevent voting if the poll is inactive
+    if (!voteState.active) return;
 
-      const newOptions = prev.options.map(opt => {
-        // Nếu option mới được chọn
-        if (opt.id === optionId) {
-          // Nếu bấm lại chính nó → KHÔNG cho bỏ chọn
-          if (opt.isVotedByUser) return opt;
+    try {
+      // Optimistic Update: UI responds immediately
+      setVoteState(prev => {
+        const alreadyVotedOption = prev.results.find(opt => opt.selected);
 
-          // Nếu người dùng vote lần đầu, tăng totalVoters
-          if (oldSelectedId === null) {
-            newTotalVoters++;
+        const newResults = prev.results.map(opt => {
+          // If this is the newly selected option
+          if (opt.id === optionId) {
+            if (opt.selected) return opt; // No change if clicking same option
+            return { ...opt, selected: true, sum: opt.sum + 1 };
           }
+          // If this was the previously selected option, decrement it
+          if (alreadyVotedOption && opt.id === alreadyVotedOption.id) {
+            return { ...opt, selected: false, sum: Math.max(0, opt.sum - 1) };
+          }
+          return opt;
+        });
 
-          return {
-            ...opt,
-            isVotedByUser: true,
-            votes: opt.votes + 1,
-          };
-        }
-
-        // Nếu option cũ đang được chọn → bỏ chọn
-        if (opt.id === oldSelectedId) {
-          return {
-            ...opt,
-            isVotedByUser: false,
-            votes: Math.max(0, opt.votes - 1),
-          };
-        }
-
-        return opt;
+        return { ...prev, results: newResults };
       });
 
-      // Cập nhật totalVoters mới
-      return { ...prev, totalVoters: newTotalVoters, options: newOptions };
-    });
-
-    // TODO: call API vote ở đây
+      // TODO: Call your vote submission API here
+      // await voteService.submitVote(clubId, voteId, optionId);
+    } catch (err) {
+      console.error('Failed to submit vote:', err);
+      // Optional: Revert UI state on error
+    }
   };
 
-  return (
-    <div className='rounded-lg border border-gray-200 bg-white p-5 shadow-lg'>
-      {/* Title & Info */}
-      <h3 className='mb-1 text-xl font-bold'>{voteState.title}</h3>
+  if (isLoading)
+    return (
+      <div className='p-5 text-center text-gray-500 italic'>
+        Loading poll details...
+      </div>
+    );
+  if (error)
+    return (
+      <div className='p-5 text-center font-medium text-red-500'>{error}</div>
+    );
+  if (!voteState) return null;
 
-      <p className='mb-2 text-sm text-gray-600'>
-        {voteState.isEnded ? 'Đã kết thúc bình chọn' : 'Chọn một phương án'}
+  return (
+    <div className='rounded-lg border border-gray-200 bg-white p-6 shadow-sm'>
+      {/* Title & Status */}
+      <h3 className='mb-1 text-xl font-bold text-gray-900'>{voteState.name}</h3>
+
+      <p
+        className={`mb-3 text-sm font-medium ${!voteState.active ? 'text-red-500' : 'text-gray-500'}`}
+      >
+        {!voteState.active ? 'Voting has ended' : 'Pick one option'}
       </p>
 
-      {/* Voters count */}
-      <div className='mb-3 flex items-center font-medium text-blue-600'>
-        <BsPersonFill className='mr-1' />
-        {voteState.totalVoters} người bình chọn
+      {/* Participants count */}
+      <div className='mb-4 flex w-fit items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-600'>
+        <BsPersonFill className='mr-1.5' />
+        {totalVoters} {totalVoters <= 1 ? 'voter' : 'voters'}
       </div>
 
       {/* Options List */}
-      <div className='space-y-2'>
+      <div className='space-y-2.5'>
         {visibleOptions.map(option => (
           <div
             key={option.id}
-            onClick={() => !voteState.isEnded && handleVote(option.id)}
-            // Loại bỏ 'relative overflow-hidden' không cần thiết
-            className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 transition ${option.isVotedByUser ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:bg-gray-50'} ${voteState.isEnded ? 'cursor-default' : ''}`}
+            onClick={() => voteState.active && handleVote(option.id)}
+            className={`flex cursor-pointer items-center justify-between rounded-xl border p-3.5 transition-all duration-200 ${
+              option.selected
+                ? 'border-blue-500 bg-blue-50/50 shadow-sm'
+                : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+            } ${!voteState.active ? 'cursor-default opacity-80 grayscale-[0.2]' : ''}`}
           >
-            {/* Loại bỏ Progress Bar */}
+            <span
+              className={`font-semibold ${option.selected ? 'text-blue-700' : 'text-gray-700'}`}
+            >
+              {option.name}
+            </span>
 
-            <span className={`font-medium text-gray-800`}>{option.text}</span>
-            <div className='flex items-center space-x-2'>
-              {option.isVotedByUser && (
-                <FaCheckCircle className='text-blue-600' />
+            <div className='flex items-center'>
+              {option.selected && (
+                <FaCheckCircle className='text-lg text-blue-600' />
               )}
-              {/* Loại bỏ số vote */}
             </div>
           </div>
         ))}
       </div>
 
-      {/* View More/Less Options (Giữ nguyên) */}
-      {remainingOptions > 0 && !showAllOptions && (
-        <p className='mt-2 text-sm text-gray-600'>
-          * Còn {remainingOptions} lựa chọn khác
+      {/* View More/Less Options */}
+      {remainingOptionsCount > 0 && !showAllOptions && (
+        <p className='mt-3 text-center text-xs font-medium text-gray-400 italic'>
+          + {remainingOptionsCount} more{' '}
+          {remainingOptionsCount === 1 ? 'option' : 'options'}
         </p>
       )}
 
-      {/* Bottom Button (Giữ nguyên) */}
-      {(remainingOptions > 0 || showAllOptions) && (
+      {voteState.results.length > 3 && (
         <button
           onClick={() => setShowAllOptions(!showAllOptions)}
-          className='mt-3 w-full rounded-lg border border-blue-600 bg-white py-2 font-semibold text-blue-600 transition hover:bg-blue-50'
+          className='mt-5 w-full rounded-xl border-2 border-blue-600 bg-white py-2.5 text-sm font-bold text-blue-600 transition hover:bg-blue-600 hover:text-white'
         >
-          {showAllOptions ? 'Thu gọn lựa chọn' : 'Xem thêm lựa chọn'}
+          {showAllOptions ? 'Show Less' : 'View All Options'}
         </button>
       )}
     </div>

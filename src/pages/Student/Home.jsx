@@ -1,41 +1,40 @@
 // src/pages/Home.jsx
-
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import LandingPosts from '../../components/common/Frame/LandingPosts';
+import { useAuthGuard } from '../../hooks/useAuthGuard'; // 1. Import Hook
 import { useFetchPosts } from '../../hooks/useFetchPost';
-// Import service và hàm ánh xạ
 
 export default function Home() {
-  const { posts, loading } = useFetchPosts();
+  // 2. Sử dụng Guard ở đây.
+  // Nếu muốn mọi user đã đăng nhập đều xem được: useAuthGuard();
+  // Nếu chỉ muốn ADMIN xem được: useAuthGuard(['ADMIN']);
+  const { isLoading: isAuthLoading } = useAuthGuard();
 
-  // LOGIC INIFINITE SCROLL / VIRTUALIZER ĐÃ ĐIỀU CHỈNH
-  const parentRef = useRef(null); // Ref mới để đo kích thước container của Posts
+  const { posts, loading: isPostsLoading } = useFetchPosts();
+  const parentRef = useRef(null);
 
   const rowVirtualizer = useVirtualizer({
     count: posts.length,
-    estimateSize: () => 630, // Kích thước ước tính
+    estimateSize: () => 630,
     overscan: 5,
-    // THAY ĐỔI LỚN NHẤT: Trỏ getScrollElement tới window
     getScrollElement: () =>
-      typeof document !== 'undefined' ? document.documentElement : null, // Khi dùng Window Scroll, cần phải có kích thước của parent element
-    // để tính toán vị trí cuộn tương đối
-
+      typeof document !== 'undefined' ? document.documentElement : null,
     measureElement:
       typeof window !== 'undefined'
         ? element => element?.getBoundingClientRect().height
         : undefined,
   });
-  // --- Xử lý trạng thái ---
-  if (loading)
+
+  // 3. Xử lý trạng thái tải (bao gồm cả tải Auth và tải Posts)
+  if (isAuthLoading || isPostsLoading)
     return (
       <div className='p-6 text-center text-xl font-medium text-gray-600'>
-        Đang tải bài viết...
+        Đang tải...
       </div>
     );
 
   return (
-    // LOẠI BỎ ref={scrollRef} và các class cuộn như h-screen overflow-y-auto
     <div ref={parentRef}>
       <div
         className='relative'
@@ -43,12 +42,12 @@ export default function Home() {
       >
         {rowVirtualizer.getVirtualItems().map(vItem => {
           const post = posts[vItem.index];
+          if (!post) return null; // Tránh lỗi nếu posts chưa kịp có dữ liệu
           return (
             <div
               key={vItem.key}
               ref={rowVirtualizer.measureElement}
               style={{
-                // Vẫn dùng transform, nhưng nó sẽ cuộn tương đối với window
                 transform: `translateY(${vItem.start}px)`,
                 position: 'absolute',
                 top: 0,

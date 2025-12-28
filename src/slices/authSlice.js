@@ -1,11 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  user: null,
+  // SỬA Ở ĐÂY: Lấy user từ localStorage nếu có
+  user: JSON.parse(localStorage.getItem('user')) || null,
   token: localStorage.getItem('token'),
   isAuthenticated: !!localStorage.getItem('token'),
 };
-
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -13,6 +13,7 @@ const authSlice = createSlice({
     setUser: (state, action) => {
       const { user } = action.payload;
       state.user = user;
+      localStorage.setItem('user', JSON.stringify(user));
     },
 
     setToken(state, action) {
@@ -27,6 +28,7 @@ const authSlice = createSlice({
       state.token = null;
       state.isAuthenticated = false;
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
     },
   },
 });

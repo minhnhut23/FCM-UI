@@ -197,13 +197,12 @@ export default function EditProfileDetail({ initialProfileData }) {
             </div>
 
             <div className='mt-1 text-sm text-gray-600'>{profile.code}</div>
-
             <textarea
-              value={profile.introduction ? profile.introduction : ''}
+              value={profile.introduction ?? ''}
               onChange={handleChange('introduction')}
               placeholder='Write a short introduction about yourself...'
-              rows={2}
-              className='mt-3 w-full resize-none rounded-md border border-gray-200 bg-gray-50 p-2 text-sm text-gray-700 transition hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
+              rows={4}
+              className='mt-3 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-sm whitespace-pre-wrap text-gray-700 transition hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
             />
           </div>
         </div>

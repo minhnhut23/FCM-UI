@@ -68,4 +68,39 @@ export const postService = {
     const response = await get(`/posts/admin?page=${page}&size=${size}`);
     return response.data;
   },
+
+  // Mapping: POST /posts/{postId}/comment
+  createComment: async (postId, content) => {
+    // requestBody thường là object chứa content: { content: "..." }
+    const response = await post(`/posts/${postId}/comment`, { content });
+    return response.data;
+  },
+
+  // Mapping: GET /posts/{postId}/comments
+  getCommentsByPostId: async (postId, page = 0, size = 10) => {
+    const response = await get(
+      `/posts/${postId}/comments?page=${page}&size=${size}`
+    );
+    return response.data;
+  },
+
+  // Mapping: PUT /posts/comment/{commentId}
+  updateComment: async (commentId, content) => {
+    const response = await put(`/posts/comment/${commentId}`, { content });
+    return response.data;
+  },
+
+  // Mapping: POST /posts/comment/{commentId}/reply
+  replyComment: async (commentId, content) => {
+    const response = await post(`/posts/comment/${commentId}/reply`, {
+      content,
+    });
+    return response.data;
+  },
+
+  // Mapping: DELETE /posts/comment/{commentId}
+  deleteComment: async commentId => {
+    const response = await del(`/posts/comment/${commentId}`);
+    return response.data;
+  },
 };
