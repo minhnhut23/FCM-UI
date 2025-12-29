@@ -1,248 +1,236 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaArrowLeft, FaFilePdf, FaLink, FaUser } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
 import { clubService } from '../../../../services/clubService';
+import ReasonPopup from './ReasonPopup';
 
-// DocumentLink: Nền trắng, viền rất nhạt, hover lên màu xanh nhẹ
+// Component con hiển thị tài liệu
 const DocumentLink = ({ url, fileName, type }) => (
   <a
     href={url}
     target='_blank'
     rel='noopener noreferrer'
-    // Thay đổi: bg-white, border-gray-100, shadow-sm. Hover: border-blue-200 bg-blue-50
-    className='group flex items-center rounded-2xl border border-gray-100 bg-white p-4 text-gray-700 shadow-sm transition duration-200 hover:border-blue-200 hover:bg-blue-50/30'
+    className='group flex items-center rounded-2xl border border-gray-100 bg-white p-4 text-gray-700 transition-all hover:border-blue-300 hover:shadow-md'
   >
-    <div className='mr-4 flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 group-hover:bg-white'>
-      {type === 'PDF' ? (
-        <FaFilePdf className='h-5 w-5 text-red-500' />
-      ) : (
-        <FaLink className='h-5 w-5 text-blue-500' />
-      )}
+    <div className='mr-4 flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-500'>
+      {type === 'PDF' ? <FaFilePdf size={18} /> : <FaLink size={18} />}
     </div>
-    <span className='truncate text-sm font-medium'>{fileName}</span>
+    <span className='truncate text-sm font-semibold'>{fileName}</span>
   </a>
 );
 
-// InfoCard: Nền trắng, đổ bóng mềm hơn, bỏ viền xám đậm
+// Card chứa thông tin chung
 const InfoCard = ({ title, children, className = '' }) => (
-  // Thay đổi: shadow-md (bóng mềm), ring-1 ring-gray-50 (viền siêu mỏng) thay vì border-slate-200
   <div
-    className={`rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-gray-50 ${className}`}
+    className={`rounded-[32px] border border-gray-50 bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.03)] ${className}`}
   >
-    <div className='mb-5 border-b border-gray-100 pb-3'>
+    <div className='mb-6 border-b border-gray-50 pb-3'>
       <h3 className='text-lg font-bold text-gray-900'>{title}</h3>
     </div>
-    <div className='leading-relaxed text-gray-700'>{children}</div>
+    <div className='text-base leading-relaxed text-gray-600'>{children}</div>
   </div>
 );
 
 export default function AcceptClub() {
   const { id } = useParams();
   const navigate = useNavigate();
-
   const [club, setClub] = useState(null);
   const [status, setStatus] = useState('PENDING');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // State quản lý việc đóng/mở popup từ chối
+  const [showRejectPopup, setShowRejectPopup] = useState(false);
+
   useEffect(() => {
-    const fetchClubDetail = async () => {
+    const fetchDetail = async () => {
       try {
         setLoading(true);
         const data = await clubService.fetchDetailPendingClubs(id);
         setClub(data);
-        setStatus(data.status);
+        setStatus(data.status?.toUpperCase() || 'PENDING');
       } catch (err) {
-        setError('Lỗi hệ thống: Không thể tải dữ liệu.');
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    if (id) fetchClubDetail();
+    if (id) fetchDetail();
   }, [id]);
 
-  const handleAction = useCallback(
-    async actionType => {
-      if (!id || isSubmitting) return;
-      const confirmMsg =
-        actionType === 'approve'
-          ? 'Duyệt tổ chức này?'
-          : 'Từ chối đơn đăng ký này?';
-      if (!window.confirm(confirmMsg)) return;
+  // Xử lý phê duyệt (Approve)
+  const handleApprove = async () => {
+    if (!window.confirm('Confirm APPROVE this organization?')) return;
+    setIsSubmitting(true);
+    try {
+      await clubService.approveClub(id);
+      setStatus('APPROVED');
+    } catch (err) {
+      alert('Approval failed.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-      setIsSubmitting(true);
-      try {
-        let response;
-        if (actionType === 'approve')
-          response = await clubService.approveClub(id);
-        else response = await clubService.rejectClub(id);
-
-        if (response?.status) setStatus(response.status);
-      } catch (err) {
-        setError(`Lỗi: ${err.message || 'Lỗi kết nối.'}`);
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [id, isSubmitting]
-  );
+  // Xử lý từ chối (Reject) sau khi đã nhập lý do vào popup
+  const handleRejectConfirm = async reason => {
+    setIsSubmitting(true);
+    try {
+      await clubService.rejectClub(id, reason);
+      setStatus('REJECTED');
+      setShowRejectPopup(false);
+    } catch (err) {
+      alert('Rejection failed.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   if (loading)
     return (
-      <div className='p-20 text-center font-medium text-gray-400'>
-        Đang tải dữ liệu...
+      <div className='p-20 text-center font-medium text-gray-400 italic'>
+        Loading profile...
       </div>
     );
-  if (!club)
-    return <div className='p-20 text-center'>Không tìm thấy thông tin.</div>;
-
-  const leaderMember =
-    club?.members?.find(m => m.clubRole === 'Leader') || club?.members?.[0];
-  const leaderName = leaderMember?.name || 'Chưa rõ';
-  const ruleDocument = club?.documents?.find(doc => doc.type === 'RULE');
-  const planDocument = club?.documents?.find(doc => doc.type === 'PLAN');
-  const isPending = status === 'PENDING';
+  if (!club) return <div className='p-20 text-center'>No data found.</div>;
 
   return (
-    // Thay đổi: Nền tổng thể là bg-white thay vì bg-slate-50
-    <div className='min-h-screen w-full bg-white p-6 md:p-8'>
+    <div className='mx-auto max-w-6xl bg-white p-8 md:p-12'>
       {/* Nút quay lại */}
       <button
         onClick={() => navigate(-1)}
-        className='mb-8 flex items-center pl-2 font-semibold text-gray-500 transition-colors hover:text-blue-600'
+        className='mb-8 flex items-center text-sm font-bold text-gray-400 transition-colors hover:text-blue-600'
       >
-        <FaArrowLeft className='mr-2' /> Quay lại danh sách
+        <FaArrowLeft className='mr-2' /> BACK TO LIST
       </button>
 
-      {/* Header chính: Sáng hơn, bóng đổ sâu hơn */}
-      <div className='mb-10 rounded-3xl bg-white p-8 shadow-[0_20px_50px_rgb(0,0,0,0.07)] ring-1 ring-gray-50'>
-        <div className='flex flex-col justify-between gap-8 md:flex-row md:items-center'>
-          <div className='flex items-center'>
-            {/* Avatar: Viền trắng tinh */}
+      <div className='space-y-8'>
+        {/* Header: Thông tin avatar và các nút hành động */}
+        <div className='flex flex-col items-center justify-between rounded-[40px] border border-gray-50 bg-white p-10 shadow-[0_15px_50px_rgb(0,0,0,0.05)] md:flex-row'>
+          <div className='flex flex-col items-center md:flex-row'>
             <img
               src={club.avatarUrl || 'https://via.placeholder.com/150'}
-              alt='Club Logo'
-              className='mr-8 h-36 w-36 rounded-full border-1 border-white object-cover shadow-lg'
+              alt='Avatar'
+              className='mb-6 h-32 w-32 rounded-full border-4 border-gray-50 object-cover shadow-lg md:mr-10 md:mb-0'
             />
-            <div>
-              <h1 className='text-4xl font-black text-gray-900'>
-                {club.name || 'Tên tổ chức'}
+            <div className='text-center md:text-left'>
+              <h1 className='text-3xl font-black tracking-tight text-gray-900'>
+                {club.name || 'Organization'}
               </h1>
-              <p className='mt-3 text-lg text-gray-500'>
-                Người sáng lập:{' '}
-                <span className='font-bold text-blue-600'>{leaderName}</span>
+              <p className='mt-2 text-lg text-gray-500'>
+                Founder:{' '}
+                <span className='font-bold text-blue-600'>
+                  {club.founderName || 'Unknown'}
+                </span>
               </p>
             </div>
           </div>
 
-          {/* Nút hành động */}
-          <div className='flex space-x-3'>
-            {isPending ? (
+          <div className='mt-8 flex gap-4 md:mt-0'>
+            {status === 'PENDING' ? (
               <>
                 <button
-                  onClick={() => handleAction('reject')}
+                  onClick={() => setShowRejectPopup(true)}
                   disabled={isSubmitting}
-                  className='rounded-2xl bg-red-500 px-8 py-3.5 font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-red-600 hover:shadow-lg disabled:bg-gray-300'
+                  className='rounded-2xl border-2 border-red-500 bg-white px-8 py-3 font-bold text-red-500 transition-all hover:bg-red-500 hover:text-white active:scale-95 disabled:opacity-50'
                 >
                   Reject
                 </button>
                 <button
-                  onClick={() => handleAction('approve')}
+                  onClick={handleApprove}
                   disabled={isSubmitting}
-                  className='rounded-2xl bg-blue-600 px-8 py-3.5 font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg disabled:bg-gray-300'
+                  className='rounded-2xl bg-blue-600 px-8 py-3 font-bold text-white shadow-lg shadow-blue-100 transition-all hover:bg-blue-700 active:scale-95 disabled:opacity-50'
                 >
                   Approve
                 </button>
               </>
             ) : (
               <div
-                className={`rounded-2xl border-2 px-8 py-3.5 text-lg font-bold ${
+                className={`rounded-2xl border-2 px-10 py-3 text-lg font-bold ${
                   status === 'APPROVED'
-                    ? 'border-green-200 bg-green-50 text-green-700'
-                    : 'border-red-200 bg-red-50 text-red-700'
+                    ? 'border-green-200 bg-green-50 text-green-600'
+                    : 'border-red-200 bg-red-50 text-red-600'
                 }`}
               >
-                {status === 'APPROVED' ? 'Đã duyệt' : 'Đã từ chối'}
+                {status === 'APPROVED' ? '✓ APPROVED' : '✕ REJECTED'}
               </div>
             )}
           </div>
         </div>
-      </div>
 
-      {/* Lưới nội dung chi tiết */}
-      <div className='grid grid-cols-1 gap-8 md:grid-cols-3'>
-        <div className='space-y-8 md:col-span-2'>
-          <InfoCard title='Giới thiệu tổ chức'>
-            <p className='whitespace-pre-wrap text-gray-700'>
-              {club.introduction || 'Chưa có mô tả.'}
+        {/* Danh sách các thẻ thông tin chi tiết */}
+        <div className='grid grid-cols-1 gap-8'>
+          <InfoCard title='Official Introduction'>
+            <p className='whitespace-pre-wrap'>
+              {club.introduction || 'No introduction available.'}
             </p>
           </InfoCard>
 
-          <InfoCard title='Mục tiêu hoạt động'>
-            <p className='whitespace-pre-wrap text-gray-700'>
-              {club.purpose || 'Chưa có thông tin mục tiêu.'}
-            </p>
-          </InfoCard>
-
-          <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-            <InfoCard title='Nội quy tổ chức'>
-              {ruleDocument ? (
-                <DocumentLink
-                  url={ruleDocument.fileURL}
-                  fileName={ruleDocument.fileName}
-                  type='PDF'
-                />
-              ) : (
-                <p className='text-gray-400 italic'>Chưa đính kèm nội quy.</p>
-              )}
+          <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
+            <InfoCard title='Regulations'>
+              {club.documents
+                ?.filter(d => d.type === 'RULE')
+                .map((doc, i) => (
+                  <DocumentLink
+                    key={i}
+                    url={doc.fileURL}
+                    fileName={doc.fileName}
+                    type='PDF'
+                  />
+                )) || <span className='text-gray-400 italic'>No files.</span>}
             </InfoCard>
-
-            <InfoCard title='Kế hoạch hoạt động'>
-              {planDocument ? (
-                <DocumentLink
-                  url={planDocument.fileURL}
-                  fileName={planDocument.fileName}
-                  type='PDF'
-                />
-              ) : (
-                <p className='text-gray-400 italic'>Chưa có file kế hoạch.</p>
-              )}
+            <InfoCard title='Operating Plan'>
+              {club.documents
+                ?.filter(d => d.type === 'PLAN')
+                .map((doc, i) => (
+                  <DocumentLink
+                    key={i}
+                    url={doc.fileURL}
+                    fileName={doc.fileName}
+                    type='PDF'
+                  />
+                )) || <span className='text-gray-400 italic'>No files.</span>}
             </InfoCard>
           </div>
-        </div>
 
-        {/* Cột danh sách thành viên */}
-        <div className='md:col-span-1'>
-          <InfoCard
-            title={`Thành viên đăng ký (${club.members?.length || 0})`}
-            className='h-full'
-          >
-            <ul className='mt-2 space-y-4'>
+          {/* Danh sách thành viên */}
+          <InfoCard title={`Member Roster (${club.members?.length || 0})`}>
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4'>
               {club.members?.map((member, index) => (
-                <li
+                <div
                   key={index}
-                  className='flex items-center justify-between border-b border-gray-100 pb-3 last:border-0'
+                  className='flex items-center rounded-2xl border border-gray-50/50 bg-gray-50/50 p-4'
                 >
-                  <div className='flex items-center'>
-                    <div className='mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500'>
-                      <FaUser size={14} />
-                    </div>
-                    <span className='font-medium text-gray-800'>
-                      {member.name}
-                    </span>
+                  <div className='mr-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-300 shadow-sm'>
+                    <FaUser size={14} />
                   </div>
-                  {member.clubRole === 'Leader' && (
-                    <span className='rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600'>
-                      Leader
-                    </span>
-                  )}
-                </li>
+                  <div className='min-w-0'>
+                    <p className='truncate text-sm font-bold text-gray-800'>
+                      {member.name}
+                    </p>
+                    <p className='text-[10px] font-black tracking-tighter text-blue-500 uppercase'>
+                      {member.clubRole}
+                    </p>
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           </InfoCard>
         </div>
       </div>
+
+      {/* Popup từ chối - Đặt ở cuối trang */}
+      <ReasonPopup
+        show={showRejectPopup}
+        onClose={() => setShowRejectPopup(false)}
+        onConfirm={handleRejectConfirm}
+        isSubmitting={isSubmitting}
+        title='Reject Application'
+        description={`Are you sure you want to reject "${club.name}"? Please provide a reason.`}
+        confirmText='Confirm Rejection'
+        confirmColor='bg-red-600'
+        placeholder='e.g., Missing documents, goals are not suitable...'
+      />
     </div>
   );
 }

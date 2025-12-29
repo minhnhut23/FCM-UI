@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+
+html {
+  scrollbar-gutter: stable;
+}
+
 @layer base {
   a.active {
     @apply text-lg font-bold text-orange-500;

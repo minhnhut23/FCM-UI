@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import Swal from 'sweetalert2';
 import { useAuth } from './useAuth';
 
-export const useAuthGuard = (allowedRoles = []) => {
+export const useAuthGuard = (allowedRoles = [], isCheck = true) => {
   const { isAuthenticated, isLoading, token, user } = useAuth();
   const hasShownAlert = useRef(false); // Dùng để chặn việc hiện popup nhiều lần
 
   useEffect(() => {
     // Chỉ thực hiện khi đã load xong thông tin auth
-    if (!isLoading) {
+    if (!isLoading && isCheck) {
       // TRƯỜNG HỢP 1: Chưa đăng nhập
       if (!token || !isAuthenticated) {
         if (!hasShownAlert.current) {
@@ -37,7 +37,7 @@ export const useAuthGuard = (allowedRoles = []) => {
         });
       }
     }
-  }, [isAuthenticated, isLoading, token, user, allowedRoles]);
+  }, [isAuthenticated, isLoading, token, user, allowedRoles, isCheck]);
 
   return { isAuthenticated, isLoading };
 };

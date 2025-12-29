@@ -87,7 +87,7 @@ export default function SearchBar() {
         {isLoading ? (
           <div className='h-5 w-5 animate-spin rounded-full border-2 border-solid border-blue-500 border-t-transparent'></div> // Spinner
         ) : (
-          <IoSearchOutline className='h-5 w-5 text-gray-500' /> // Icon
+          <IoSearchOutline className='h-5 w-5 text-gray-500 hover:cursor-pointer' /> // Icon
         )}
       </button>
       <input

@@ -8,7 +8,7 @@ import {
 } from 'react-icons/io5';
 import { clubService } from '../../../services/clubService';
 import DropdownMenu from '../../club/DropdownMenu';
-import LeavePopup from '../../club/LeavePopup';
+import LeavePopup from '../../club/ReasonPopup';
 import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/AttachedItem/Content';
 

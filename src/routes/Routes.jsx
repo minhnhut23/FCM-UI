@@ -1,6 +1,10 @@
 // src/routes/index.jsx
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
+import LandingPage from '../layouts/LandingPage';
+import Event from '../pages/Student/Event/Event';
+import ExploreStd from '../pages/Student/Explore/ExploreListClub';
+import Home from '../pages/Student/Home';
 import { adminRoutes } from './Admin';
 import { studentRoutes } from './Student';
 
@@ -8,13 +12,21 @@ const AuthCallback = lazy(() => import('../pages/AuthCallback'));
 
 export const router = createBrowserRouter([
   {
-    path: '/auth/callback',
-    element: (
-      <Suspense fallback={<div>Loading...</div>}>
-        <AuthCallback />
-      </Suspense>
-    ),
+    element: <LandingPage />,
+    children: [
+      {
+        path: '/auth/callback',
+        element: (
+          <Suspense fallback={<div>Loading...</div>}>
+            <AuthCallback />
+          </Suspense>
+        ),
+      },
+      { index: true, element: <Home /> },
+      { path: 'explore', element: <ExploreStd /> },
+      { path: 'event', element: <Event /> },
+      studentRoutes,
+      adminRoutes,
+    ],
   },
-  studentRoutes,
-  adminRoutes,
 ]);

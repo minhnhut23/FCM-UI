@@ -1,7 +1,6 @@
 import { lazy } from 'react';
-import LandingPage from '../layouts/LandingPage';
+import { StudentRoutes } from '../components/auth/StudentRoutes';
 
-const Home = lazy(() => import('../pages/Student/Home'));
 const PostDetail = lazy(() => import('../pages/Student/Post/PostDetail'));
 const ExploreClb = lazy(() => import('../pages/Student/Explore/ExploreClb'));
 const ExploreStd = lazy(
@@ -46,13 +45,12 @@ const DetailFeedbackManage = lazy(
 
 export const studentRoutes = {
   path: '/',
-  element: <LandingPage />,
+  element: <StudentRoutes />,
   children: [
-    { index: true, element: <Home /> },
     { path: 'post', element: <PostDetail /> },
-    { path: 'explore', element: <ExploreStd /> },
+
     { path: 'explore/clbpage/:id', element: <ExploreClb /> },
-    { path: 'event', element: <Event /> },
+
     { path: 'form/createevt', element: <CreateEvent /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/listjoin', element: <ListStudentJoin /> },

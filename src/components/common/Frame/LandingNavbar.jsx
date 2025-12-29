@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoPerson } from 'react-icons/io5';
 
+import { useNavigate } from 'react-router';
 import { useAuth } from '../../../hooks/useAuth';
 import LoginButton from '../../auth/LoginButton';
 import LogoutButton from '../../auth/LogoutButton';
@@ -8,7 +9,8 @@ import ProfileButton from '../../profile/ProfileButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
 import SearchBar from './AttachedItem/SearchBar';
 
-export default function LandingNavbar() {
+export default function LandingNavbar({ isScrolling }) {
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -65,7 +67,12 @@ export default function LandingNavbar() {
                       className='w-full px-4 py-2 text-left'
                     />
                     <div className='border-t border-gray-300' />
-                    <LogoutButton className='w-full px-4 py-2 text-left' />
+                    <LogoutButton
+                      onLogout={() => {
+                        navigate('/');
+                      }}
+                      className='w-full px-4 py-2 text-left'
+                    />
                   </div>
                   <div className='border-t border-gray-300' />
                 </div>

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import LandingPage from '../layouts/LandingPage';
+import { AdminRoutes } from '../components/auth/AdminRoute';
 
 const ClubManage = lazy(
   () => import('../pages/Admin/Management/Club/ClubManage')
@@ -31,7 +31,7 @@ const DetailFeedbackManage = lazy(
 
 export const adminRoutes = {
   path: '/management',
-  element: <LandingPage />, // bọc toàn bộ route admin
+  element: <AdminRoutes />,
   children: [
     { path: 'club', element: <ClubManage /> },
     { path: 'event', element: <EventManage /> },
