@@ -14,9 +14,10 @@ export default function ListEvent({ item }) {
   // Lấy URL hình ảnh đầu tiên, nếu không có thì dùng placeholder
   const imgUrl =
     images && images.length > 0
-      ? images[0].imageUrl
+      ? typeof images[0] === 'string'
+        ? images[0]
+        : images[0].imageUrl
       : 'https://picsum.photos/600/300';
-
   // 💡 Sửa lỗi tham chiếu description: giờ dùng introduction
   const descriptionToShow = introduction;
 

@@ -3,15 +3,12 @@ import { StudentRoutes } from '../components/auth/StudentRoutes';
 
 const PostDetail = lazy(() => import('../pages/Student/Post/PostDetail'));
 const ExploreClb = lazy(() => import('../pages/Student/Explore/ExploreClb'));
-const ExploreStd = lazy(
-  () => import('../pages/Student/Explore/ExploreListClub')
-);
-const Event = lazy(() => import('../pages/Student/Event/Event'));
+
 const EventDetail = lazy(() => import('../pages/Student/Event/EventDetail'));
 const ListStudentJoin = lazy(
   () => import('../pages/Student/Event/ListStudentJoin')
 );
-const CheckAttend = lazy(() => import('../pages/Student/Event/CheckAttend'));
+
 const CreateEvent = lazy(() => import('../pages/Student/Event/CreateEvent'));
 const ClubPage = lazy(() => import('../pages/Student/Club/ClubPage'));
 const ClubFeedback = lazy(
@@ -54,7 +51,7 @@ export const studentRoutes = {
     { path: 'form/createevt', element: <CreateEvent /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/listjoin', element: <ListStudentJoin /> },
-    { path: 'event/checkattend', element: <CheckAttend /> },
+
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update', element: <UpdateClub /> },
     { path: 'club/feedback/:id', element: <ClubFeedback /> },

@@ -4,8 +4,7 @@ import RightSidebar from '../components/common/Frame/RightSidebar';
 
 import LeftSidebar from '../components/common/Frame/LeftSidebar';
 
-export default function memo(LandingPage) {
-  console.log('--- Render LandingPage ---'); // Log ở đây
+export default function LandingPage() {
   // chia roll
   return (
     // Toàn bộ trang, sử dụng nền xám nhạt để dễ nhìn hơn

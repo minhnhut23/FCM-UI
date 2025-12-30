@@ -46,9 +46,9 @@ export const eventService = {
   },
 
   // API từ chối sự kiện
-  rejectEvent: async eventId => {
+  rejectEvent: async (eventId, reason) => {
     // Dùng POST và không truyền body
-    const response = await post(`/events/${eventId}/reject`);
+    const response = await post(`/events/${eventId}/reject`, reason);
     return response.data; // Trả về EventResponse (hoặc dữ liệu đã cập nhật)
   },
 
@@ -73,9 +73,43 @@ export const eventService = {
     const response = await post(`/events/${eventId}/participants/cancel`);
     return response.data;
   },
-  getAllLocations: async () => {
-    const response = await get(`/locations`);
 
-    return response.data; // Trả về dạng { content: [{id: '...', name: '...'}] }
+  // 3. Điểm danh (Mark Attendance)
+  markAttendance: async eventId => {
+    const response = await post(`/events/${eventId}/participants/attendance`);
+    return response.data;
+  },
+
+  // 4. Lấy danh sách người tham gia (Có phân trang và lọc theo Status)
+  getParticipants: async (
+    eventId,
+    { page = 0, size = 10, status = null } = {}
+  ) => {
+    const params = { page, size };
+    if (status) params.status = status; // Ví dụ: 'JOINED', 'CANCELLED', 'ATTENDED'
+
+    const response = await get(`/events/${eventId}/participants`, {
+      params: params,
+    });
+    return response.data; // Trả về Page<EventParticipantResponse>
+  },
+
+  // 5. Lấy mã QR điểm danh (Trả về URL của ảnh hoặc Blob)
+  getAttendanceQr: async eventId => {
+    try {
+      const response = await get(
+        `/events/${eventId}/participants/generate-qr`,
+        {
+          responseType: 'blob', // Quan trọng: Yêu cầu trả về dữ liệu nhị phân (ảnh)
+        }
+      );
+
+      // Tạo một đường dẫn tạm thời từ Blob để hiển thị trong thẻ <img src="..." />
+      const imageUrl = URL.createObjectURL(response.data);
+      return imageUrl;
+    } catch (error) {
+      console.error('Lỗi khi lấy mã QR:', error);
+      throw error;
+    }
   },
 };

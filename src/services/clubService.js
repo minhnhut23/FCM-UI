@@ -73,14 +73,14 @@ export const clubService = {
   },
 
   // Hàm từ chối CLB mới
-  rejectClub: async clubId => {
+  rejectClub: async (clubId, reason) => {
     // Gọi API PUT: /{id}/reject
-    const response = await put(`/clubs/create/${clubId}/reject`);
+    const response = await put(`/clubs/create/${clubId}/reject`, reason);
     return response.data; // Trả về CreateClubResponse
   },
   // 7. fetch role CLB
   fetchRole: async () => {
-    const response = await get(`/clubs/roles`);
+    const response = await get(`/clubs/clubroles/basic`);
     return response.data || [];
   }, // 7. createClub - MUST use api.post
   createClub: async formData => {

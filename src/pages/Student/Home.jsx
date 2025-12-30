@@ -1,7 +1,6 @@
 // src/pages/Home.jsx
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
-import { useLocation } from 'react-router';
 import LandingPosts from '../../components/common/Frame/LandingPosts';
 import { useAuthGuard } from '../../hooks/useAuthGuard'; // 1. Import Hook
 import { useFetchPosts } from '../../hooks/useFetchPost';
@@ -10,7 +9,6 @@ export default function Home() {
   // 2. Sử dụng Guard ở đây.
   // Nếu muốn mọi user đã đăng nhập đều xem được: useAuthGuard();
   // Nếu chỉ muốn ADMIN xem được: useAuthGuard(['ADMIN']);
-  const location = useLocation();
 
   const { isLoading: isAuthLoading } = useAuthGuard([], false);
 

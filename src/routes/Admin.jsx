@@ -13,6 +13,9 @@ const EventDetail = lazy(
 const EventJoin = lazy(
   () => import('../pages/Admin/Management/Event/EventJoin')
 );
+const CheckAttend = lazy(
+  () => import('../pages/Admin/Management/Event/CheckAttend')
+);
 const StudentManage = lazy(
   () => import('../pages/Admin/Management/Student/StudentManage')
 );
@@ -36,7 +39,7 @@ export const adminRoutes = {
     { path: 'club', element: <ClubManage /> },
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
-
+    { path: 'event/:id/checkattend', element: <CheckAttend /> },
     {
       path: 'event/join',
       element: <EventJoin />,

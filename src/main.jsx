@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 
 import App from './App.jsx';
+import { EmojiProvider } from './providers/EmojiProvider';
 import QueryProvider from './providers/QueryProvider';
 import ReduxStoreProvider from './providers/ReduxStoreProvider.jsx';
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryProvider>
       <ReduxStoreProvider>
-        <App />
+        <EmojiProvider>
+          <App />
+        </EmojiProvider>
       </ReduxStoreProvider>
 
       {import.meta.env.NODE_ENV === 'development' && (

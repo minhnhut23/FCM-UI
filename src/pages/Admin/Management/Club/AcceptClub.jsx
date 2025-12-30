@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { FaArrowLeft, FaFilePdf, FaLink, FaUser } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
+import ReasonPopup from '../../../../components/club/ReasonPopup';
 import { clubService } from '../../../../services/clubService';
-import ReasonPopup from './ReasonPopup';
 
 // Component con hiển thị tài liệu
 const DocumentLink = ({ url, fileName, type }) => (

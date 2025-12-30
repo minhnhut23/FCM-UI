@@ -58,7 +58,7 @@ const ACTION_BUTTONS = [
 ];
 
 export default function PostDetail() {
-  const { id: postId } = useParams();
+  const { id } = useParams();
 
   const [post, setPost] = useState(mockPost);
   const [comments, setComments] = useState(mockComments);

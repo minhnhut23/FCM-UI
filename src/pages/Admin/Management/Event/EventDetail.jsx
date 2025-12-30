@@ -1,250 +1,294 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  IoCalendarOutline,
   IoChatbubbles,
+  IoCheckmarkCircleOutline,
   IoChevronBack,
-  IoPencil,
+  IoCloseCircleOutline,
+  IoPencil, // 💡 Đã thêm lại icon Edit
   IoPeople,
+  IoTimeOutline,
 } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
-import PostGallery from '../../../../components/gallery/PostGallery';
+import ReasonPopup from '../../../../components/club/ReasonPopup';
+import ImageCarousel from '../../../../components/gallery/ImageCarousel';
 import { eventService } from '../../../../services/eventService';
 
-// Khởi tạo state rỗng hoặc loading
 const initialEventState = {
   id: null,
   name: 'Loading...',
-  status: 'Loading...',
-  isPending: true,
-  isApproved: false,
-  introduction: '',
+  status: 'PENDING',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  introduction: 'Loading event details...',
   content: '',
+  reason: '',
   plan: '',
   images: [],
-  startDate: '',
-  startTime: '',
-  endDate: '',
-  endTime: '',
 };
 
-// Component chính
-export default function EventDetail() {
+const formatDateTime = (date, time) => {
+  if (!date || !time) return 'Not set';
+  const parts = date.split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}/${parts[1]}/${parts[0]} at ${time}`;
+  }
+  return `${date} at ${time}`;
+};
+
+const getStatusDisplay = status => {
+  switch (status) {
+    case 'ACTIVE':
+      return {
+        text: 'ACTIVE',
+        style: 'bg-green-100 text-green-700 border-green-300',
+        icon: <IoCheckmarkCircleOutline className='mr-1 h-5 w-5' />,
+      };
+    case 'ENDED':
+      return {
+        text: 'ENDED',
+        style: 'bg-red-100 text-red-700 border-red-300',
+        icon: <IoTimeOutline className='mr-1 h-5 w-5' />,
+      };
+    case 'PENDING':
+      return {
+        text: 'PENDING',
+        style: 'bg-yellow-100 text-yellow-700 border-yellow-300',
+        icon: <IoTimeOutline className='mr-1 h-5 w-5' />,
+      };
+    case 'REJECTED':
+      return {
+        text: 'REJECTED',
+        style: 'bg-red-200 text-red-800 border-red-400',
+        icon: <IoCloseCircleOutline className='mr-1 h-5 w-5' />,
+      };
+    default:
+      return {
+        text: status || 'UNKNOWN',
+        style: 'bg-gray-100 text-gray-700 border-gray-300',
+        icon: null,
+      };
+  }
+};
+
+export default function AdminEventDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [event, setEvent] = useState(initialEventState);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const navigate = useNavigate();
-  const handleFeedbackClick = useCallback(() => {
-    // Đảm bảo event.id đã được tải
-    if (event.id) {
-      // Thay đổi đường dẫn này theo routing của bạn
-      navigate(`/event/feedback`);
-    }
-  }, [event.id, navigate]);
-  // --- HÀM FETCH DỮ LIỆU ---
-  const fetchEvent = useCallback(async eventId => {
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [showRejectPopup, setShowRejectPopup] = useState(false);
+
+  const fetchEventDetail = useCallback(async eventId => {
     setIsLoading(true);
-    setError(null);
-    console.log('Fetching event with ID:', eventId);
     try {
-      const data = await eventService.getEventDetail(eventId);
-      console.log('API Data received successfully:', data);
+      const response = await eventService.getEventDetail(eventId);
       setEvent({
-        ...data,
-        isPending: data.status === 'PENDING',
-        isApproved: data.status === 'ACTIVE',
+        ...initialEventState,
+        ...response,
+        images: response.images || [],
+        introduction: response.introduction || 'No introduction.',
+        content: response.content || 'No detailed content.',
+        reason: response.reason || 'No goals/reasons.',
+        plan: response.plan || 'No activity plan.',
       });
     } catch (err) {
-      console.error('Error fetching event detail:', err);
-      setError("Can't load event details.");
-      setEvent(initialEventState); // Reset state khi lỗi
+      console.error(err);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (id) {
-      fetchEvent(id);
-    }
-  }, [id, fetchEvent]);
+    if (id) fetchEventDetail(id);
+  }, [id, fetchEventDetail]);
 
-  // --- XỬ LÝ DUYỆT SỰ KIỆN ---
-  const handleApprove = useCallback(async () => {
-    if (!event.id) return;
-
+  const handleApprove = async () => {
+    if (!window.confirm('Confirm APPROVE this event?')) return;
+    setIsActionLoading(true);
     try {
-      setIsLoading(true);
-      await eventService.approveEvent(event.id); // 💡 Cập nhật UI với trạng thái API: ACTIVE
-
-      setEvent(prev => ({
-        ...prev,
-        status: 'ACTIVE', // SỬA: Dùng trạng thái API (ACTIVE)
-        isApproved: true,
-        isPending: false,
-      }));
+      await eventService.approveEvent(event.id);
+      setEvent(prev => ({ ...prev, status: 'ACTIVE' }));
     } catch (e) {
-      setError(`Event approval failed: ${e.message}`);
+      alert('Approval failed!');
     } finally {
-      setIsLoading(false);
-    }
-  }, [event.id]);
-  // --- XỬ LÝ TỪ CHỐI SỰ KIỆN ---
-  const handleReject = useCallback(async () => {
-    if (!event.id) return;
-
-    try {
-      setIsLoading(true); // Thêm lại trạng thái loading
-      await eventService.rejectEvent(event.id); // 💡 Cập nhật UI với trạng thái API: REJECTED
-
-      setEvent(prev => ({
-        ...prev,
-        status: 'REJECTED', // SỬA: Dùng trạng thái API (REJECTED)
-        isApproved: false,
-        isPending: false,
-      }));
-    } catch (e) {
-      setError(`Event rejection failed: ${e.message}`);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [event.id]);
-  // Hàm xác định màu sắc dựa trên trạng thái
-  const getStatusStyles = status => {
-    switch (status) {
-      case 'ACTIVE': // Trạng thái sau khi được Duyệt
-      case 'APPROVED': // Nếu Backend trả về APPROVED
-        return 'bg-green-100 text-green-700';
-      case 'REJECTED': // Trạng thái sau khi bị Từ chối
-        return 'bg-red-100 text-red-700';
-      case 'PENDING': // Trạng thái Chờ duyệt
-        return 'bg-neutral-100 text-neutral-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
+      setIsActionLoading(false);
     }
   };
 
-  if (isLoading && event.id === null) {
-    return <p className='py-10 text-center'>Loading event details…</p>;
-  }
+  const handleRejectConfirm = async reasonText => {
+    setIsActionLoading(true);
+    try {
+      const payload = {
+        reason: reasonText,
+      };
+      await eventService.rejectEvent(event.id, payload);
+      setEvent(prev => ({ ...prev, status: 'REJECTED' }));
+      setShowRejectPopup(false);
+    } catch (e) {
+      alert('Rejection failed!');
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
 
-  if (error) {
-    return <p className='py-10 text-center text-red-600'>{error}</p>;
-  }
+  if (isLoading && event.id === null)
+    return (
+      <div className='p-20 text-center text-gray-400 italic'>Loading...</div>
+    );
 
-  // --- START RETURN JSX ---
+  const statusDisplay = getStatusDisplay(event.status);
+
   return (
-    <div className='mx-auto max-w-4xl rounded-xl bg-white p-4 shadow-lg sm:p-6'>
-      {/* Header và Back Link */}
-      <div className='mb-6 flex items-center justify-between border-b pb-4'>
-        <a
-          href='#'
-          className='flex items-center text-sm font-medium text-blue-600 transition hover:text-blue-800'
+    <div className='bg-white p-6'>
+      {/* Header và Cụm nút chức năng quản lý */}
+      <div className='mb-8 flex items-center justify-between border-b pb-4'>
+        <button
+          onClick={() => navigate(-1)}
+          className='flex items-center text-base font-medium text-blue-600 hover:text-blue-800'
         >
-          <IoChevronBack className='mr-1 h-4 w-4' />
-          Back to event
-        </a>
+          <IoChevronBack className='mr-1 h-5 w-5' />
+          Back to List
+        </button>
 
-        <div className='flex space-x-3 text-sm'>
-          {/* Các nút hành động khác */}
-          {/* ... (Giữ nguyên các nút Chỉnh sửa, Danh sách tham gia, Feedback list) ... */}
-          <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
-            <IoPencil />
+        <div className='flex space-x-2 text-sm'>
+          {/* 💡 NÚT EDIT ĐÃ QUAY TRỞ LẠI ĐÂY */}
+          <button
+            onClick={() => navigate(`/management/event/edit/${event.id}`)}
+            className='flex items-center space-x-1 rounded-full bg-gray-100 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-200'
+          >
+            <IoPencil className='h-4 w-4' />
             <span>Edit</span>
           </button>
-          <button className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'>
-            <IoPeople />
-            <span>Attendance List</span>
-          </button>
+
           <button
-            onClick={handleFeedbackClick} // 💡 THÊM XỬ LÝ SỰ KIỆN
-            disabled={!event.id} // Vô hiệu hóa nếu ID chưa có
-            className='flex items-center space-x-1 rounded-full bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200'
+            onClick={() =>
+              navigate(`/management/event/participants/${event.id}`)
+            }
+            className='flex items-center space-x-1 rounded-full bg-blue-100 px-4 py-2 font-medium text-blue-700 transition hover:bg-blue-200'
           >
-            <IoChatbubbles />
-            <span>Feedback list</span>
+            <IoPeople className='h-5 w-5' />
+            <span>Participants</span>
+          </button>
+
+          <button
+            onClick={() =>
+              navigate(`/management/event/feedback-list/${event.id}`)
+            }
+            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200'
+          >
+            <IoChatbubbles className='h-5 w-5' />
+            <span>Feedbacks</span>
           </button>
         </div>
       </div>
 
-      {/* Tiêu đề & Trạng thái */}
-      <h1 className='mb-6 text-3xl font-extrabold text-gray-900'>
-        {event.name}
-      </h1>
+      {/* Tiêu đề và Nút Duyệt/Từ chối */}
+      <div className='mb-8'>
+        <div className='flex items-center justify-between'>
+          <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
+            {event.name}
+          </h1>
 
-      <div className='mb-8 grid grid-cols-1 gap-4 text-sm md:grid-cols-3'>
-        <div className='rounded-lg border bg-gray-50 p-3'>
-          <p className='text-xs font-medium text-gray-500'>Event Time</p>
-          <p className='text-lg font-semibold'>
-            {event.startDate} {event.startTime} - {event.endDate}{' '}
-            {event.endTime}
-          </p>
+          {event.status === 'PENDING' && (
+            <div className='flex space-x-2'>
+              <button
+                onClick={() => setShowRejectPopup(true)}
+                disabled={isActionLoading}
+                className='flex items-center space-x-1 rounded-full bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-600 disabled:opacity-50'
+              >
+                <IoCloseCircleOutline className='h-5 w-5' />
+                <span>Reject</span>
+              </button>
+              <button
+                onClick={handleApprove}
+                disabled={isActionLoading}
+                className='flex items-center space-x-1 rounded-full bg-green-500 px-4 py-2 font-semibold text-white hover:bg-green-600 disabled:opacity-50'
+              >
+                <IoCheckmarkCircleOutline className='h-5 w-5' />
+                <span>Approve</span>
+              </button>
+            </div>
+          )}
         </div>
-        <div className='flex flex-col justify-center rounded-lg border p-3'>
-          <p className='text-xs font-medium text-gray-500'>Status</p>
-          <p
-            className={`rounded-full p-1 text-center text-lg font-bold ${getStatusStyles(event.status)}`}
-          >
-            {event.status}
-          </p>
+
+        <div
+          className={`mt-3 inline-flex items-center rounded-full border px-4 py-1 text-base font-semibold ${statusDisplay.style}`}
+        >
+          {statusDisplay.icon} {statusDisplay.text}
+        </div>
+
+        {/* Thời gian */}
+        <div className='mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+          <div className='flex items-center space-x-2 text-gray-700'>
+            <IoCalendarOutline className='h-5 w-5 text-gray-500' />
+            <span className='font-medium'>Start:</span>
+            <span>{formatDateTime(event.startDate, event.startTime)}</span>
+          </div>
+          <div className='flex items-center space-x-2 text-gray-700'>
+            <IoTimeOutline className='h-5 w-5 text-gray-500' />
+            <span className='font-medium'>End:</span>
+            <span>{formatDateTime(event.endDate, event.endTime)}</span>
+          </div>
         </div>
       </div>
 
-      {/* Duyệt/Từ chối (Chỉ hiện khi Chờ duyệt) */}
-      {event.isPending && (
-        <div className='mb-8 flex justify-end space-x-4'>
-          <button
-            onClick={handleApprove}
-            disabled={isLoading}
-            className='rounded-lg border border-green-500 px-6 py-2 font-bold text-green-500 shadow-md transition hover:bg-green-50 hover:text-green-600 disabled:opacity-50'
-          >
-            {isLoading ? 'Processing...' : 'Approve'}
-          </button>
-          <button
-            onClick={handleReject}
-            disabled={isLoading}
-            className='rounded-lg border border-red-500 px-6 py-2 font-bold text-red-500 shadow-md transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50'
-          >
-            {isLoading ? 'Processing...' : 'Reject'}
-          </button>
+      {/* Gallery */}
+      <div className='mb-8'>
+        <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
+          Event Gallery
+        </h3>
+        <div className='overflow-hidden rounded-xl shadow-lg'>
+          <ImageCarousel images={event.images} />
         </div>
-      )}
+      </div>
 
-      <hr className='mb-8' />
-
-      {/* Nội dung chi tiết */}
-      <div className='space-y-8'>
-        {/* Giới thiệu */}
+      {/* Nội dung chi tiết xếp chồng */}
+      <div className='space-y-10'>
         <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>Introduction</h3>
-          <p className='whitespace-pre-line text-gray-700'>
+          <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
+            Introduction
+          </h3>
+          <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.introduction}
           </p>
         </div>
-
-        {/* Hình ảnh */}
         <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>Images</h3>
-          <div className='overflow-hidden rounded-xl border shadow-lg'>
-            <PostGallery images={event.images || []} />
-          </div>
-        </div>
-
-        {/* Nội dung (content) */}
-        <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>
-            Nội dung chi tiết
+          <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
+            Detailed Content
           </h3>
-          <p className='whitespace-pre-line text-gray-700'>{event.content}</p>
+          <p className='leading-relaxed whitespace-pre-line text-gray-700'>
+            {event.content}
+          </p>
         </div>
-
-        {/* Kế hoạch hoạt động */}
         <div>
-          <h3 className='mb-2 text-xl font-bold text-gray-800'>
+          <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
+            Goals & Reasons
+          </h3>
+          <p className='leading-relaxed whitespace-pre-line text-gray-700'>
+            {event.reason}
+          </p>
+        </div>
+        <div>
+          <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Activity Plan
           </h3>
-          <p className='whitespace-pre-line text-gray-700'>{event.plan}</p>
+          <p className='leading-relaxed whitespace-pre-line text-gray-700'>
+            {event.plan}
+          </p>
         </div>
       </div>
+
+      <ReasonPopup
+        show={showRejectPopup}
+        onClose={() => setShowRejectPopup(false)}
+        onConfirm={handleRejectConfirm}
+        isSubmitting={isActionLoading}
+        title='Reject Event'
+        description={`Provide reason for rejecting "${event.name}"`}
+      />
     </div>
   );
 }

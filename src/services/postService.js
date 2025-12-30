@@ -103,4 +103,46 @@ export const postService = {
     const response = await del(`/posts/comment/${commentId}`);
     return response.data;
   },
+  // --- INTERACTION API (Mapping từ InteractionController) ---
+
+  /**
+   * Mapping: POST /posts/{postId}/react
+   * Thả cảm xúc vào bài viết
+   * @param {string} postId - ID của bài viết
+   * @param {object} reactData - Thường là { emojiId: ... }
+   */
+  reactPost: async (postId, reactData) => {
+    // reactData tương ứng với ReactPostRequest bên Java
+    const response = await post(`/posts/${postId}/react`, reactData);
+    return response.data;
+  },
+
+  /**
+   * Mapping: PUT /posts/{postId}/react
+   * Cập nhật lại cảm xúc đã thả
+   * @param {string} postId - ID của bài viết
+   * @param {object} reactData - Dữ liệu emoji mới
+   */
+  updateReactPost: async (postId, reactData) => {
+    const response = await put(`/posts/${postId}/react`, reactData);
+    return response.data;
+  },
+
+  /**
+   * Mapping: GET /posts/emoji
+   * Lấy danh sách tất cả các emoji có sẵn trong hệ thống
+   */
+  getAllEmojis: async () => {
+    const response = await get('/posts/emoji');
+    return response.data;
+  },
+
+  /**
+   * Mapping: GET /posts/{postId}/interaction
+   * Lấy danh sách/số lượng cảm xúc của một bài viết cụ thể
+   */
+  getEmojiByPost: async postId => {
+    const response = await get(`/posts/${postId}/interaction`);
+    return response.data;
+  },
 };
