@@ -2,6 +2,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
 import LandingPage from '../layouts/LandingPage';
+import CreateEvent from '../pages/Student/Event/CreateEvent';
 import Event from '../pages/Student/Event/Event';
 import ExploreStd from '../pages/Student/Explore/ExploreListClub';
 import Home from '../pages/Student/Home';
@@ -25,6 +26,8 @@ export const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'explore', element: <ExploreStd /> },
       { path: 'event', element: <Event /> },
+
+      { path: 'form/createevt', element: <CreateEvent /> },
       studentRoutes,
       adminRoutes,
     ],

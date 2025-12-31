@@ -106,7 +106,7 @@ export default function SignaturePad({
   }, [signatureAvailable, onSuccessMessage]);
 
   return (
-    <div className='space-y-3 border-t pt-4'>
+    <div className='space-y-3 pt-4'>
       <h3 className='text-lg font-semibold text-gray-700'>
         Signatuire of School/Club Representative
       </h3>

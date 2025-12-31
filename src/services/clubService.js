@@ -82,7 +82,8 @@ export const clubService = {
   fetchRole: async () => {
     const response = await get(`/clubs/clubroles/basic`);
     return response.data || [];
-  }, // 7. createClub - MUST use api.post
+  },
+  // 10. createClub - MUST use api.post
   createClub: async formData => {
     const response = await post(`/clubs/create`, formData, {
       headers: {
@@ -92,7 +93,10 @@ export const clubService = {
     });
     return response.data;
   },
-
+  fetchRoleDetail: async id => {
+    const response = await get(`/clubs/clubroles/role/${id}`);
+    return response.data || [];
+  },
   // 8. fetch join CLB
   joinedClub: async () => {
     const response = await get(`/clubs/my-clubs`);

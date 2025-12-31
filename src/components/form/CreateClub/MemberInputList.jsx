@@ -15,7 +15,7 @@ export default function MemberInputList({
   const [searchResults, setSearchResults] = useState({});
   const [activeSearchId, setActiveSearchId] = useState(null);
 
-  // 1. Fetch roles once and identify the "President" role
+  // 1. Fetch roles và nhận diện role "PRESIDENT" không phân biệt hoa thường
   useEffect(() => {
     async function loadRoles() {
       try {
@@ -23,7 +23,9 @@ export default function MemberInputList({
         const roleList = data.map(r => ({ value: r.id, label: r.name }));
         setRoles(roleList);
 
-        const pRole = roleList.find(r => r.label === 'President');
+        // Sửa ở đây: So sánh in hoa để khớp với dữ liệu từ API
+        const pRole = roleList.find(r => r.label.toUpperCase() === 'PRESIDENT');
+
         if (pRole) setPresidentRoleId(pRole.value);
         setRolesLoaded(true);
       } catch (error) {
@@ -33,11 +35,10 @@ export default function MemberInputList({
     loadRoles();
   }, []);
 
-  // 2. Fix the President Role ID sync issue
+  // 2. Đồng bộ President Role ID
   useEffect(() => {
     if (!rolesLoaded || !presidentRoleId) return;
     const president = members.find(m => m.isPresident);
-    // If president exists but role is not yet assigned, assign it
     if (president && president.role !== presidentRoleId) {
       onMemberChange(president.id, 'role', presidentRoleId);
     }
@@ -48,7 +49,6 @@ export default function MemberInputList({
       const term = searchTerm.trim();
       if (term.length < 3) {
         setSearchResults(prev => ({ ...prev, [memberId]: [] }));
-        onMemberChange(memberId, 'userId', '');
         return;
       }
       try {
@@ -69,7 +69,7 @@ export default function MemberInputList({
     onMemberChange(memberId, 'userId', user.id);
     onMemberChange(memberId, 'name', user.name);
     onMemberChange(memberId, 'code', user.code);
-    onMemberChange(memberId, 'role', ''); // Reset role for new selection
+    onMemberChange(memberId, 'role', '');
     setSearchResults(prev => ({ ...prev, [memberId]: [] }));
     setActiveSearchId(null);
   };
@@ -86,7 +86,6 @@ export default function MemberInputList({
             {member.isPresident ? 'President' : `Member ${index + 1}`}
           </label>
 
-          {/* Search Input */}
           <div className='relative flex-1'>
             <input
               type='text'
@@ -103,9 +102,7 @@ export default function MemberInputList({
               onBlur={() => setTimeout(() => setActiveSearchId(null), 200)}
               readOnly={member.isPresident}
               className={`w-full rounded-lg border p-2.5 ${member.isPresident ? 'bg-gray-100 italic' : 'bg-white'}`}
-              placeholder={
-                member.isPresident ? '' : 'Search name or student ID...'
-              }
+              placeholder={member.isPresident ? '' : 'Search name or ID...'}
             />
             {!member.isPresident && (
               <Search
@@ -114,7 +111,6 @@ export default function MemberInputList({
               />
             )}
 
-            {/* Search Dropdown */}
             {activeSearchId === member.id && !member.isPresident && (
               <div className='absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border bg-white shadow-2xl'>
                 {(searchResults[member.id] || []).length > 0 ? (
@@ -139,12 +135,11 @@ export default function MemberInputList({
             )}
           </div>
 
-          {/* Role Select */}
           <select
             value={member.role}
             onChange={e => onMemberChange(member.id, 'role', e.target.value)}
             disabled={member.isPresident || !rolesLoaded}
-            className='w-40 rounded-lg border bg-white p-2.5 text-sm'
+            className='w-44 rounded-lg border bg-white p-2.5 text-sm uppercase' // Thêm uppercase để đồng bộ giao diện
           >
             <option value='' disabled>
               Select Role
@@ -164,6 +159,7 @@ export default function MemberInputList({
 
           {!member.isPresident && (
             <button
+              type='button'
               onClick={() => onRemoveMember(member.id)}
               className='text-red-400 hover:text-red-600'
             >

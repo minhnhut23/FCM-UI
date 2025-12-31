@@ -45,13 +45,9 @@ export const studentRoutes = {
   element: <StudentRoutes />,
   children: [
     { path: 'post', element: <PostDetail /> },
-
     { path: 'explore/clbpage/:id', element: <ExploreClb /> },
-
-    { path: 'form/createevt', element: <CreateEvent /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/listjoin', element: <ListStudentJoin /> },
-
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update', element: <UpdateClub /> },
     { path: 'club/feedback/:id', element: <ClubFeedback /> },

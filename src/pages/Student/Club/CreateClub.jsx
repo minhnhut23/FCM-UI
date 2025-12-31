@@ -1,200 +1,62 @@
-import { CheckCircle } from 'lucide-react';
+import { Camera, CheckCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import MemberInputList from '../../../components/form/CreateClub/MemberInputList';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router';
 import SignaturePad from '../../../components/form/CreateClub/SignaturePad';
-import ApplicationFileInput from '../../../components/form/SendApplication/ApplicationFileInput';
-import InputAvatar from '../../../components/gallery/InputAvatar';
 import { clubService } from '../../../services/clubService';
-import { userService } from '../../../services/userService';
+import { eventService } from '../../../services/eventService';
 
-export default function CreateClub() {
-  const initialClubForm = {
-    name: '',
-    introduction: '',
-    purpose: '',
-    ruleText: '',
-    avatarUrl: '',
-    avatarFile: null,
-  };
-
-  const fileInputRef = useRef(null);
-  const [clubForm, setClubForm] = useState(initialClubForm);
-  const [uploading, setUploading] = useState(false);
+export default function CreateEvent() {
+  const navigate = useNavigate();
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [clubs, setClubs] = useState([]);
   const [successMessage, setSuccessMessage] = useState('');
-
-  const [currentUser, setCurrentUser] = useState(null);
-  const [initialMembers, setInitialMembers] = useState([]);
 
   const signaturePadRef = useRef(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
-  const [ruleFile, setRuleFile] = useState(null);
-  const [planFile, setPlanFile] = useState(null);
 
-  // ========== TẢI USER HIỆN TẠI VÀ THIẾT LẬP PRESIDENT ==========
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm();
+
   useEffect(() => {
-    async function fetchCurrentUser() {
+    const fetchClubs = async () => {
       try {
-        const user = await userService.getCurrentUser();
-        // Giả định response.data có { id, code, name }
-
-        setCurrentUser(user);
-
-        if (user) {
-          const newPresident = {
-            id: Date.now(),
-            code: user.code, // <--- Đã đổi thành code
-            name: user.name, // <--- Đã đổi thành name
-            userId: user.id,
-            role: '',
-            isPresident: true,
-          };
-
-          setInitialMembers([
-            newPresident,
-            {
-              id: Date.now() + 1,
-              code: '',
-              name: '',
-              userId: '',
-              role: '',
-              isPresident: false,
-            },
-            {
-              id: Date.now() + 2,
-              code: '',
-              name: '',
-              userId: '',
-              role: '',
-              isPresident: false,
-            },
-          ]);
-        }
+        const response = await clubService.fetchAllClubs();
+        setClubs(response || []);
       } catch (error) {
-        console.error('Failed to fetch current user:', error);
-        // Fallback
-        setInitialMembers([
-          {
-            id: Date.now(),
-            code: 'CE000000',
-            name: 'President (Error)',
-            userId: 'CE000000',
-            role: '',
-            isPresident: true,
-          }, // <--- Đã đổi thành code và name
-          {
-            id: Date.now() + 1,
-            code: '',
-            name: '',
-            userId: '',
-            role: '',
-            isPresident: false,
-          },
-          {
-            id: Date.now() + 2,
-            code: '',
-            name: '',
-            userId: '',
-            role: '',
-            isPresident: false,
-          },
-        ]);
+        console.error('Error loading clubs:', error);
       }
-    }
-    fetchCurrentUser();
+    };
+    fetchClubs();
   }, []);
 
-  const showTemporaryMessage = useCallback((message, isError = false) => {
+  const showTemporaryMessage = useCallback(message => {
     setSuccessMessage(message);
     setTimeout(() => setSuccessMessage(''), 5000);
   }, []);
 
-  const handleSignatureStatusChange = isAvailable => {
-    setSignatureAvailable(isAvailable);
-  };
-
-  const handleClick = ref => {
-    ref.current.click();
-  };
-
-  // ========== HANDLE AVATAR ==========
-  const handleAvatarSelect = e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (clubForm.avatarUrl.startsWith('blob:')) {
-      URL.revokeObjectURL(clubForm.avatarUrl);
-    }
-
-    const fileUrl = URL.createObjectURL(file);
-
-    setClubForm(prev => ({
-      ...prev,
-      avatarUrl: fileUrl,
-      avatarFile: file,
+  const handleImagesChange = e => {
+    const files = Array.from(e.target.files || []);
+    const newImages = files.map(file => ({
+      file: file,
+      preview: URL.createObjectURL(file),
     }));
-
-    setUploading(false);
+    setSelectedImages(prev => [...prev, ...newImages]);
+    e.target.value = null;
   };
 
-  // ========== FILE SELECT (Rule và Plan) ==========
-  const handleFileSelect = (e, fileType) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      if (fileType === 'rule') setRuleFile(null);
-      else setPlanFile(null);
-      return;
-    }
-
-    if (!file.name.toLowerCase().includes(fileType)) {
-      showTemporaryMessage(
-        `File name for ${fileType} must contain "${fileType}".`,
-        true
-      );
-      e.target.value = null;
-      return;
-    }
-
-    if (fileType === 'rule') setRuleFile(file);
-    else setPlanFile(file);
+  const removeImage = index => {
+    setSelectedImages(prev => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].preview);
+      updated.splice(index, 1);
+      return updated;
+    });
   };
 
-  // ========== MEMBERS ==========
-  const handleAddMember = () => {
-    setInitialMembers(prev => [
-      ...prev,
-      {
-        id: Date.now(),
-        code: '',
-        name: '',
-        userId: '',
-        role: '',
-        isPresident: false,
-      }, // <--- Đã đổi thành code và name
-    ]);
-  };
-
-  const handleRemoveMember = id => {
-    if (initialMembers.length <= 2) {
-      showTemporaryMessage('A minimum of 3 members is required.', true);
-      return;
-    }
-
-    setInitialMembers(prev => prev.filter(m => m.id !== id));
-  };
-
-  const handleMemberChange = (id, field, value) => {
-    setInitialMembers(prev =>
-      prev.map(m => (m.id === id ? { ...m, [field]: value } : m))
-    );
-  };
-
-  // ========== INPUT FORM ==========
-  const handleFormChange = e => {
-    const { name, value } = e.target;
-    setClubForm(prev => ({ ...prev, [name]: value }));
-  };
-
-  // Convert base64 signature → File
   const dataURLtoFile = (dataurl, filename) => {
     const arr = dataurl.split(',');
     const mime = arr[0].match(/:(.*?);/)[1];
@@ -205,273 +67,239 @@ export default function CreateClub() {
     return new File([u8arr], filename, { type: mime });
   };
 
-  // ========== SUBMIT ==========
-  const handleSubmit = async e => {
-    e.preventDefault();
-    setUploading(true);
-
+  const onSubmit = async data => {
     const canvas = signaturePadRef.current;
-    const ruleTextTrimmed = String(clubForm.ruleText).trim();
-
-    // Validate signature
     if (!signatureAvailable || !canvas) {
-      showTemporaryMessage('President signature is required.', true);
-      setUploading(false);
+      showTemporaryMessage('Official signature is required.');
       return;
     }
 
-    // Validate rule
-    if (!ruleFile && !ruleTextTrimmed) {
-      showTemporaryMessage('Rule file or rule text must be provided.', true);
-      setUploading(false);
-      return;
-    }
-
-    // Validate roles
-    if (initialMembers.slice(1).some(m => !m.role)) {
-      showTemporaryMessage('Each member must have a role.', true);
-      setUploading(false);
-      return;
-    }
-
-    // Validate user ID (kiểm tra đã tìm kiếm và chọn user hợp lệ)
-    const isAnyMemberMissingUser = initialMembers.some(
-      m => !m.userId || !m.name.trim() || m.name.includes('Can not find user') // <--- Đã đổi thành name
-    );
-    if (isAnyMemberMissingUser) {
-      showTemporaryMessage(
-        'Please ensure all members are selected via search and have a valid name.',
-        true
-      );
-      setUploading(false);
-      return;
-    }
-
-    // Validate plan
-    if (!planFile) {
-      showTemporaryMessage('Action plan file is required.', true);
-      setUploading(false);
-      return;
-    }
-
-    // Convert signature
-    const signatureBase64 = canvas.toDataURL('image/png');
-    const signatureFile = dataURLtoFile(signatureBase64, 'signature.png');
-
-    // Convert members → JSON (SỬ DỤNG userId và roleId)
-    const membersData = initialMembers.map(m => ({
-      userId: m.userId,
-      roleId: m.role,
-    }));
-
-    // ===== BUILD FORM DATA =====
     const formData = new FormData();
-    formData.append('name', clubForm.name);
-    formData.append('introduction', clubForm.introduction);
-    formData.append('purpose', clubForm.purpose);
+    Object.keys(data).forEach(key => {
+      if (key !== 'organizers') formData.append(key, data[key]);
+    });
 
-    // RULE PROCESSING
-    if (ruleFile) {
-      formData.append('ruleFile', ruleFile, `rule_${ruleFile.name}`);
-      formData.append('ruleText', '');
-    } else {
-      formData.append('ruleText', ruleTextTrimmed);
-
-      // Gửi file rỗng để làm hài lòng server API
-      formData.append(
-        'ruleFile',
-        new File([], 'empty-rule.txt', {
-          type: 'text/plain',
-        })
-      );
+    if (data.organizers) {
+      data.organizers.forEach(id => formData.append('organizers', id));
     }
 
-    // PLAN
-    formData.append('planFile', planFile, `plan_${planFile.name}`);
+    selectedImages.forEach(img => formData.append('images', img.file));
 
-    // AVATAR
-    if (clubForm.avatarFile) {
-      formData.append('avatarFile', clubForm.avatarFile);
-    }
+    const signatureBase64 = canvas.toDataURL('image/png');
+    formData.append(
+      'signatureFile',
+      dataURLtoFile(signatureBase64, 'signature.png')
+    );
 
-    // MEMBERS
-    formData.append('membersJson', JSON.stringify(membersData));
-
-    // SIGNATURE
-    formData.append('signatureFile', signatureFile, 'signature.png');
-
-    // Debug log
-    console.log('===== FORM DATA =====');
-    for (const [key, value] of formData.entries()) {
-      if (value instanceof File)
-        console.log(key, value.name, value.size, value.type);
-      else console.log(key, value);
-    }
-    console.log('=====================');
-
-    // Submit API
     try {
-      const response = await clubService.createClub(formData);
-
-      if (response.success) {
-        showTemporaryMessage(
-          '✅ Hồ sơ CLB đã được gửi thành công và đang chờ xét duyệt.',
-          false // isError = false
-        );
-      } else {
-        showTemporaryMessage(response.message || 'Submission failed.', true);
-      }
-    } catch (err) {
-      console.error(err);
-      showTemporaryMessage('Server error.', true);
-    } finally {
-      setUploading(false);
+      await eventService.createEvent(formData);
+      showTemporaryMessage('✅ Event proposal submitted successfully.');
+      setTimeout(() => navigate(-1), 2000);
+    } catch (error) {
+      showTemporaryMessage('Submission failed: ' + error.message);
     }
   };
 
-  // Cập nhật cấu trúc mảng để chứa label (Nhãn hiển thị)
-  const textAreas = [
-    {
-      name: 'introduction',
-      label: '1. Introduction',
-      rows: 3,
-      placeholder: 'Giới thiệu về CLB...',
-    },
-    {
-      name: 'purpose',
-      label: '2. Purpose',
-      rows: 3,
-      placeholder: 'Mục đích thành lập CLB...',
-    },
-    {
-      name: 'ruleText',
-      label: '3. Rule Text (Optional)',
-      rows: 5,
-      placeholder:
-        'Nội dung điều lệ, quy tắc hoạt động của CLB (nếu không tải file)...',
-    },
-  ];
-
   return (
-    <div className='flex min-h-screen justify-center'>
+    <div className='flex min-h-screen justify-center p-4'>
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleSubmit(onSubmit)}
         className='w-full max-w-3xl rounded-lg bg-white p-6 shadow-lg sm:p-8'
       >
-        <a href='/stdclb' className='text-sm text-blue-600 hover:underline'>
-          ← Back to Clubs
-        </a>
+        <button
+          onClick={() => navigate(-1)}
+          className='text-sm text-blue-600 hover:underline'
+        >
+          ← Back to Events
+        </button>
 
         <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-800'>
-          Create new CLUB
+          Create new EVENT
         </h1>
 
-        {/* Avatar / President Info */}
-        <div className='mb-8 flex items-center gap-6 rounded-lg p-4'>
-          <InputAvatar
-            label=''
-            currentUrl={clubForm.avatarUrl}
-            inputRef={fileInputRef}
-            onFileSelect={handleAvatarSelect}
-            handleClick={handleClick}
-            uploading={uploading}
-          />
-          <div>
-            <h2 className='text-lg font-semibold text-gray-700'>
-              {currentUser?.name || 'Loading President...'}{' '}
-              {/* <--- Đã đổi thành name */}
-              <span className='font-light text-blue-600'>• President</span>
-            </h2>
-            <p className='text-sm text-gray-500'>
-              MSSV: {currentUser?.code || 'CE000000'}
-            </p>{' '}
-            {/* <--- Đã đổi thành code */}
-          </div>
-        </div>
-
-        {/* Main Text Inputs */}
         <div className='space-y-5'>
-          {/* CLUB NAME INPUT with Label */}
+          {/* Event Name */}
           <div>
-            <label
-              htmlFor='name'
-              className='mb-1 block text-lg font-medium text-gray-700'
-            >
-              Club Name
+            <label className='mb-1 block text-lg font-medium text-gray-700'>
+              Event Name
             </label>
             <input
-              id='name'
-              name='name'
               type='text'
-              value={clubForm.name}
-              onChange={handleFormChange}
-              placeholder='Tên CLB viết hoa, không dấu (ví dụ: CE CLUB CODE)'
-              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
+              {...register('name', { required: true })}
+              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 outline-none focus:ring-2 focus:ring-blue-500/20'
               required
             />
           </div>
 
-          {/* TEXT AREAS with Label */}
-          {textAreas.map(field => (
-            <div key={field.name}>
-              <label
-                htmlFor={field.name}
-                className='mb-1 block text-lg font-medium text-gray-700'
-              >
-                {field.label}
+          {/* Organizers */}
+          <div>
+            <label className='mb-1 block text-lg font-medium text-gray-700'>
+              Organizing Entities
+            </label>
+            <select
+              multiple
+              {...register('organizers', { required: true })}
+              className='min-h-[100px] w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm outline-none'
+            >
+              {clubs.map(club => (
+                <option key={club.id} value={club.id} className='px-2 py-1'>
+                  {club.name}
+                </option>
+              ))}
+            </select>
+            <p className='mt-1 text-xs text-gray-400 italic'>
+              Hold Ctrl/Cmd to select multiple
+            </p>
+          </div>
+
+          {/* Logistics Row */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div>
+              <label className='mb-1 block text-lg font-medium text-gray-700'>
+                Start Date & Time
               </label>
-              <textarea
-                id={field.name}
-                name={field.name}
-                rows={field.rows}
-                value={clubForm[field.name]}
-                onChange={handleFormChange}
-                placeholder={field.placeholder}
+              <div className='flex gap-2'>
+                <input
+                  type='date'
+                  {...register('startDate', { required: true })}
+                  className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm'
+                  required
+                />
+                <input
+                  type='time'
+                  {...register('startTime', { required: true })}
+                  className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm'
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label className='mb-1 block text-lg font-medium text-gray-700'>
+                End Date & Time
+              </label>
+              <div className='flex gap-2'>
+                <input
+                  type='date'
+                  {...register('endDate', { required: true })}
+                  className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm'
+                  required
+                />
+                <input
+                  type='time'
+                  {...register('endTime', { required: true })}
+                  className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm'
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Location & Budget */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div>
+              <label className='mb-1 block text-lg font-medium text-gray-700'>
+                Venue Location
+              </label>
+              <input
+                type='text'
+                {...register('location', { required: true })}
                 className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
-                required={field.name !== 'ruleText'}
+                required
               />
             </div>
-          ))}
+            <div>
+              <label className='mb-1 block text-lg font-medium text-gray-700'>
+                Budget (VND)
+              </label>
+              <input
+                type='number'
+                {...register('budget', { required: true })}
+                className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3'
+                required
+              />
+            </div>
+          </div>
 
-          {/* Files */}
-          <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-inner'>
-            <h3 className='mb-4 text-xl font-bold text-gray-800'>
-              Application Documents
-            </h3>
-
-            <ApplicationFileInput
-              fileType='rule'
-              currentFile={ruleFile}
-              label='1. Club Rule File'
-              handleFileSelect={handleFileSelect}
-              isRuleTextFilled={clubForm.ruleText.trim().length > 0}
-            />
-
-            <ApplicationFileInput
-              fileType='plan'
-              currentFile={planFile}
-              label='2. Action Plan File (Required)'
-              handleFileSelect={handleFileSelect}
-              isRuleTextFilled={false}
+          {/* Details */}
+          <div>
+            <label className='mb-1 block text-lg font-medium text-gray-700'>
+              Introduction
+            </label>
+            <textarea
+              {...register('introduction', { required: true })}
+              rows={2}
+              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 outline-none'
+              required
             />
           </div>
 
-          {/* Members */}
-          <MemberInputList
-            members={initialMembers}
-            onAddMember={handleAddMember}
-            onRemoveMember={handleRemoveMember}
-            onMemberChange={handleMemberChange}
-          />
+          <div>
+            <label className='mb-1 block text-lg font-medium text-gray-700'>
+              Full Content & Plan
+            </label>
+            <textarea
+              {...register('content', { required: true })}
+              rows={5}
+              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 outline-none'
+              required
+            />
+          </div>
+
+          {/* Media Section */}
+          <div>
+            <label className='mb-2 block text-lg font-medium text-gray-700'>
+              Supporting Media
+            </label>
+            <div className='flex flex-wrap gap-3'>
+              <input
+                type='file'
+                multiple
+                accept='image/*'
+                onChange={handleImagesChange}
+                className='hidden'
+                id='event-imgs'
+              />
+              <label
+                htmlFor='event-imgs'
+                className='flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100'
+              >
+                <Camera size={20} className='text-gray-400' />
+                <span className='mt-1 text-[10px] font-bold text-gray-400 uppercase'>
+                  Add
+                </span>
+              </label>
+              {selectedImages.map((img, i) => (
+                <div key={i} className='group relative h-20 w-20'>
+                  <img
+                    src={img.preview}
+                    className='h-full w-full rounded-xl border border-gray-200 object-cover'
+                    alt='preview'
+                  />
+                  <button
+                    type='button'
+                    onClick={() => removeImage(i)}
+                    className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100'
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* Signature */}
-          <SignaturePad
-            signatureCanvasRef={signaturePadRef}
-            onSignatureChange={handleSignatureStatusChange}
-            onSuccessMessage={showTemporaryMessage}
-          />
+          <div className='pt-4'>
+            <label className='mb-1 block text-lg font-medium text-gray-700'>
+              Authorizing Signature
+            </label>
+            <SignaturePad
+              signatureCanvasRef={signaturePadRef}
+              onSignatureChange={status => setSignatureAvailable(status)}
+              onSuccessMessage={showTemporaryMessage}
+            />
+          </div>
 
-          {/* Success message */}
+          {/* Toast Message */}
           {successMessage && (
             <div className='fixed right-4 bottom-4 z-50 flex items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
               <CheckCircle className='mr-2' size={20} />
@@ -480,13 +308,13 @@ export default function CreateClub() {
           )}
 
           {/* Submit */}
-          <div className='flex justify-end pt-8'>
+          <div className='flex justify-end pt-6'>
             <button
               type='submit'
-              className='rounded-xl bg-blue-600 px-8 py-3 text-base font-medium text-white shadow-md hover:bg-blue-700'
-              disabled={uploading}
+              disabled={isSubmitting}
+              className='rounded-xl bg-blue-600 px-10 py-3 text-base font-medium text-white shadow-md transition-colors hover:bg-blue-700 disabled:bg-gray-400'
             >
-              Confirm
+              {isSubmitting ? 'Submitting...' : 'Confirm'}
             </button>
           </div>
         </div>
