@@ -39,4 +39,7 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{js,jsx}'],
     exclude: ['node_modules', 'dist', '.git'],
   },
+  define: {
+    global: 'window',
+  },
 });
