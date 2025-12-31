@@ -1,71 +1,131 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GoSearch } from 'react-icons/go';
+import { chatService } from '../../services/conversationService';
+import { userService } from '../../services/userService';
+import {
+  connectChatWS,
+  disconnectChatWS,
+} from '../../services/websocket/conversationWS';
 import ChatDetail from './ChatDetail';
 import Message from './Message';
 
 export default function ChatBox() {
-  // Dữ liệu tin nhắn cố định
-  const messages = [
-    {
-      id: 1,
-      avatar:
-        'https://i.pinimg.com/1200x/6f/12/65/6f1265dd6c5354e48446cf2fc7e48800.jpg',
-      name: 'Bánh cute',
-      message: 'Ê tuần sau có đi...',
-      type: 'private',
-    },
-    {
-      id: 2,
-      avatar:
-        'https://i.pinimg.com/736x/8a/58/33/8a5833fb7075cb0d4205a7b16110b709.jpg',
-      name: 'Nhân Nguyễn',
-      message: 'Hi bạn',
-      type: 'private',
-    },
-    {
-      id: 3,
-      avatar:
-        'https://i.pinimg.com/736x/e9/33/0d/e9330d6f65c25d2c54cd6079c948b6c9.jpg',
-      name: 'Nhóm học tập',
-      message: 'Trao đổi bài tập',
-      type: 'group',
-    },
-    {
-      id: 4,
-      avatar:
-        'https://i.pinimg.com/736x/d9/25/b8/d925b87a3f5eddd3b93d487e8467eb59.jpg',
-      name: 'F-BAM GROUP',
-      message: 'Cuối tuần đi đư...',
-      type: 'group',
-    },
-    {
-      id: 5,
-      avatar:
-        'https://i.pinimg.com/736x/a8/79/8d/a8798d7d3b92964e59c4340a32436ee2.jpg',
-      name: 'Đánh bóng FC',
-      message: 'Trận hồi nãy thắ...',
-      type: 'group',
-    },
-  ];
+  const [currentUser, setCurrentUser] = useState(null);
+  const [conversations, setConversations] = useState([]);
+  const [windows, setWindows] = useState({});
+  const [order, setOrder] = useState([]);
+  const [activeMessages, setActiveMessages] = useState({});
+  const [userCache, setUserCache] = useState({});
 
-  // Quản lý trạng thái cửa sổ chat
-  const [windows, setWindows] = useState({}); // { [id]: { minimized: boolean } }
-  const [order, setOrder] = useState([]); // Thứ tự hiển thị
-
-  const usersById = useMemo(
-    () => Object.fromEntries(messages.map(u => [u.id, u])),
-    [messages]
-  );
-
-  // --- Các hành động (Actions) ---
-  const handleOpenChat = msg => {
-    setWindows(prev => ({ ...prev, [msg.id]: { minimized: false } }));
-    setOrder(prev => {
-      const filtered = prev.filter(id => id !== msg.id);
-      return [...filtered, msg.id];
-    });
+  const fetchUserInfo = async userId => {
+    if (!userId || userCache[userId]) return;
+    try {
+      const userData = await userService.getUserById(userId);
+      setUserCache(prev => ({ ...prev, [userId]: userData }));
+    } catch (err) {
+      console.error('Lỗi fetch user:', userId, err);
+    }
   };
 
+  // 1. Khởi tạo: Lấy thông tin bản thân, danh sách hội thoại và kết nối WS
+  useEffect(() => {
+    const initChat = async () => {
+      try {
+        // Lấy User hiện tại để phân biệt isMe
+        const user = await userService.getCurrentUser();
+        setCurrentUser(user);
+
+        // Lấy danh sách chat
+        const convs = await chatService.getConversations();
+        setConversations(convs);
+      } catch (error) {
+        console.error('Lỗi khởi tạo ChatBox:', error);
+      }
+    };
+
+    initChat();
+
+    // Lắng nghe WebSocket
+    connectChatWS(async newMsg => {
+      console.log('Tin nhắn mới từ WS:', newMsg);
+      const { conversationId } = newMsg;
+
+      // Gọi lấy info user ngay khi nhận tin (để nạp vào cache)
+      if (newMsg.senderId) {
+        await fetchUserInfo(newMsg.senderId);
+      }
+
+      if (!conversationId) {
+        console.error('LỖI: Tin nhắn từ WS không có conversationId!', newMsg);
+        return;
+      }
+
+      // A. Cập nhật tin nhắn vào state activeMessages
+      setActiveMessages(prev => {
+        const currentList = prev[conversationId] || [];
+        // Chống trùng lặp tin nếu BE gửi lại tin của chính mình
+        if (currentList.some(m => m.id === newMsg.id)) return prev;
+
+        return {
+          ...prev,
+          [conversationId]: [...currentList, newMsg],
+        };
+      });
+
+      // B. Cập nhật lastMessage ở danh sách bên trái và đưa lên đầu
+      setConversations(prev => {
+        const index = prev.findIndex(c => c.id === conversationId);
+        if (index === -1) return prev;
+
+        const updatedConv = { ...prev[index], lastMessage: newMsg };
+        const otherConvs = prev.filter(c => c.id !== conversationId);
+        return [updatedConv, ...otherConvs];
+      });
+    });
+
+    return () => disconnectChatWS();
+  }, []);
+
+  // 2. Xử lý mở cửa sổ chat
+  const handleOpenChat = async conv => {
+    const id = conv.id;
+
+    // Mở/Khôi phục cửa sổ
+    setWindows(prev => ({ ...prev, [id]: { minimized: false } }));
+    // Đưa lên đầu thứ tự hiển thị (bên phải nhất)
+    setOrder(prev => [...prev.filter(x => x !== id), id]);
+
+    // Nếu chưa có tin nhắn trong state thì load lịch sử từ API
+    if (!activeMessages[id]) {
+      try {
+        const data = await chatService.getMessages(id, 0, 20);
+        // BE trả về Desc (mới nhất trước), FE cần Reverse để hiện đúng luồng thời gian
+        const history = (data.content || data).slice().reverse();
+
+        // Tìm tất cả senderId duy nhất trong lịch sử tin nhắn
+        const uniqueSenderIds = [...new Set(history.map(m => m.senderId))];
+
+        // Gọi lấy thông tin cho từng người (hàm fetchUserInfo đã có cache check bên trong)
+        uniqueSenderIds.forEach(senderId => fetchUserInfo(senderId));
+
+        setActiveMessages(prev => ({ ...prev, [id]: history }));
+      } catch (err) {
+        console.error('Load lịch sử tin nhắn thất bại:', err);
+      }
+    }
+  };
+
+  // 3. Xử lý gửi tin nhắn
+  const handleSendMessage = async (id, text, files) => {
+    try {
+      // Gọi API gửi tin. Tin nhắn sẽ tự động hiện lên thông qua WebSocket callback ở trên.
+      await chatService.sendMessage(id, text, files);
+    } catch (err) {
+      console.error('Gửi tin nhắn thất bại:', err);
+    }
+  };
+
+  // 4. Các hàm quản lý cửa sổ
   const handleCloseChat = id => {
     setWindows(prev => {
       const next = { ...prev };
@@ -75,98 +135,97 @@ export default function ChatBox() {
     setOrder(prev => prev.filter(x => x !== id));
   };
 
-  const handleMinimizeChat = id => {
+  const handleMinimizeChat = id =>
     setWindows(prev => ({ ...prev, [id]: { minimized: true } }));
-  };
 
   const handleRestoreChat = id => {
     setWindows(prev => ({ ...prev, [id]: { minimized: false } }));
-    setOrder(prev => {
-      const filtered = prev.filter(x => x !== id);
-      return [...filtered, id];
-    });
+    setOrder(prev => [...prev.filter(x => x !== id), id]);
   };
 
-  // Các danh sách ID thu nhỏ/mở rộng
-  const expandedIds = useMemo(
-    () => order.filter(id => windows[id] && !windows[id].minimized),
-    [order, windows]
-  );
-  const minimizedIds = useMemo(
-    () => order.filter(id => windows[id] && windows[id].minimized),
-    [order, windows]
-  );
+  const expandedIds = order.filter(id => windows[id] && !windows[id].minimized);
+  const minimizedIds = order.filter(id => windows[id] && windows[id].minimized);
 
   return (
     <div className='z-0 rounded-xl bg-white p-4 shadow-lg'>
       <div className='flex justify-center p-4 text-3xl font-bold'>Chat</div>
 
-      {/* Thanh tìm kiếm */}
+      {/* Tìm kiếm */}
       <div className='relative mb-4'>
-        <button
-          type='button'
-          className='absolute inset-y-0 right-2 flex items-center p-5 hover:scale-105 hover:text-blue-600'
-        >
+        <button className='absolute inset-y-0 right-2 flex items-center p-5 hover:scale-105 hover:text-blue-600'>
           <GoSearch className='h-5 w-5' />
         </button>
         <input
           type='text'
-          placeholder='Search...'
+          placeholder='Tìm kiếm hội thoại...'
           className='w-full rounded-full border border-gray-300 py-2 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
         />
       </div>
 
-      {/* Danh sách chat (Luôn hiện tất cả) */}
-      <div className='space-y-1'>
-        {messages.map(msg => (
+      {/* Danh sách hội thoại bên trái */}
+      <div className='max-h-[500px] space-y-1 overflow-y-auto'>
+        {conversations.map(conv => (
           <div
-            key={msg.id}
-            onClick={() => handleOpenChat(msg)}
+            key={conv.id}
+            onClick={() => handleOpenChat(conv)}
             className='cursor-pointer rounded-lg transition-colors hover:bg-gray-50'
           >
             <Message
-              avatar={msg.avatar}
-              name={msg.name}
-              message={msg.message}
+              avatar={conv.imageUrl}
+              name={conv.name}
+              message={conv.lastMessage?.message || 'Bắt đầu trò chuyện...'}
             />
           </div>
         ))}
       </div>
 
-      {/* Vùng khung chat đang mở */}
-      <div className='pointer-events-auto fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
+      {/* Các cửa sổ chat đang mở */}
+      <div className='pointer-events-none fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
         {expandedIds.map(id => {
-          const chat = usersById[id];
+          const conv = conversations.find(c => c.id === id);
+          if (!conv) return null;
+
           return (
-            <ChatDetail
-              key={id}
-              user={{ avatar: chat.avatar, name: chat.name }}
-              messages={[
-                { content: chat.message, isMe: false },
-                { content: 'Hello! This is a demo reply.', isMe: true },
-              ]}
-              onSend={text => console.log('Send to', id, text)}
-              onClose={() => handleCloseChat(id)}
-              onMinimize={() => handleMinimizeChat(id)}
-            />
+            <div key={id} className='pointer-events-auto'>
+              <ChatDetail
+                user={{ ...conv, avatar: conv.imageUrl }}
+                messages={
+                  activeMessages[id]?.map(m => ({
+                    content: m.message || m.content,
+                    isMe:
+                      currentUser &&
+                      String(m.senderId) === String(currentUser.id),
+                    senderName: userCache[m.senderId]?.name || 'Đang tải...',
+                    senderAvatar:
+                      userCache[m.senderId]?.avatar ||
+                      userCache[m.senderId]?.imageUrl,
+                    files:
+                      m.files?.map(f => (typeof f === 'string' ? f : f.url)) ||
+                      [],
+                  })) || []
+                }
+                onSend={(id, text, files) => handleSendMessage(id, text, files)}
+                onClose={() => handleCloseChat(id)}
+                onMinimize={() => handleMinimizeChat(id)}
+              />
+            </div>
           );
         })}
       </div>
 
-      {/* Vùng các nút tròn thu nhỏ */}
-      <div className='pointer-events-auto fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
+      {/* Các nút icon khi thu nhỏ */}
+      <div className='pointer-events-none fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
         {minimizedIds.map(id => {
-          const chat = usersById[id];
+          const conv = conversations.find(c => c.id === id);
           return (
             <button
               key={id}
               onClick={() => handleRestoreChat(id)}
-              title={chat.name}
-              className='h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg transition-transform hover:scale-110'
+              className='pointer-events-auto h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg transition-transform hover:scale-110'
             >
               <img
-                src={chat.avatar}
-                alt={chat.name}
+                src={conv?.imageUrl}
+                alt='avatar'
                 className='h-full w-full object-cover'
               />
             </button>
