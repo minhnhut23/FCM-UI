@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoAttach, IoClose, IoPerson, IoRemove } from 'react-icons/io5';
+import { chatService } from '../../services/conversationService';
 import ChatImage from './ChatImage';
 
 export default function ChatDetail({
@@ -13,9 +14,26 @@ export default function ChatDetail({
   const [files, setFiles] = useState([]);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const isFirstLoad = useRef(true);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Cuộn xuống cuối
+    if (messages.length > 0) {
+      // Nếu là lần đầu mở chat, nhảy thẳng xuống (auto)
+      // Nếu đã mở rồi và có tin nhắn mới, cuộn mượt (smooth)
+      messagesEndRef.current?.scrollIntoView({
+        behavior: isFirstLoad.current ? 'auto' : 'smooth',
+      });
+
+      // Sau lần đầu tiên, đặt lại flag là false
+      isFirstLoad.current = false;
+    }
+    // Nếu tin nhắn cuối cùng là của người khác gửi tới
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && !lastMsg.isMe) {
+      // Gọi API báo đã đọc vì mình đang mở khung chat này
+      chatService.markAsRead(user.id).catch(console.error);
+    }
   }, [messages]);
 
   const handleSend = () => {

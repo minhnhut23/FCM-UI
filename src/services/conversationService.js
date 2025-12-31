@@ -1,4 +1,4 @@
-import { get, post } from '../utils/api';
+import { get, post, put } from '../utils/api';
 
 export const chatService = {
   // 1. Lấy danh sách các cuộc hội thoại của người dùng hiện tại
@@ -43,6 +43,12 @@ export const chatService = {
   // 4. Lấy thông tin chi tiết một cuộc hội thoại (nếu cần)
   getConversationById: async conversationId => {
     const response = await get(`/chat/${conversationId}`);
+    return response.data;
+  },
+
+  markAsRead: async conversationId => {
+    // Sử dụng put vì Controller của bạn là @PutMapping
+    const response = await put(`/chat/${conversationId}/read`);
     return response.data;
   },
 };
