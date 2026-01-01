@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { AdminRoutes } from '../components/auth/AdminRoute';
 
+const Statistic = lazy(() => import('../pages/Admin/Statistic/Statistic'));
 const ClubManage = lazy(
   () => import('../pages/Admin/Management/Club/ClubManage')
 );
@@ -58,6 +59,10 @@ export const adminRoutes = {
     {
       path: 'event/feedback/:id',
       element: <DetailFeedbackManage />,
+    },
+    {
+      path: 'statistic',
+      element: <Statistic />,
     },
   ],
 };

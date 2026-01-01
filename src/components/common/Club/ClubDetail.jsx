@@ -8,7 +8,7 @@ import {
 } from 'react-icons/io5';
 import { clubService } from '../../../services/clubService';
 import DropdownMenu from '../../club/DropdownMenu';
-import LeavePopup from '../../club/ReasonPopup';
+import ReasonPopup from '../../club/ReasonPopup';
 import ListAvatar from '../../gallery/ListAvatar';
 import Content from '../Frame/AttachedItem/Content';
 
@@ -323,12 +323,17 @@ export default function ClubDetail({ club }) {
         <Content description={introduction} />
       </div>
 
-      <LeavePopup
-        name={name}
+      <ReasonPopup
         show={showLeaveModal}
         onClose={() => setShowLeaveModal(false)}
         onConfirm={handleLeaveConfirm}
         isSubmitting={isLeaveProcessing}
+        // Leave Group
+        title={`Leave ${name}`}
+        description="We're sorry to see you go. Please let us know why you are leaving the group so we can improve."
+        placeholder="Ex: I don't have enough time, the content is not relevant..."
+        confirmText='Leave Group'
+        confirmColor='bg-red-600'
       />
     </div>
   );

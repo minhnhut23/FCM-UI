@@ -31,11 +31,6 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-  // --- Xử lý sự kiện chuyển trang ---
-
-  const handlePageChange = newPage => {
-    setPage(newPage - 1);
-  };
 
   return (
     <div className='p-1'>
