@@ -17,14 +17,15 @@ export default function ChatBox() {
   const [activeMessages, setActiveMessages] = useState({});
   const [userCache, setUserCache] = useState({});
 
-  // Dùng Ref để tránh lỗi Closure trong WebSocket callback
+  // State dành cho tìm kiếm
+  const [searchTerm, setSearchTerm] = useState('');
+
   const windowsRef = useRef(windows);
   const currentUserRef = useRef(currentUser);
 
   useEffect(() => {
     windowsRef.current = windows;
   }, [windows]);
-
   useEffect(() => {
     currentUserRef.current = currentUser;
   }, [currentUser]);
@@ -39,6 +40,7 @@ export default function ChatBox() {
     }
   };
 
+  // 1. Khởi tạo & WebSocket (Chỉ chạy 1 lần khi mount)
   useEffect(() => {
     const initChat = async () => {
       try {
@@ -50,28 +52,22 @@ export default function ChatBox() {
         console.error('Lỗi khởi tạo ChatBox:', error);
       }
     };
-
     initChat();
 
     connectChatWS(async newMsg => {
       const { conversationId, senderId } = newMsg;
       if (senderId) fetchUserInfo(senderId);
 
-      // 1. Cập nhật tin nhắn vào khung chat đang mở
       setActiveMessages(prev => {
         const currentList = prev[conversationId] || [];
         if (currentList.some(m => m.id === newMsg.id)) return prev;
         return { ...prev, [conversationId]: [...currentList, newMsg] };
       });
 
-      // 2. Cập nhật danh sách hội thoại bên trái (Last message & Unread count)
       setConversations(prevConvs => {
         const index = prevConvs.findIndex(c => c.id === conversationId);
         if (index === -1) return prevConvs;
-
         const targetConv = prevConvs[index];
-
-        // Kiểm tra trạng thái cửa sổ từ Ref (giá trị mới nhất)
         const isWindowOpen =
           windowsRef.current[conversationId] &&
           !windowsRef.current[conversationId].minimized;
@@ -82,33 +78,42 @@ export default function ChatBox() {
         const updatedConv = {
           ...targetConv,
           lastMessage: newMsg,
-          // Nếu đang mở chat hoặc mình gửi thì unread = 0, ngược lại thì +1
           unreadCount:
             isWindowOpen || isFromMe ? 0 : (targetConv.unreadCount || 0) + 1,
         };
-
-        const otherConvs = prevConvs.filter(c => c.id !== conversationId);
-        return [updatedConv, ...otherConvs]; // Đẩy lên đầu
+        return [updatedConv, ...prevConvs.filter(c => c.id !== conversationId)];
       });
     });
 
     return () => disconnectChatWS();
   }, []);
 
+  // 2. Logic Tìm kiếm (Debounce) - Đặt ở cấp cao nhất của Component
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(async () => {
+      try {
+        const data = searchTerm.trim()
+          ? await chatService.searchConversations(searchTerm)
+          : await chatService.getConversations();
+        setConversations(data);
+      } catch (error) {
+        console.error('Lỗi tìm kiếm:', error);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm]);
+
   const handleOpenChat = async conv => {
     const id = conv.id;
     setWindows(prev => ({ ...prev, [id]: { minimized: false } }));
     setOrder(prev => [...prev.filter(x => x !== id), id]);
-
-    // Reset unread count trên UI
     setConversations(prev =>
       prev.map(c => (c.id === id ? { ...c, unreadCount: 0 } : c))
     );
 
     try {
-      // Báo cho BE là đã đọc
       await chatService.markAsRead(id);
-
       if (!activeMessages[id]) {
         const data = await chatService.getMessages(id, 0, 20);
         const history = (data.content || data).slice().reverse();
@@ -117,15 +122,13 @@ export default function ChatBox() {
         setActiveMessages(prev => ({ ...prev, [id]: history }));
       }
     } catch (err) {
-      console.error('Lỗi khi mở chat:', err);
+      console.error('Lỗi mở chat:', err);
     }
   };
 
   const handleSendMessage = async (id, text, files) => {
     try {
       await chatService.sendMessage(id, text, files);
-      // Khi mình gửi tin, BE sẽ cập nhật readTime của mình qua logic xử lý tin nhắn
-      // hoặc FE có thể gọi thêm markAsRead nếu cần.
     } catch (err) {
       console.error('Gửi tin nhắn thất bại:', err);
     }
@@ -142,10 +145,8 @@ export default function ChatBox() {
 
   const handleMinimizeChat = id =>
     setWindows(prev => ({ ...prev, [id]: { minimized: true } }));
-
-  const handleRestoreChat = id => {
+  const handleRestoreChat = id =>
     handleOpenChat(conversations.find(c => c.id === id));
-  };
 
   const expandedIds = order.filter(id => windows[id] && !windows[id].minimized);
   const minimizedIds = order.filter(id => windows[id] && windows[id].minimized);
@@ -154,23 +155,26 @@ export default function ChatBox() {
     <div className='z-0 rounded-xl bg-white p-4 shadow-lg'>
       <div className='flex justify-center p-4 text-3xl font-bold'>Chat</div>
 
+      {/* Ô tìm kiếm */}
       <div className='relative mb-4'>
         <button className='absolute inset-y-0 right-2 flex items-center p-5 hover:scale-105 hover:text-blue-600'>
-          <GoSearch className='h-5 w-5' />
+          <GoSearch className='h-5 w-5 text-gray-400' />
         </button>
         <input
           type='text'
           placeholder='Tìm kiếm hội thoại...'
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
           className='w-full rounded-full border border-gray-300 py-2 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
         />
       </div>
 
+      {/* Danh sách hội thoại */}
       <div className='max-h-[500px] space-y-1 overflow-y-auto'>
         {conversations.map(conv => (
           <div
             key={conv.id}
             onClick={() => handleOpenChat(conv)}
-            // THÊM: "flex items-center" để căn chỉnh nội dung bên trong theo hàng ngang
             className='relative flex cursor-pointer items-center rounded-lg transition-colors hover:bg-gray-50'
           >
             <div className='flex-1'>
@@ -186,9 +190,9 @@ export default function ChatBox() {
               />
             </div>
 
-            {/* CẬP NHẬT BADGE SỐ ĐỎ: Chỉnh lại vị trí để nó nằm giữa theo chiều dọc */}
+            {/* Badge căn giữa trục dọc hoàn hảo */}
             {conv.unreadCount > 0 && (
-              <span className='absolute right-4 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 pt-[1px] text-[10px] leading-none font-bold text-white shadow-sm'>
+              <span className='absolute top-1/2 right-4 flex h-5 min-w-[20px] -translate-y-1/2 items-center justify-center rounded-full bg-red-500 px-1 pt-[1px] text-[10px] leading-none font-bold text-white shadow-sm'>
                 {conv.unreadCount > 5 ? '5+' : conv.unreadCount}
               </span>
             )}
@@ -196,6 +200,7 @@ export default function ChatBox() {
         ))}
       </div>
 
+      {/* Cửa sổ chat */}
       <div className='pointer-events-none fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
         {expandedIds.map(id => {
           const conv = conversations.find(c => c.id === id);
@@ -226,6 +231,7 @@ export default function ChatBox() {
         })}
       </div>
 
+      {/* Thu nhỏ */}
       <div className='pointer-events-none fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
         {minimizedIds.map(id => {
           const conv = conversations.find(c => c.id === id);
