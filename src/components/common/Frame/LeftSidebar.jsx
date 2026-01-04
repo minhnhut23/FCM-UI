@@ -94,6 +94,11 @@ export default function LeftSidebar() {
             {/* Các links còn lại của Admin */}
             <div className='space-y-1 pt-2'>
               <LinkSidebar
+                to='/management/statistic' // Tên link trong code gốc là '/event'
+                icon={<IoWarningOutline />}
+                description='Statistic'
+              />
+              <LinkSidebar
                 to='/event' // Tên link trong code gốc là '/event'
                 icon={<IoWarningOutline />}
                 description='Report'

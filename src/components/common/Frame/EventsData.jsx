@@ -11,6 +11,10 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
   const [totalPages, setTotalPages] = useState(1);
   const { id } = useParams();
   const size = 10;
+  const handlePageChange = newPage => {
+    // newPage là 1-indexed, setPage là 0-indexed
+    setPage(newPage - 1);
+  };
 
   // --- HÀM TẢI DỮ LIỆU (Chạy 1 lần duy nhất) ---
   const fetchData = useCallback(async () => {
