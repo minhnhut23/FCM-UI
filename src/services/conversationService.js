@@ -1,13 +1,13 @@
 import { get, post, put } from '../utils/api';
 
 export const chatService = {
-  // 1. Lấy danh sách các cuộc hội thoại của người dùng hiện tại
+  // Lấy danh sách các cuộc hội thoại của người dùng hiện tại
   getConversations: async () => {
     const response = await get('/chat');
     return response.data;
   },
 
-  // 2. Lấy danh sách tin nhắn trong một cuộc hội thoại (có phân trang)
+  // Lấy danh sách tin nhắn trong một cuộc hội thoại (có phân trang)
   // BE: @GetMapping("/chat/{conversationId}/message")
   getMessages: async (conversationId, page = 0, size = 10) => {
     const response = await get(
@@ -17,7 +17,7 @@ export const chatService = {
     return response.data;
   },
 
-  // 3. Gửi tin nhắn mới (hỗ trợ cả text và files)
+  // Gửi tin nhắn mới (hỗ trợ cả text và files)
   // BE: @PostMapping(value = "/chat/{conversationId}/message", consumes = "multipart/form-data")
   sendMessage: async (conversationId, messageText, files = []) => {
     const formData = new FormData();
@@ -40,7 +40,7 @@ export const chatService = {
     return response.data;
   },
 
-  // 4. Lấy thông tin chi tiết một cuộc hội thoại (nếu cần)
+  // Lấy thông tin chi tiết một cuộc hội thoại (nếu cần)
   getConversationById: async conversationId => {
     const response = await get(`/chat/${conversationId}`);
     return response.data;
@@ -49,6 +49,12 @@ export const chatService = {
   markAsRead: async conversationId => {
     // Sử dụng put vì Controller của bạn là @PutMapping
     const response = await put(`/chat/${conversationId}/read`);
+    return response.data;
+  },
+
+  // Tìm kiếm hội thoại
+  searchConversations: async name => {
+    const response = await get(`/chat/search?name=${name}`);
     return response.data;
   },
 };
