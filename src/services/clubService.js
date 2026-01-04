@@ -16,7 +16,7 @@ export const clubService = {
   // 2. Huỷ yêu cầu tham gia CLB
   cancelJoinRequest: async clubId => {
     // DELETE /api/clubs/{clubId}/members/cancel
-    await del(`/clubs/${clubId}/members/cancel`);
+    await del(`/clubs/${clubId}/members/requests/cancel`);
     // API trả về 204 NO_CONTENT. Không cần trả về dữ liệu.
   },
   fetchClubMembers: async (clubId, page, size) => {
