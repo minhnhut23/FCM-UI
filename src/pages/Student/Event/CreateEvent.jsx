@@ -6,6 +6,7 @@ import {
   FileText,
   MapPin,
   PenTool,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -23,12 +24,12 @@ export default function CreateEvent() {
   const signaturePadRef = useRef(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
+  // Tìm đến dòng này và sửa lại thành:
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm();
-
+  } = useForm(); // Để trống ngoặc hoặc xóa defaultValues bên trong
   useEffect(() => {
     const fetchClubs = async () => {
       try {
@@ -71,39 +72,53 @@ export default function CreateEvent() {
   };
 
   const onSubmit = async data => {
-    const canvas = signaturePadRef.current;
-    if (!signatureAvailable || !canvas) {
-      alert('Official signature is required to proceed.');
-      return;
-    }
-
     const formData = new FormData();
-    // Append fields
+
+    // --- BƯỚC 1: LỌC DỮ LIỆU "SẠCH" NHƯ POSTMAN ---
     Object.keys(data).forEach(key => {
-      if (key !== 'organizers') formData.append(key, data[key]);
+      const value = data[key];
+
+      // Chỉ append nếu có giá trị (loại bỏ chuỗi rỗng, null, undefined)
+      if (value !== '' && value !== null && value !== undefined) {
+        if (key === 'startTime' || key === 'endTime') {
+          // Thêm giây :00 nếu thiếu
+          const formattedTime = value.length === 5 ? `${value}:00` : value;
+          formData.append(key, formattedTime);
+        } else if (key === 'organizers') {
+          // Gửi mảng IDs
+          if (Array.isArray(value)) {
+            value.forEach(id => formData.append('organizers', id));
+          }
+        } else {
+          formData.append(key, value);
+        }
+      }
     });
 
-    if (data.organizers) {
-      data.organizers.forEach(id => formData.append('organizers', id));
+    // --- BƯỚC 2: FILE CHỮ KÝ & ẢNH ---
+    // (Giữ nguyên logic chuyển Base64 sang File của bạn)
+    if (signatureAvailable) {
+      const canvas = signaturePadRef.current;
+      const signatureBase64 = canvas.toDataURL('image/png');
+      formData.append(
+        'signatureFile',
+        dataURLtoFile(signatureBase64, 'signature.png')
+      );
     }
 
     selectedImages.forEach(img => formData.append('images', img.file));
 
-    const signatureBase64 = canvas.toDataURL('image/png');
-    formData.append(
-      'signatureFile',
-      dataURLtoFile(signatureBase64, 'signature.png')
-    );
-
+    // --- BƯỚC 3: GỌI SERVICE ---
     try {
       await eventService.createEvent(formData);
-      alert('Event proposal submitted successfully!');
+      alert('Thành công!');
       navigate(-1);
     } catch (error) {
-      alert('Submission failed: ' + error.message);
+      // Xem lỗi Backend trả về trong tab Network
+      console.error('Chi tiết lỗi từ Backend:', error.response?.data);
+      alert('Lỗi: ' + (error.response?.data?.message || 'Server error'));
     }
   };
-
   return (
     <div className='min-h-screen bg-white p-6 text-slate-900'>
       {/* Header */}
@@ -127,8 +142,9 @@ export default function CreateEvent() {
       </div>
 
       <form
-        onSubmit={handleSubmit(onSubmit)}
-        className='mx-auto max-w-5xl space-y-12'
+        onSubmit={handleSubmit(onSubmit, err =>
+          console.log('Validation Errors:', err)
+        )}
       >
         {/* SECTION 1: BASIC INFORMATION */}
         <section className='space-y-6'>
@@ -137,7 +153,7 @@ export default function CreateEvent() {
             <h2 className='text-lg font-semibold'>General Information</h2>
           </div>
 
-          <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
+          <div className='grid grid-cols-1 gap-6 md:grid-cols-4'>
             <div className='md:col-span-2'>
               <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
                 Event Title *
@@ -148,6 +164,28 @@ export default function CreateEvent() {
                 placeholder='e.g., Annual Tech Symposium 2024'
                 className='w-full rounded-xl border-none bg-slate-50 p-4 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500/20'
               />
+            </div>
+            {/* TRƯỜNG EVENT TYPE MỚI THÊM VÀO ĐÂY */}
+            <div>
+              <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
+                Event Type *
+              </label>
+              <div className='relative'>
+                <ShieldCheck
+                  size={16}
+                  className='absolute top-1/2 left-4 -translate-y-1/2 text-slate-400'
+                />
+                <select
+                  {...register('eventType', { required: true })}
+                  defaultValue='CLUB_EVENT' // Thiết lập giá trị mặc định tại đây
+                  className='w-full appearance-none rounded-xl border-none bg-slate-50 p-4 pl-10 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
+                >
+                  <option value='CLUB_EVENT'>Club Event (Sự kiện CLB)</option>
+                  <option value='GENERAL_EVENT'>
+                    General Event (Sự kiện chung)
+                  </option>
+                </select>
+              </div>
             </div>
             <div>
               <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
@@ -317,7 +355,6 @@ export default function CreateEvent() {
         </section>
 
         {/* SECTION 5: APPROVAL */}
-
         <div className='mb-4 rounded-2xl bg-white p-2'>
           <SignaturePad
             signatureCanvasRef={signaturePadRef}
