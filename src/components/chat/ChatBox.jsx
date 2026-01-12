@@ -162,7 +162,7 @@ export default function ChatBox() {
         </button>
         <input
           type='text'
-          placeholder='Tìm kiếm hội thoại...'
+          placeholder='Search conversations...'
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
           className='w-full rounded-full border border-gray-300 py-2 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
@@ -185,7 +185,7 @@ export default function ChatBox() {
                   conv.lastMessage?.message ||
                   (conv.lastMessage?.files?.length > 0
                     ? '[Hình ảnh]'
-                    : 'Bắt đầu trò chuyện...')
+                    : 'Start chating...')
                 }
               />
             </div>

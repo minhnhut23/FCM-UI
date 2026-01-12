@@ -31,9 +31,8 @@ export const eventService = {
     // Khi truyền FormData, Axios/Fetch tự động đặt Content-Type
     // là 'multipart/form-data' với boundary thích hợp.
     const response = await post(`/events/create`, formData, {
-      // Không cần đặt Content-Type, trình duyệt sẽ tự động làm điều đó cho FormData
       headers: {
-        // 'Content-Type': 'multipart/form-data' // Bỏ dòng này
+        'Content-Type': 'multipart/form-data',
       },
     });
     return response.data; // Trả về EventResponse (hoặc dữ liệu đã tạo)

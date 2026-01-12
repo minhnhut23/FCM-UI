@@ -37,7 +37,7 @@ export default function PendingClub({ club, onClubClick }) {
 
                 {/* Số lượng thành viên */}
                 <div className='flex items-center'>
-                  <ListAvatar />
+                  <ListAvatar clubId={clubId} />
                   <span className='mt-0.5 text-sm text-gray-500'>
                     {numberOfMember || 0} members
                   </span>

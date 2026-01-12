@@ -13,7 +13,7 @@ export default function Profile({
   onEditClick,
 }) {
   return (
-    <div className='mb-3 bg-white p-4'>
+    <div className='bg-white p-4'>
       <div className='mb-4 flex items-center justify-between'>
         {' '}
         <h1 className='mb-3 text-lg font-semibold'>My Profile</h1>
@@ -23,7 +23,7 @@ export default function Profile({
             className='flex items-center gap-1 text-orange-500 hover:text-orange-700'
             onClick={onEditClick}
           >
-            <IoPencilSharp size={25} />
+            <IoPencilSharp size={23} /> Edit
           </Link>
         </div>
       </div>
@@ -46,13 +46,15 @@ export default function Profile({
 
         {/* Info */}
         <div className='flex-1'>
-          <div className='text-base font-semibold'>
+          <div className='text-xl font-semibold'>
             {name}{' '}
-            {nickname && <span className='text-gray-500'>• {nickname}</span>}
+            {nickname && (
+              <span className='text-xl text-gray-500'>• {nickname}</span>
+            )}
           </div>
           <div className='flex justify-between'>
-            <div className='text-sm text-gray-600'>{code}</div>
-            <div className='text-sm text-gray-600 italic'>{email}</div>
+            <div className='text-base text-gray-600'>{code}</div>
+            <div className='text-base text-gray-600 italic'>{email}</div>
           </div>
           {introduction && <Content description={introduction} />}
         </div>

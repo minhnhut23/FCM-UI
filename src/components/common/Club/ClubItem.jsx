@@ -84,7 +84,7 @@ export default function ClubItem({ club, onClubClick }) {
                   {/* Hiển thị nút "Theo dõi" chỉ khi status không phải 'ACTIVE' hoặc 'PENDING' */}
                 </div>
                 <div className='flex items-center'>
-                  <ListAvatar />
+                  <ListAvatar clubId={clubId} />
                   {/* Số lượng thành viên */}
                   <span className='mt-0.5 text-sm text-gray-500'>
                     {numberOfMember || 0} thành viên

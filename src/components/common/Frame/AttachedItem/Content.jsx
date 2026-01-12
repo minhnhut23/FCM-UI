@@ -10,7 +10,7 @@ export default function Content({ description }) {
     <div>
       {description.length >= 150 && !isShow ? (
         /* Thêm class whitespace-pre-wrap ở đây */
-        <p className='py-1 text-sm break-words whitespace-pre-wrap text-gray-800'>
+        <p className='py-1 text-base break-words whitespace-pre-wrap text-gray-800'>
           {description.substring(0, 150) + '... '}{' '}
           <span
             onClick={() => setIsShow(true)}

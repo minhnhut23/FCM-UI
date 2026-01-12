@@ -4,7 +4,6 @@ import StdClubPage from '../../../components/management/Member/ManageClubState';
 import { clubService } from '../../../services/clubService';
 
 export default function MemberClubsState() {
-  // ... (Các State và Hooks giữ nguyên)
   const [activeTab, setActiveTab] = useState('Joined');
   const [clubData, setClubData] = useState({
     Joined: [],

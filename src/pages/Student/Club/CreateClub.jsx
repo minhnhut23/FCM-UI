@@ -268,7 +268,7 @@ export default function CreateClub() {
 
     try {
       const response = await clubService.createClub(formData);
-
+      console.log(response);
       if (response.success) {
         showTemporaryMessage('✅ Hồ sơ CLB đã được gửi thành công.', false);
       } else {

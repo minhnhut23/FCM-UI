@@ -51,7 +51,7 @@ export default function ProfileStd() {
 
   const { avatarURL, name, nickname, code, email, introduction } = profileData;
   return (
-    <div className='px-1'>
+    <div className=''>
       <Profile
         avatarURL={avatarURL}
         name={name}

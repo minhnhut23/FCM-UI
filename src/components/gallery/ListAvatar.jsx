@@ -1,23 +1,73 @@
-export default function ListAvatar() {
-  const members = [
-    'https://tse4.mm.bing.net/th/id/OIP.T45Xgb6Yr836ofy98vQBjAHaHa?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3',
-    'https://i.pinimg.com/1200x/b2/67/9c/b2679c9fcd426805f046f3be1150f179.jpg',
-    'https://i.pinimg.com/736x/50/8e/34/508e34131fd91e487d61e2fd049992a3.jpg',
-    'https://i.pinimg.com/736x/56/f4/87/56f4872991f1dbfb51422f5b9a23114c.jpg',
-    'https://i.pinimg.com/736x/4c/05/11/4c0511149db597d6d0ca59cb6c28bf3a.jpg', // lấy list ảnh lên
-  ];
+import { useEffect, useState } from 'react';
+import { IoPerson } from 'react-icons/io5';
+import { clubService } from '../../services/clubService';
+import { userService } from '../../services/userService';
+
+export default function ListAvatar({ clubId }) {
+  const [avatars, setAvatars] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!clubId) return;
+
+    const loadMemberDetails = async () => {
+      try {
+        setIsLoading(true);
+
+        // 1. Lấy danh sách thành viên từ Club (trả về mảng có userId)
+        const response = await clubService.fetchClubMembers(clubId, 0, 5);
+        const memberList = response.content || [];
+
+        // 2. Gọi đồng thời nhiều API getUserById để lấy thông tin chi tiết
+        const userDetails = await Promise.all(
+          memberList.map(async member => {
+            try {
+              // Gọi API chi tiết của từng User bằng userId
+              const user = await userService.getUserById(member.userId);
+              return user.avatarURL || '';
+            } catch (err) {
+              console.error(`Failed to fetch user ${member.userId}`, err);
+              return ''; // Trả về chuỗi rỗng nếu một user bị lỗi
+            }
+          })
+        );
+
+        setAvatars(userDetails);
+      } catch (error) {
+        console.error('Error loading members or users:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadMemberDetails();
+  }, [clubId]);
+  if (isLoading)
+    return <div className='h-7 w-20 animate-pulse rounded-full bg-slate-100' />;
+
   return (
-    <div>
-      {/* -space để ảnh chồng lên nhau */}
+    <div className='mr-2'>
       <div className='flex -space-x-3'>
-        {members.map((url, index) => (
-          <img
-            key={url} //dùng url vì unique, thứ tự avt có thể thay đổi
-            src={url}
-            className='h-8 w-8 rounded-full border-2 border-white'
-            alt={`Member ${index + 1}`}
-          />
-        ))}
+        {avatars.length > 0 ? (
+          avatars.map((url, index) => (
+            <div
+              key={index}
+              className='flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-sm'
+            >
+              {url ? (
+                <img
+                  src={url}
+                  alt={`Member ${index + 1}`}
+                  className='h-full w-full object-cover'
+                />
+              ) : (
+                <IoPerson className='mt-0.5 h-7 w-7 translate-y-1 text-slate-400' />
+              )}
+            </div>
+          ))
+        ) : (
+          <div className='text-[10px] text-slate-400 italic'>No members</div>
+        )}
       </div>
     </div>
   );

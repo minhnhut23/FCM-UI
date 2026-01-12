@@ -102,6 +102,9 @@ export const useAuth = () => {
     token,
     isAuthenticated,
     userRole,
+    isAdmin: userRole === 'admin',
+    isStudent: userRole === 'student',
+    isGuest: userRole === 'guest',
     // @ts-ignore
     isLoading: isLoading || logoutMutation.isLoading,
     error,

@@ -14,16 +14,10 @@ import { useAuth } from '../../../hooks/useAuth';
 import LinkSidebar from './LinkSidebar'; // Component con LinkSidebar
 
 export default function LeftSidebar() {
-  const { userRole } = useAuth();
+  const { isAdmin, isStudent, isGuest } = useAuth();
   const navigate = useNavigate();
   // State để kiểm soát việc mở/đóng menu Management
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-
-  // chia role
-  const isRole = roleToCheck => userRole === roleToCheck;
-  const isAdmin = isRole('admin');
-  const isStudent = isRole('student');
-  const isGuest = !userRole || isRole('guest');
 
   const toggleManagement = () => {
     setIsManagementOpen(!isManagementOpen);

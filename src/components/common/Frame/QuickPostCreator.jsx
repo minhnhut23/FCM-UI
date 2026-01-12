@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IoPerson } from 'react-icons/io5';
 import { useParams } from 'react-router';
 import { userService } from '../../../services/userService';
 import CreatePostModal from '../../post/CreatePostModal';
@@ -14,8 +15,6 @@ export default function QuickPostCreator() {
     // Giả định ta có một hàm fetchUserProfile để lấy thông tin người dùng
     const fetchUserProfile = async () => {
       const data = await userService.getCurrentUser();
-      setUserAvatar(data.avatarURL || '/default-avatar.png'); // Đặt avatar mặc định nếu không có
-      setUserName(data.name || 'user'); // Đặt tên mặc định nếu không có
     };
 
     fetchUserProfile();
@@ -41,12 +40,15 @@ export default function QuickPostCreator() {
         <div className='flex items-center gap-3 p-4'>
           {/* Avatar */}
           <div className='flex-shrink-0'>
-            <img
-              src={userAvatar}
-              alt={userName}
-              className='h-10 w-10 rounded-full object-cover'
-              // Thêm hiệu ứng viền hồng như trong ảnh
-            />
+            {userAvatar ? (
+              <img
+                src={userAvatar}
+                alt='Avatar'
+                className='h-12 w-12 rounded-full border object-cover'
+              />
+            ) : (
+              <IoPerson className='mt-1 h-7 w-7 translate-y-1 text-gray-600' />
+            )}
           </div>
 
           {/* Input Text/Button */}

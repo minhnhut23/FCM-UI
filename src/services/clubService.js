@@ -3,7 +3,7 @@ export const clubService = {
   // LẤY DANH SÁCH YÊU CẦU THAM GIA (
   fetchJoinRequests: async clubId => {
     // Giả định API GET danh sách yêu cầu tham gia
-    const response = await get(`/clubs/${clubId}/members?status=PENDING`);
+    const response = await get(`/clubs/${clubId}/members/requests`);
     // Giả định API trả về mảng dữ liệu yêu cầu
     return response.data.content;
   },
@@ -24,16 +24,18 @@ export const clubService = {
     const response = await get(`/clubs/${clubId}/members`, {
       params: {
         page: page, // Backend Spring thường dùng page 0-based
-        size: size,
+
         status: 'ACTIVE', // Giả định bạn chỉ muốn thành viên ACTIVE
       },
     });
     return response.data;
   },
   // 3. Đồng ý yêu cầu tham gia CLB
-  acceptMember: async (clubId, memberId) => {
+  acceptMember: async (clubId, requestId) => {
     // PUT /api/clubs/{clubId}/members/{memberId}/accept
-    const response = await put(`/clubs/${clubId}/members/${memberId}/accept`);
+    const response = await put(
+      `/clubs/${clubId}/members/requests/${requestId}/approve`
+    );
     // API trả về 200 SUCCESS + chuỗi message
     return response.data;
   },
@@ -137,10 +139,7 @@ export const clubService = {
     const requestBody = {
       reason: reason,
     };
-    const response = await post(
-      `/clubs/${clubId}/members/leave-clubs`,
-      requestBody
-    );
+    const response = await post(`/clubs/${clubId}/members/leave`, requestBody);
     return response.data;
   },
   cancelLeaveRequest: async (clubId, requestId) => {

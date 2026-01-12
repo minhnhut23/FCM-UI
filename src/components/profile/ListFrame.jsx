@@ -2,53 +2,74 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import ClubCard from './ClubCard';
 
-export default function ListFrame({ list }) {
-  const clubs = [
-    { id: 1, name: 'CLB bóng chày' },
-    { id: 2, name: 'CLB bóng bàn' },
-    { id: 3, name: 'CLB bóng bầu dục' },
-    { id: 4, name: 'CLB ca kịch' },
-    { id: 5, name: 'CLB võ' },
-  ];
+export default function ListFrame({ list, data = [], isLoading }) {
   const [startIndex, setStartIndex] = useState(0);
   const visibleCount = 3;
+
+  const hasNavigation = data.length > visibleCount;
 
   const handlePrev = () => {
     if (startIndex > 0) setStartIndex(startIndex - 1);
   };
 
   const handleNext = () => {
-    if (startIndex + visibleCount < clubs.length) {
-      // sẽ thay đổi thành club.length
+    if (startIndex + visibleCount < data.length) {
       setStartIndex(startIndex + 1);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className='animate-pulse p-8 text-center text-slate-400'>
+        Đang tải dữ liệu {list}...
+      </div>
+    );
+  }
+
   return (
     <div className='mb-4'>
-      {' '}
-      <h2 className='mb-3 p-4 text-lg font-semibold'>{list}</h2>
-      <div className='flex items-center justify-center'>
-        {/* Nút trái */}
-        <button
-          onClick={handlePrev}
-          disabled={startIndex === 0}
-          className='rounded-full p-2 disabled:opacity-30'
-        >
-          <ChevronLeft />
-        </button>
-        <div className='flex gap-4'>
-          {clubs.slice(startIndex, startIndex + visibleCount).map(club => (
-            <ClubCard key={club.name} name={club.name} />
-          ))}
+      <h2 className='mb-3 border-b border-slate-50 p-4 text-lg font-semibold'>
+        {list}
+      </h2>
+
+      <div className='mt-4 flex items-center justify-center gap-2'>
+        {hasNavigation && (
+          <button
+            onClick={handlePrev}
+            disabled={startIndex === 0}
+            className='rounded-full p-2 transition-all hover:bg-slate-100 disabled:opacity-20'
+          >
+            <ChevronLeft />
+          </button>
+        )}
+
+        <div className='flex min-h-[100px] gap-4'>
+          {data.length > 0 ? (
+            data
+              .slice(startIndex, startIndex + visibleCount)
+              .map(item => (
+                <ClubCard
+                  key={item.id || item.clubId || item.eventId}
+                  name={item.name || item.eventName}
+                  background={item.backgroundUrl || item.images?.[0]}
+                />
+              ))
+          ) : (
+            <p className='py-8 text-sm text-slate-400 italic'>
+              Không có dữ liệu trong danh sách này.
+            </p>
+          )}
         </div>
-        {/* Nút phải */}
-        <button
-          onClick={handleNext}
-          disabled={startIndex + visibleCount >= 5}
-          className='rounded-full p-2 disabled:opacity-30'
-        >
-          <ChevronRight />
-        </button>
+
+        {hasNavigation && (
+          <button
+            onClick={handleNext}
+            disabled={startIndex + visibleCount >= data.length}
+            className='rounded-full p-2 transition-all hover:bg-slate-100 disabled:opacity-20'
+          >
+            <ChevronRight />
+          </button>
+        )}
       </div>
     </div>
   );
