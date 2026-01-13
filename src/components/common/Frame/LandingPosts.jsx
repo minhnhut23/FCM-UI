@@ -13,6 +13,7 @@ import { postService } from '../../../services/postService'; //
 import PostGallery from '../../gallery/PostGallery';
 import CommentModal from '../../post/CommentModal';
 import Content from './AttachedItem/Content';
+import Avatar from './Avatar';
 
 export default function LandingPosts({ post, author }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -79,12 +80,9 @@ export default function LandingPosts({ post, author }) {
   return (
     <div className='relative mb-10 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
       {/* Header */}
-      <div className='flex items-start space-x-3'>
-        <img
-          src={author?.avatarURL || 'https://via.placeholder.com/150'}
-          alt='Avatar'
-          className='h-12 w-12 rounded-full border object-cover'
-        />
+      <div className='flex items-center space-x-3'>
+        <Avatar src={author?.avatarURL} onClick={''} />
+
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
             <p className='font-semibold'>

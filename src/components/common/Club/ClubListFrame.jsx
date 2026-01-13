@@ -6,7 +6,7 @@ export default function ClubListFrame({ clubs, renderItem }) {
   }
 
   return (
-    <div className='mb-3 px-1'>
+    <div className='mb-3'>
       {clubs.map(club => (
         // Sử dụng renderItem để component cha quyết định cách render từng item
         <React.Fragment key={club.id}>{renderItem(club)}</React.Fragment>

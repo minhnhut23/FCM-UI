@@ -67,13 +67,12 @@ export default function MemberInputList({
 
   const selectUser = (memberId, user) => {
     onMemberChange(memberId, 'userId', user.id);
-    onMemberChange(memberId, 'name', user.name);
-    onMemberChange(memberId, 'code', user.code);
+    onMemberChange(memberId, 'name', user.name); // Lưu tên riêng
+    onMemberChange(memberId, 'code', user.code); // Lưu mã riêng
     onMemberChange(memberId, 'role', '');
     setSearchResults(prev => ({ ...prev, [memberId]: [] }));
     setActiveSearchId(null);
   };
-
   return (
     <div className='space-y-4 border-t pt-6'>
       <h3 className='text-xl font-bold text-gray-800'>Founding Members</h3>
@@ -89,14 +88,26 @@ export default function MemberInputList({
           <div className='relative flex-1'>
             <input
               type='text'
+              // Nếu có userId thì hiện Mã - Tên, nếu không thì hiện giá trị đang gõ
               value={
-                member.userId ? `${member.code} - ${member.name}` : member.name
+                member.userId && activeSearchId !== member.id
+                  ? `${member.code} - ${member.name}`
+                  : member.name
               }
               onChange={e => {
-                if (!member.isPresident) {
-                  onMemberChange(member.id, 'name', e.target.value);
-                  handleUserSearch(e.target.value, member.id);
+                const newValue = e.target.value;
+
+                // Nếu đang có userId mà người dùng gõ/xóa (muốn chọn người khác)
+                if (member.userId) {
+                  onMemberChange(member.id, 'userId', null);
+                  onMemberChange(member.id, 'code', '');
                 }
+
+                // Cập nhật tên đang gõ
+                onMemberChange(member.id, 'name', newValue);
+
+                // Gọi search
+                handleUserSearch(newValue, member.id);
               }}
               onFocus={() => setActiveSearchId(member.id)}
               onBlur={() => setTimeout(() => setActiveSearchId(null), 200)}

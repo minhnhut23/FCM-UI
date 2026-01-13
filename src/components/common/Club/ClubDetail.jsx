@@ -246,7 +246,7 @@ export default function ClubDetail({ club }) {
             </div>
 
             <div className='flex items-center'>
-              <ListAvatar />
+              <ListAvatar clubId={clubId} />
               <span className='ml-1 text-xs text-gray-500'>
                 {numberOfMember} members
               </span>

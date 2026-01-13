@@ -1,13 +1,27 @@
-import { Calendar, FileText, MoreHorizontal, User, Users } from 'lucide-react';
+import { Calendar, MoreHorizontal, User, Users } from 'lucide-react';
+import PaginationComponent from '../../common/Frame/AttachedItem/PaginationComponent';
 
-export default function UnifiedStudentList({ students, isLoading }) {
+export default function StudentList({
+  students,
+  isLoading,
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  page,
+  setPage,
+  totalPages,
+}) {
   if (isLoading)
     return (
       <div className='flex h-64 items-center justify-center'>
         <div className='h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-600'></div>
       </div>
     );
-
+  const handlePageChange = value => {
+    setPage(value);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   return (
     <div className='w-full rounded-lg border border-slate-200 bg-white shadow-sm'>
       {/* Bảng điều khiển công cụ nhanh */}
@@ -16,13 +30,37 @@ export default function UnifiedStudentList({ students, isLoading }) {
           <h3 className='text-base font-semibold text-slate-800'>
             Báo cáo tổng hợp hoạt động
           </h3>
-          <p className='text-xs text-slate-500'>
-            Dữ liệu tính đến ngày {new Date().toLocaleDateString('vi-VN')}
-          </p>
         </div>
-        <button className='flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50'>
-          <FileText size={14} /> Xuất báo cáo (CSV)
-        </button>
+        <div className='flex items-center gap-4'>
+          <div className='flex flex-col'>
+            <span className='text-[10px] font-bold text-slate-400 uppercase'>
+              Từ ngày
+            </span>
+            <input
+              type='date'
+              value={startDate}
+              onChange={e => {
+                setStartDate(e.target.value);
+                setPage(1);
+              }}
+              className='rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 outline-none focus:border-blue-500'
+            />
+          </div>
+          <div className='flex flex-col'>
+            <span className='text-[10px] font-bold text-slate-400 uppercase'>
+              Đến ngày
+            </span>
+            <input
+              type='date'
+              value={endDate}
+              onChange={e => {
+                setEndDate(e.target.value);
+                setPage(1);
+              }}
+              className='rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 outline-none focus:border-blue-500'
+            />
+          </div>
+        </div>
       </div>
 
       <div className='overflow-x-auto'>
@@ -31,17 +69,17 @@ export default function UnifiedStudentList({ students, isLoading }) {
             <tr className='border-b border-slate-200 bg-slate-50 text-left'>
               <th className='w-1/4 px-6 py-3 text-xs font-bold tracking-wider text-slate-500 uppercase'>
                 <div className='flex items-center gap-2'>
-                  <User size={14} /> Thông tin sinh viên
+                  <User size={14} /> Student
                 </div>
               </th>
               <th className='w-1/3 border-l border-slate-100 px-6 py-3 text-xs font-bold tracking-wider text-slate-500 uppercase'>
                 <div className='flex items-center gap-2'>
-                  <Users size={14} /> Câu lạc bộ (Chính thức)
+                  <Users size={14} /> Club
                 </div>
               </th>
               <th className='w-1/3 border-l border-slate-100 px-6 py-3 text-xs font-bold tracking-wider text-slate-500 uppercase'>
                 <div className='flex items-center gap-2'>
-                  <Calendar size={14} /> Sự kiện tham gia
+                  <Calendar size={14} /> Event
                 </div>
               </th>
               <th className='border-l border-slate-100 px-4 py-3 text-center'></th>
@@ -113,27 +151,16 @@ export default function UnifiedStudentList({ students, isLoading }) {
             ))}
           </tbody>
         </table>
-      </div>
 
-      {/* Footer bảng */}
-      <div className='flex items-center justify-between border-t border-slate-100 bg-slate-50/30 px-6 py-3'>
-        <span className='text-xs text-slate-500'>
-          Hiển thị {students.length} trên tổng số {students.length} bản ghi
-        </span>
-        <div className='flex gap-1'>
-          <button
-            className='rounded border border-slate-200 px-2 py-1 text-xs disabled:opacity-30'
-            disabled
-          >
-            Trước
-          </button>
-          <button className='rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold'>
-            1
-          </button>
-          <button className='rounded border border-slate-200 px-2 py-1 text-xs hover:bg-white'>
-            Sau
-          </button>
-        </div>
+        {totalPages > 1 && (
+          <div className='border-t border-slate-50 bg-white'>
+            <PaginationComponent
+              page={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
