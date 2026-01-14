@@ -1,6 +1,7 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 
 // Mock data - sau này thay bằng API
 const mockMembers = [
@@ -114,13 +115,7 @@ export default function FundManagement() {
   return (
     <div className='p-4 sm:p-6'>
       {/* Back button */}
-      <button
-        onClick={handleBack}
-        className='mb-4 flex items-center gap-1 text-sm text-blue-600 hover:underline'
-      >
-        <ArrowLeft size={16} />
-        <span>Back to Fund management</span>
-      </button>
+      <BackButton />
 
       {/* Title */}
       <h1 className='mb-6 text-xl font-semibold text-gray-800'>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { IoArrowBack } from 'react-icons/io5';
 import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
 import EventJoinTable from '../../../../components/management/Event/EventJoinTable';
 // Thêm icons cần thiết cho các nút hành động
 import { Download, FilePlus2 } from 'lucide-react';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 
 export default function EventJoin() {
   // Create fake data (replace with API data if needed)
@@ -40,16 +40,7 @@ export default function EventJoin() {
   return (
     <div className='p-4'>
       {/* Rollback Button (Giữ nguyên) */}
-      <div className='mb-4'>
-        <button
-          className='flex items-center gap-2 rounded-lg px-2 py-1 text-sm transition-transform hover:scale-105 hover:bg-gray-200'
-          onClick={() => (window.location.href = '/management/event')}
-        >
-          <IoArrowBack className='h-5 w-5' />
-          Back to event detail
-        </button>
-      </div>
-
+      <BackButton />
       {/* Header, Search, Buttons... (Sửa lại theo StudentManage) */}
       <div className='mb-3 flex items-center justify-between px-2 py-3'>
         {/* 💡 Thêm tổng số lượng vào tiêu đề */}

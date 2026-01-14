@@ -3,7 +3,6 @@ import {
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
-  IoChevronBack,
   IoCloseCircleOutline,
   IoPencil, // 💡 Đã thêm lại icon Edit
   IoPeople,
@@ -11,6 +10,7 @@ import {
 } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
 import ReasonPopup from '../../../../components/club/ReasonPopup';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import ImageCarousel from '../../../../components/gallery/ImageCarousel';
 import { eventService } from '../../../../services/eventService';
 
@@ -145,14 +145,7 @@ export default function AdminEventDetail() {
     <div className='bg-white p-6'>
       {/* Header và Cụm nút chức năng quản lý */}
       <div className='mb-8 flex items-center justify-between border-b pb-4'>
-        <button
-          onClick={() => navigate(-1)}
-          className='flex items-center text-base font-medium text-blue-600 hover:text-blue-800'
-        >
-          <IoChevronBack className='mr-1 h-5 w-5' />
-          Back to List
-        </button>
-
+        <BackButton />
         <div className='flex space-x-2 text-sm'>
           {/* 💡 NÚT EDIT ĐÃ QUAY TRỞ LẠI ĐÂY */}
           <button

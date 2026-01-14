@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import RollbackButton from '../../../../components/common/Frame/AttachedItem/RollbackButton';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import { feedbackService } from '../../../../services/feedbackService';
 
 export default function FormFeedback() {
@@ -57,10 +57,7 @@ export default function FormFeedback() {
 
   return (
     <div className='p-4'>
-      <RollbackButton
-        onClick={() => navigate('/event/feedback')}
-        label='Back to Feedback List'
-      />
+      <BackButton />
       <h1 className='mb-2 pt-3 text-2xl font-semibold text-gray-800'>
         {form.title}
       </h1>

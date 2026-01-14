@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import RollbackButton from '../../../components/common/Frame/AttachedItem/RollbackButton';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import JoinRequest from '../../../components/management/Member/Request/JoinRequest';
 import MemberRequestsFrame from '../../../components/management/Member/Request/MemberRequestsFrame';
 import OutRequest from '../../../components/management/Member/Request/OutRequest';
@@ -16,10 +16,7 @@ export default function MemberRequests() {
   return (
     <div className='p-4'>
       {/* Back Link */}
-      <RollbackButton
-        onClick={() => (window.location.href = '/club/member')}
-        label='Back to club'
-      />
+      <BackButton />
 
       {/* Tiêu đề */}
       <div className='mb-3 px-2 py-3'>

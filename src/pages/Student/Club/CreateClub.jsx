@@ -10,6 +10,7 @@ import InputAvatar from '../../../components/gallery/InputAvatar';
 
 import { clubService } from '../../../services/clubService';
 
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import { userService } from '../../../services/userService';
 
 export default function CreateClub() {
@@ -329,9 +330,7 @@ export default function CreateClub() {
         onSubmit={handleSubmit}
         className='w-full max-w-3xl rounded-lg bg-white p-6 shadow-lg sm:p-8'
       >
-        <a href='/stdclb' className='text-sm text-blue-600 hover:underline'>
-          ← Back to Clubs
-        </a>
+        <BackButton />
 
         <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-800'>
           Create new CLUB

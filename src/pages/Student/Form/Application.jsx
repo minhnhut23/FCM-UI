@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IoChevronBack } from 'react-icons/io5';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import FormField from '../../../components/form/SendApplication/FormField';
 
 // Danh sách loại đơn (Application Types)
@@ -50,12 +50,7 @@ export default function Application() {
   return (
     <div className='mx-auto min-h-screen max-w-2xl bg-white p-6 shadow-xl'>
       {/* Header */}
-      <div className='mb-6 border-b pb-4'>
-        <button className='mb-4 flex items-center text-blue-600 hover:text-blue-800'>
-          <IoChevronBack className='mr-1' /> Back to CLB
-        </button>
-        <h1 className='text-3xl font-bold'>Send Application</h1>
-      </div>
+      <BackButton />
 
       <form onSubmit={handleSubmit} className='space-y-6'>
         {/* Tiêu đề đơn */}

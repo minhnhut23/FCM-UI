@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   Calendar,
   Camera,
   DollarSign,
@@ -12,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import SignaturePad from '../../../components/form/CreateClub/SignaturePad';
 import { clubService } from '../../../services/clubService';
 import { eventService } from '../../../services/eventService';
@@ -123,16 +123,7 @@ export default function CreateEvent() {
     <div className='min-h-screen bg-white p-6 text-slate-900'>
       {/* Header */}
       <div className='mx-auto mb-10 max-w-5xl'>
-        <button
-          onClick={() => navigate(-1)}
-          className='group mb-4 flex items-center gap-2 text-slate-400 transition-all hover:text-blue-600'
-        >
-          <ArrowLeft
-            size={18}
-            className='transition-transform group-hover:-translate-x-1'
-          />
-          <span className='text-sm font-medium'>Back to Dashboard</span>
-        </button>
+        <BackButton />
         <h1 className='text-3xl font-bold tracking-tight'>
           Event Proposal Form
         </h1>

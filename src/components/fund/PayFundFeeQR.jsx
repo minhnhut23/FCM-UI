@@ -1,5 +1,5 @@
-import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
+import BackButton from '../common/Frame/AttachedItem/BackButton';
 import DetailRow from './DetailRow';
 
 export default function PayFundFeeQR({ paymentData }) {
@@ -31,16 +31,7 @@ export default function PayFundFeeQR({ paymentData }) {
   return (
     <div className='min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8'>
       {/* Header */}
-      <div className='mx-auto mb-6 max-w-4xl'>
-        <a
-          href='#'
-          className='flex items-center text-sm font-medium text-blue-600 transition-colors hover:text-blue-800'
-        >
-          <ChevronLeft className='mr-1' />
-          Back to CLB
-        </a>
-      </div>
-
+      <BackButton />
       {/* Main Content Card */}
       <div className='mx-auto max-w-4xl rounded-xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8'>
         <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12'>
