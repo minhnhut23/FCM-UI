@@ -43,7 +43,7 @@ export default function OutRequest({ clubId }) {
         ))
       ) : (
         <div className='p-4 text-center text-gray-500'>
-          Không có yêu cầu tham gia nào.
+          There are no requests currently.
         </div>
       )}
     </div>
