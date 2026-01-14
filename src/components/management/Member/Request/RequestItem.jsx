@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { IoCheckmarkCircle, IoCloseCircle, IoPerson } from 'react-icons/io5';
+import { IoCheckmarkCircle, IoCloseCircle } from 'react-icons/io5';
 import { clubService } from '../../../../services/clubService';
-
+import Avatar from '../../../common/Frame/Avatar';
 export default function RequestItem({ request, clubId, onActionSuccess }) {
   const [loading, setLoading] = useState(false);
   const handleAction = async actionType => {
@@ -27,23 +27,7 @@ export default function RequestItem({ request, clubId, onActionSuccess }) {
   return (
     <div className='relative mb-3 flex items-center justify-between rounded-b-lg px-3 py-3 shadow-md'>
       <div className='flex items-center'>
-        <div className='flex items-center'>
-          {request.avatar ? (
-            <img
-              src={request.avatar}
-              alt='Avatar'
-              className='h-18 w-18 rounded-full border-2 border-neutral-100'
-            />
-          ) : (
-            <div className='flex h-18 w-18 items-center justify-center rounded-full border-2 border-neutral-100 bg-gray-100 text-gray-400'>
-              <IoPerson className='h-10 w-10' />
-            </div>
-          )}
-          <div className='flex grow flex-col px-5'>
-            <p className='text-md font-semibold'>{request.name}</p>
-            <span className='ml-1 text-xs text-gray-500'>{request.code}</span>
-          </div>
-        </div>
+        <Avatar src={request.avatar} onClick={() => {}} />
         <div className='flex grow flex-col px-5'>
           <p className='text-md font-semibold'>{request.name}</p>
           <span className='ml-1 text-xs text-gray-500'>{request.code}</span>
