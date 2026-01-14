@@ -34,9 +34,9 @@ const formatDateTime = (date, time) => {
   if (!date || !time) return 'Chưa xác định';
   const parts = date.split('-');
   if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]} lúc ${time}`;
+    return `${parts[2]}/${parts[1]}/${parts[0]}, ${time}`;
   }
-  return `${date} lúc ${time}`;
+  return `${date}, ${time}`;
 };
 
 // Hàm xác định màu sắc và icon dựa trên trạng thái (Giữ nguyên)
@@ -223,7 +223,7 @@ export default function EventDetail() {
             className='flex items-center space-x-1 rounded-full bg-blue-100 px-4 py-2 font-medium text-blue-700 transition hover:bg-blue-200 disabled:opacity-50'
           >
             <IoPeople className='h-5 w-5' />
-            <span>Danh sách tham gia</span>
+            <span>List of Participants</span>
           </button>
           {/* Feedback list */}
           <button
@@ -264,7 +264,7 @@ export default function EventDetail() {
               ) : (
                 <>
                   <IoAddCircleOutline className='h-5 w-5' />
-                  <span>Tham gia Sự kiện</span>
+                  <span>Join Event</span>
                 </>
               )}
             </button>
@@ -282,12 +282,12 @@ export default function EventDetail() {
         <div className='mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
           <div className='flex items-center space-x-2 text-gray-700'>
             <IoCalendarOutline className='h-5 w-5 text-gray-500' />
-            <span className='font-medium'>Bắt đầu:</span>
+            <span className='font-medium'>Start time:</span>
             <span>{formatDateTime(event.startDate, event.startTime)}</span>
           </div>
           <div className='flex items-center space-x-2 text-gray-700'>
             <IoTimeOutline className='h-5 w-5 text-gray-500' />
-            <span className='font-medium'>Kết thúc:</span>
+            <span className='font-medium'>End time:</span>
             <span>{formatDateTime(event.endDate, event.endTime)}</span>
           </div>
         </div>
@@ -296,7 +296,7 @@ export default function EventDetail() {
       {/* Hình ảnh */}
       <div className='mb-8'>
         <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-          Hình ảnh Sự kiện
+          Event Images
         </h3>
         <div className='overflow-hidden rounded-xl shadow-lg'>
           <ImageCarousel images={event.images} />
@@ -308,7 +308,7 @@ export default function EventDetail() {
         {/* Giới thiệu */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-            Giới thiệu Chung
+            Introduction
           </h3>
           <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.introduction}
@@ -318,7 +318,7 @@ export default function EventDetail() {
         {/* Nội dung (Content) */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-            Nội dung Chi tiết
+            Detailed Content
           </h3>
           <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.content}
@@ -328,7 +328,7 @@ export default function EventDetail() {
         {/* Lý do và mục tiêu */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-            Lý do & Mục tiêu
+            Purpose & Objectives
           </h3>
           <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.reason}
@@ -338,7 +338,7 @@ export default function EventDetail() {
         {/* Kế hoạch hoạt động */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-            Kế hoạch Hoạt động
+            Action Plan
           </h3>
           <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.plan}
