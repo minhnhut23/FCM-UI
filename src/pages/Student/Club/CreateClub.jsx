@@ -285,42 +285,30 @@ export default function CreateClub() {
   const textAreas = [
     {
       name: 'introduction',
-
       label: '1. Introduction',
-
       rows: 3,
-
-      placeholder: 'Giới thiệu về CLB...',
+      placeholder: 'Introduction about the club...',
     },
 
     {
       name: 'purpose',
-
       label: '2. Purpose',
-
       rows: 4,
-
-      placeholder: 'Mục đích thành lập (hỗ trợ xuống dòng)...',
+      placeholder: 'Establishment purpose...',
     },
 
     {
       name: 'rule',
-
-      label: '3. Rule Text',
-
+      label: '3. Rule',
       rows: 5,
-
-      placeholder: 'Nội dung điều lệ, quy tắc hoạt động...',
+      placeholder: 'Charter contents, operating rules...',
     },
 
     {
       name: 'plan',
-
       label: '4. Action Plan',
-
       rows: 5,
-
-      placeholder: 'Kế hoạch hoạt động chi tiết...',
+      placeholder: 'Detailed action plan...',
     },
   ];
 
@@ -356,7 +344,7 @@ export default function CreateClub() {
             </h2>
 
             <p className='text-sm text-gray-500'>
-              MSSV: {currentUser?.code || 'CE000000'}
+              Code: {currentUser?.code || 'CE000000'}
             </p>
           </div>
         </div>

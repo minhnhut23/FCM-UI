@@ -192,7 +192,7 @@ export default function ClubDetail({ club }) {
   };
 
   const handleAction = action => {
-    if (action === 'Leave Group') {
+    if (action === 'Leave Club') {
       setShowLeaveModal(true);
     } else if (action === 'Unfollow') {
       handleUnfollow();
@@ -208,14 +208,14 @@ export default function ClubDetail({ club }) {
     //   onClick: () => handleAction('Manage Notifications'),
     // },
     {
-      text: 'Unfollow group',
+      text: 'Unfollow club',
       icon: IoCloseCircleOutline,
       onClick: () => handleAction('Unfollow'),
     },
     {
-      text: 'Leave group',
+      text: 'Leave club',
       icon: IoExitOutline,
-      onClick: () => handleAction('Leave Group'),
+      onClick: () => handleAction('Leave Club'),
       className: 'text-red-500 hover:bg-red-50',
     },
   ];
@@ -331,7 +331,7 @@ export default function ClubDetail({ club }) {
         title={`Leave ${name}`}
         description="We're sorry to see you go. Please let us know why you are leaving the group so we can improve."
         placeholder="Ex: I don't have enough time, the content is not relevant..."
-        confirmText='Leave Group'
+        confirmText='Leave Club'
         confirmColor='bg-red-600'
       />
     </div>
