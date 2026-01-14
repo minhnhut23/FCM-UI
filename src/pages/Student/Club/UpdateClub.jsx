@@ -1,5 +1,6 @@
 import { CheckCircle, FileText, X } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import InputAvatar from '../../../components/gallery/InputAvatar';
 
 // Dữ liệu mẫu (Giả định fetch từ API khi component mount)
@@ -143,9 +144,7 @@ export default function UpdateClub({
         onSubmit={handleSubmit}
         className='w-full max-w-3xl rounded-lg bg-white p-6 shadow-lg sm:p-8'
       >
-        <a href='/stdclb' className='text-sm text-blue-600 hover:underline'>
-          ← Back to Clubs
-        </a>
+        <BackButton />
 
         <h1 className='mt-2 mb-6 text-2xl font-bold text-gray-800'>
           Update Club Information

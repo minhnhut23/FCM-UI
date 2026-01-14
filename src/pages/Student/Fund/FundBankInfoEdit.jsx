@@ -1,6 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 
 export default function FundBankInfoEdit() {
   const navigate = useNavigate();
@@ -32,13 +32,7 @@ export default function FundBankInfoEdit() {
   return (
     <div className='p-4 sm:p-6'>
       {/* Back button */}
-      <button
-        onClick={handleBack}
-        className='mb-4 flex items-center gap-1 text-sm text-blue-600 hover:underline'
-      >
-        <ArrowLeft size={16} />
-        <span>Back to CLB</span>
-      </button>
+      <BackButton />
 
       {/* Title */}
       <h1 className='mb-6 text-xl font-semibold text-gray-800'>

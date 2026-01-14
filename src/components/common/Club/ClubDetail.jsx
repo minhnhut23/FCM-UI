@@ -4,7 +4,6 @@ import {
   IoAddCircleOutline,
   IoCloseCircleOutline,
   IoExitOutline,
-  IoNotificationsOutline,
 } from 'react-icons/io5';
 import { clubService } from '../../../services/clubService';
 import DropdownMenu from '../../club/DropdownMenu';
@@ -203,11 +202,11 @@ export default function ClubDetail({ club }) {
 
   // === 5. CẤU HÌNH UI CHO DROPDOWN ===
   const joinedMenuItems = [
-    {
-      text: 'Manage notifications',
-      icon: IoNotificationsOutline,
-      onClick: () => handleAction('Manage Notifications'),
-    },
+    // {
+    //   text: 'Manage notifications',
+    //   icon: IoNotificationsOutline,
+    //   onClick: () => handleAction('Manage Notifications'),
+    // },
     {
       text: 'Unfollow group',
       icon: IoCloseCircleOutline,

@@ -16,7 +16,12 @@ export default function ListAvatar({ clubId }) {
 
         // 1. Lấy danh sách thành viên từ Club (trả về mảng có userId)
         const response = await clubService.fetchClubMembers(clubId, 0, 5);
-        const memberList = response.content || [];
+        // Đảm bảo lấy đúng mảng dữ liệu dù Backend trả về Pageable hay Array
+        const rawData =
+          response.content || (Array.isArray(response) ? response : []);
+
+        // Ép chỉ lấy đúng 5 người đầu tiên tại Frontend
+        const memberList = rawData.slice(0, 5);
 
         // 2. Gọi đồng thời nhiều API getUserById để lấy thông tin chi tiết
         const userDetails = await Promise.all(

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import BackButton from '../../../../../components/common/Frame/AttachedItem/BackButton';
 import PaginationComponent from '../../../../../components/common/Frame/AttachedItem/PaginationComponent';
-import RollbackButton from '../../../../../components/common/Frame/AttachedItem/RollbackButton';
 import FeedbackTicket from '../../../../../components/management/Feedback/FeedbackTicket';
 
 export default function FeedbackManage() {
@@ -22,10 +22,7 @@ export default function FeedbackManage() {
 
   return (
     <div className='p-4'>
-      <RollbackButton
-        onClick={() => navigate('/management/event')}
-        label='Back to event'
-      />
+      <BackButton />
 
       <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
         Feedback list:

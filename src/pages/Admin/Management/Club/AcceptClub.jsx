@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { FaArrowLeft, FaSignature, FaUser } from 'react-icons/fa';
+import { FaSignature, FaUser } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
 import ReasonPopup from '../../../../components/club/ReasonPopup';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import { clubService } from '../../../../services/clubService';
 import { userService } from '../../../../services/userService';
 
@@ -112,12 +113,7 @@ export default function AcceptClub() {
 
   return (
     <div className='mx-auto max-w-6xl bg-white p-4'>
-      <button
-        onClick={() => navigate(-1)}
-        className='mb-6 flex items-center text-xs font-semibold tracking-wide text-gray-500 uppercase transition-colors hover:text-blue-600'
-      >
-        <FaArrowLeft className='mr-2' /> Back to list
-      </button>
+      <BackButton />
 
       <div className='space-y-6'>
         {/* Header Section */}
