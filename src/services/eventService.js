@@ -111,4 +111,9 @@ export const eventService = {
       throw error;
     }
   },
+  // Lấy event của tôi
+  joinedEvents: async () => {
+    const response = await get(`/events/me`);
+    return response.data.content;
+  },
 };

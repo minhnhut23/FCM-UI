@@ -158,7 +158,6 @@ export default function ClubMember() {
           totalPages={totalPages}
           onPageChange={newPage => {
             setPage(newPage);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
       </div>

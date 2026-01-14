@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
-import JoinRequest from '../../../components/management/Member/Request/JoinRequest';
 import MemberRequestsFrame from '../../../components/management/Member/Request/MemberRequestsFrame';
-import OutRequest from '../../../components/management/Member/Request/OutRequest';
+
+import RequestList from '../../../components/management/Member/Request/RequestList';
 import { clubService } from '../../../services/clubService';
 
 export default function MemberRequests() {
@@ -42,9 +42,9 @@ export default function MemberRequests() {
           onTabChange={setActiveTab}
         >
           {activeTab === 'Join Request' ? (
-            <JoinRequest clubId={id}></JoinRequest>
+            <RequestList key='join-list' clubId={id} type='JOIN' />
           ) : (
-            <OutRequest clubId={id}></OutRequest>
+            <RequestList key='leave-list' clubId={id} type='LEAVE' />
           )}
         </MemberRequestsFrame>
       </div>

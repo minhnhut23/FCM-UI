@@ -1,11 +1,14 @@
 import { del, get, post, put } from '../utils/api';
 export const clubService = {
-  // LẤY DANH SÁCH YÊU CẦU THAM GIA (
+  // Lấy danh sách xin VÀO
   fetchJoinRequests: async clubId => {
-    // Giả định API GET danh sách yêu cầu tham gia
-    const response = await get(`/clubs/${clubId}/members/requests`);
-    // Giả định API trả về mảng dữ liệu yêu cầu
-    return response.data.content;
+    const res = await get(`/clubs/${clubId}/members/requests?type=JOIN`); // Ví dụ query type
+    return res.data.content;
+  },
+  // Lấy danh sách xin RA
+  fetchOutRequests: async clubId => {
+    const res = await get(`/clubs/${clubId}/members/requests?type=LEAVE`); // Ví dụ query type
+    return res.data.content;
   },
   // 1. Tham gia CLB
   joinClub: async clubId => {
@@ -40,9 +43,11 @@ export const clubService = {
     return response.data;
   },
   // 4. TỪ CHỐI YÊU CẦU THAM GIA CLB
-  rejectMember: async (clubId, memberId) => {
+  rejectMember: async (clubId, requestId) => {
     // PUT /api/clubs/{clubId}/members/{memberId}/reject
-    const response = await put(`/clubs/${clubId}/members/${memberId}/reject`);
+    const response = await put(
+      `/clubs/${clubId}/members/requests/${requestId}/reject`
+    );
     return response.data;
   },
 

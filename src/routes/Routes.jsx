@@ -12,6 +12,7 @@ import { studentRoutes } from './Student';
 const AuthCallback = lazy(() => import('../pages/AuthCallback'));
 const ExploreClb = lazy(() => import('../pages/Student/Explore/ExploreClb'));
 
+const EventDetail = lazy(() => import('../pages/Student/Event/EventDetail'));
 export const router = createBrowserRouter([
   {
     element: <LandingPage />,
@@ -30,6 +31,8 @@ export const router = createBrowserRouter([
 
       { path: 'explore/clbpage/:id', element: <ExploreClb /> },
       { path: 'form/createevt', element: <CreateEvent /> },
+
+      { path: 'event/detail/:id', element: <EventDetail /> },
       studentRoutes,
       adminRoutes,
     ],
