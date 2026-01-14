@@ -2,34 +2,42 @@ import { useCallback, useEffect, useState } from 'react';
 import { clubService } from '../../../../services/clubService';
 import RequestItem from './RequestItem';
 
-export default function JoinRequest({ clubId }) {
+export default function RequestList({ clubId, type }) {
   const [requests, setRequests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  // fetch API chính, sử dụng useCallback để tránh re-render không cần thiết
+
   const fetchRequests = useCallback(async () => {
     if (!clubId) return;
+    setRequests([]);
     setIsLoading(true);
-    setError(null);
     try {
-      const data = await clubService.fetchJoinRequests(clubId);
+      // Gọi API tương ứng dựa trên type: JOIN hoặc LEAVE (OUT)
+      const data =
+        type === 'JOIN'
+          ? await clubService.fetchJoinRequests(clubId)
+          : await clubService.fetchOutRequests(clubId); // Giả sử bạn có API này
+
       setRequests(data);
     } catch (err) {
-      console.error('Error fetching join requests:', err);
-      setError('Unable to load request list.');
+      console.error('Error fetching requests:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [clubId]);
+  }, [clubId, type]);
 
-  // Gọi API khi component mount hoặc clubId thay đổi. xử lý side effect
   useEffect(() => {
     fetchRequests();
   }, [fetchRequests]);
-  // Hàm này sẽ được gọi khi accept/reject thành công
+
   const handleActionSuccess = requestId => {
-    setRequests(requests.filter(req => req.id !== requestId));
+    setRequests(prev => prev.filter(req => req.id !== requestId));
   };
+
+  if (isLoading)
+    return (
+      <div className='animate-pulse p-10 text-center'>Đang tải yêu cầu...</div>
+    );
+
   return (
     <div className='rounded-xl'>
       {requests.length > 0 ? (
@@ -39,11 +47,12 @@ export default function JoinRequest({ clubId }) {
             request={req}
             clubId={clubId}
             onActionSuccess={handleActionSuccess}
+            isOutRequest={type === 'LEAVE'} // Truyền cờ để hiển thị nút lý do
           />
         ))
       ) : (
-        <div className='p-4 text-center text-gray-500'>
-          There are no requests currently.
+        <div className='p-4 text-center text-gray-400 italic'>
+          Không có yêu cầu nào hiện tại.
         </div>
       )}
     </div>

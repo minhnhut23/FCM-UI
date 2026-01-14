@@ -4,12 +4,12 @@ import {
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
-  IoChevronBack,
   IoCloseCircleOutline,
   IoPeople,
   IoTimeOutline,
 } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
+import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import ImageCarousel from '../../../components/gallery/ImageCarousel';
 import { eventService } from '../../../services/eventService';
 
@@ -213,13 +213,7 @@ export default function EventDetail() {
     <div className='bg-white p-6'>
       {/* Header và Actions */}
       <div className='mb-8 flex items-center justify-between pb-4'>
-        <a
-          href='#'
-          className='flex items-center text-base font-medium text-blue-600 transition hover:text-blue-800'
-        >
-          <IoChevronBack className='mr-1 h-5 w-5' />
-          Quay lại Danh sách Sự kiện
-        </a>
+        <BackButton />
 
         <div className='flex space-x-3 text-sm'>
           {/* Danh sách tham gia */}

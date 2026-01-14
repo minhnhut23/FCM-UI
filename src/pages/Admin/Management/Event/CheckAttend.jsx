@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { IoChevronBack, IoSearchOutline } from 'react-icons/io5';
+import { IoSearchOutline } from 'react-icons/io5';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 
 // Dữ liệu giả định về một thành viên
 const createFakeMember = (id, name, isPresent = false) => ({
@@ -81,9 +82,7 @@ export default function CheckAttend() {
     <div className='bg-white p-4'>
       {/* Header */}
       <div className='mb-4 pb-3'>
-        <button className='mb-2 flex items-center text-sm text-blue-600 hover:text-blue-800'>
-          <IoChevronBack className='mr-1' /> Quay lại sự kiện
-        </button>
+        <BackButton />
         <h1 className='text-xl font-bold'>Điểm danh thành viên</h1>
       </div>
 

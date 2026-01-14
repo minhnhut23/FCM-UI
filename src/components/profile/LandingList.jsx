@@ -15,7 +15,7 @@ export default function LandingList() {
         // Gọi song song cả 2 API để tối ưu tốc độ load
         const [clubRes, eventRes] = await Promise.all([
           clubService.joinedClub(),
-          eventService.getEvents({ size: 20 }), // Hoặc API lấy sự kiện đã tham gia
+          eventService.joinedEvents(), // Hoặc API lấy sự kiện đã tham gia
         ]);
 
         setJoinedClubs(clubRes || []);

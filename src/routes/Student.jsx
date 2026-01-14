@@ -2,8 +2,6 @@ import { lazy } from 'react';
 import { StudentRoutes } from '../components/auth/StudentRoutes';
 
 const PostDetail = lazy(() => import('../pages/Student/Post/PostDetail'));
-
-const EventDetail = lazy(() => import('../pages/Student/Event/EventDetail'));
 const ListStudentJoin = lazy(
   () => import('../pages/Student/Event/ListStudentJoin')
 );
@@ -43,7 +41,6 @@ export const studentRoutes = {
   element: <StudentRoutes />,
   children: [
     { path: 'post', element: <PostDetail /> },
-    { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/listjoin', element: <ListStudentJoin /> },
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update', element: <UpdateClub /> },
