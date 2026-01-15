@@ -207,4 +207,30 @@ export const clubService = {
   cancelUpdateClubRequest: async requestId => {
     await post(`/clubs/update/${requestId}/cancel`);
   },
+  checkIsPresident: async clubId => {
+    // Thêm .data để chỉ lấy giá trị boolean trả về từ Controller
+    const response = await get(`/clubs/${clubId}/members/permission/president`);
+    return response.data;
+  },
+
+  checkIsManager: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/permission/manager`);
+    return response.data;
+  },
+  //==================== MEMBER ROLE REQUEST =================
+  // Lấy danh sách Manager của CLB (Dùng cho ô tìm kiếm)
+  getManagerMembers: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/managers`);
+    return response.data;
+  },
+  // Hàm mới để gọi đến UpdateMembersController
+  createMemberUpdateRequest: async (clubId, formData) => {
+    const response = await post(`/update-members/clubs/${clubId}`, formData, {
+      headers: {
+        // Bắt buộc để gửi kèm file và JSON Blob
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
 };

@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { StudentRoutes } from '../components/auth/StudentRoutes';
+import RequestMemberUpdate from '../pages/Student/Manager/RequestMemberUpdate';
 
 const PostDetail = lazy(() => import('../pages/Student/Post/PostDetail'));
 const ClubPage = lazy(() => import('../pages/Student/Club/ClubPage'));
@@ -50,5 +51,9 @@ export const studentRoutes = {
     { path: 'event/feedback-list/:id', element: <FeedbackManage /> },
     { path: 'event/feedback/:id', element: <DetailFeedbackManage /> },
     { path: 'event/feedback/create', element: <FormFeedback /> },
+    {
+      path: 'club/:id/members/:memberId/request-role-change',
+      element: <RequestMemberUpdate />,
+    },
   ],
 };

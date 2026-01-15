@@ -31,7 +31,7 @@ const initialEventState = {
 
 // Hàm định dạng ngày/giờ (Giữ nguyên)
 const formatDateTime = (date, time) => {
-  if (!date || !time) return 'Chưa xác định';
+  if (!date || !time) return 'Not specified';
   const parts = date.split('-');
   if (parts.length === 3) {
     return `${parts[2]}/${parts[1]}/${parts[0]}, ${time}`;

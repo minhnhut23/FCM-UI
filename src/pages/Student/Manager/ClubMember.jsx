@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import PaginationComponent from '../../../components/common/Frame/AttachedItem/PaginationComponent';
 import MemberPlate from '../../../components/management/Club/MemberList/MemberPlate';
+import { useClubPermission } from '../../../hooks/useClubPermission'; // Sử dụng Hook của bạn
 import { clubService } from '../../../services/clubService';
 
 export default function ClubMember() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [allMembers, setAllMembers] = useState([]);
-  const [currentUserRole, setCurrentUserRole] = useState(''); // Lưu role của người đang xem
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -16,11 +17,17 @@ export default function ClubMember() {
 
   const itemsPerPage = 6;
 
+  // --- ỨNG DỤNG HOOK PHÂN QUYỀN ---
+  const {
+    isPresident,
+    isManager,
+    loading: permLoading,
+  } = useClubPermission(id);
+
   const fetchAllData = useCallback(async () => {
     if (!id) return;
     setIsLoading(true);
     try {
-      // 1. Tải danh sách thành viên
       const response = await clubService.fetchClubMembers(id, 0, 999);
       const data = response.content || response;
 
@@ -35,14 +42,6 @@ export default function ClubMember() {
       }));
 
       setAllMembers(mappedMembers);
-
-      // 2. Tìm role của chính User hiện tại trong danh sách vừa tải về
-      // Giả sử bạn có userId của người đang logged in (lấy từ localStorage hoặc context)
-      const loggedInUserId = JSON.parse(localStorage.getItem('user'))?.id;
-      const me = mappedMembers.find(m => m.userId === loggedInUserId);
-      if (me) {
-        setCurrentUserRole(me.role);
-      }
     } catch (err) {
       console.error('Error:', err);
     } finally {
@@ -54,17 +53,14 @@ export default function ClubMember() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // --- LOGIC PHÂN QUYỀN ---
+  // Logic: President bấm đổi role sẽ chuyển sang trang gửi Form cho Admin
+  const handleRequestChangeRole = member => {
+    navigate(`/club/${id}/members/${member.id}/request-role-change`, {
+      state: { student: member },
+    });
+  };
 
-  // 1. Ai được xem nút "View Requests"? (Bản quản trị: President, Vice President, Treasure)
-  const canViewRequests = ['president', 'vice_president', 'treasure'].includes(
-    currentUserRole
-  );
-
-  // 2. Ai được quyền chỉnh sửa/đuổi thành viên? (Chỉ President)
-  const isPresident = currentUserRole === 'president';
-
-  // --- SEARCH & PAGINATION ---
+  // --- SEARCH & PAGINATION (GIỮ NGUYÊN) ---
   const filteredMembers = useMemo(() => {
     const lowerQuery = query.toLowerCase().trim();
     return allMembers.filter(
@@ -87,9 +83,16 @@ export default function ClubMember() {
     setTimeout(() => setSuccessMessage(''), 4000);
   };
 
+  if (permLoading)
+    return (
+      <div className='p-20 text-center text-sm text-gray-400 italic'>
+        Checking permissions...
+      </div>
+    );
+
   return (
     <div className='mx-auto max-w-7xl p-4'>
-      {/* Search Input */}
+      {/* Search Input - TRẢ VỀ MÀU CAM */}
       <div className='mb-6'>
         <input
           type='text'
@@ -104,16 +107,12 @@ export default function ClubMember() {
       </div>
 
       <div className='mb-6 flex items-center justify-between'>
-        <p className='text-sm font-medium tracking-wider text-gray-500 uppercase'>
-          Result:{' '}
-          <span className='font-bold text-orange-600'>
-            {filteredMembers.length}
-          </span>{' '}
-          members
-        </p>
+        <h2 className='text-sm font-bold tracking-widest text-gray-500 uppercase'>
+          Members ({filteredMembers.length})
+        </h2>
 
-        {/* Nút Requests: Chỉ hiện nếu là President/Vice President/Treasure */}
-        {canViewRequests && (
+        {/* LOGIC: isManager thì mới xem được nút View Requests */}
+        {isManager && (
           <Link
             to={`/club/${id}/member/requests`}
             className='rounded-xl bg-orange-50 px-4 py-2 text-sm font-bold text-orange-600 hover:bg-orange-100'
@@ -129,15 +128,10 @@ export default function ClubMember() {
         {displayMembers.map(student => (
           <MemberPlate
             key={student.id}
-            student={student} // Truyền student để hiển thị Tên, Code, Role bình thường
-            // QUAN TRỌNG:
-            // Nếu là President mới truyền hàm xử lý.
-            // Nếu là Member/Vice/Treasure, truyền null.
-            // Bên trong MemberPlate, bạn cần check: {onChangePosition && <button>...</button>}
+            student={student}
+            // LOGIC: Chỉ President mới truyền hàm handleRequestChangeRole
             onChangePosition={
-              isPresident
-                ? () => handleActionSuccess('Updated position!')
-                : null
+              isPresident ? () => handleRequestChangeRole(student) : null
             }
             onKickOut={
               isPresident ? () => handleActionSuccess('Member removed!') : null
