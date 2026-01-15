@@ -1,6 +1,5 @@
-import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import PaginationComponent from './AttachedItem/PaginationComponent';
 
 export default function EventsData({ fetchApiFunction, ItemComponent }) {
@@ -43,13 +42,13 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
     <div className='p-1'>
       <div className='mb-6 flex flex-col pb-4 sm:flex-row sm:items-center sm:justify-between'>
         {/* 1. Nút + New Club (CTA nổi bật) */}
-        <Link
+        {/* <Link
           to='/form/createevt'
           className='mb-4 inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg sm:mb-0'
         >
           <Plus className='mr-1 h-4 w-4' />
           New Event
-        </Link>
+        </Link> */}
       </div>
       {/* Loading State */}
       {isLoading && (

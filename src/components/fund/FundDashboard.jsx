@@ -235,36 +235,38 @@ export default function FundDashboard() {
           </p>
         </div>
 
-        {/* Thanh tiến độ (Số dư - Chi tiêu - Chưa đóng) */}
+        {/* Thanh tiến độ (Xanh: Đã đóng - Đỏ: Chưa đóng) */}
         <div className='relative mb-4 h-3 w-full overflow-hidden rounded-full bg-gray-200'>
-          {/* Số dư hiện tại (Xanh) */}
+          {/* PHẦN ĐÃ ĐÓNG (Gồm Số dư + Chi tiêu) - Màu xanh */}
           <div
             className='absolute top-0 left-0 h-full bg-green-500 transition-all duration-700'
-            style={{ width: `${displayBalanceWidth}%` }}
+            style={{ width: `${displayBalanceWidth + displayExpenseWidth}%` }}
           ></div>
-          {/* Đã chi tiêu (Đỏ) */}
+
+          {/* PHẦN CHƯA ĐÓNG - Màu đỏ */}
           <div
             className='absolute top-0 h-full bg-red-500 transition-all duration-700'
             style={{
-              left: `${displayBalanceWidth}%`,
-              width: `${displayExpenseWidth}%`,
+              left: `${displayBalanceWidth + displayExpenseWidth}%`,
+              width: `${percentRemaining}%`,
             }}
           ></div>
         </div>
 
         {/* Chú thích thanh tiến độ */}
-        <div className='flex justify-between text-xs font-medium text-gray-600 sm:text-sm'>
+        <div className='flex flex-wrap justify-between gap-4 text-xs font-medium text-gray-600 sm:text-sm'>
+          {/* Màu xanh: Đã đóng */}
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full bg-green-500'></span>
-            <span>Current Balance</span>
+            <span className='text-green-600'>
+              Paid ({Math.round(100 - percentRemaining)}%)
+            </span>
           </div>
+
+          {/* Màu đỏ: Chưa đóng */}
           <div className='flex items-center space-x-1'>
             <span className='h-2 w-2 rounded-full bg-red-500'></span>
-            <span>Expenses (total)</span>
-          </div>
-          <div className='flex items-center space-x-1'>
-            <span className='h-2 w-2 rounded-full border border-gray-400 bg-gray-300'></span>
-            <span>Not paid yet ({percentRemaining}%)</span>
+            <span className='text-red-600'>Not paid ({percentRemaining}%)</span>
           </div>
         </div>
 

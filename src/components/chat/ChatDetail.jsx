@@ -222,7 +222,7 @@ export default function ChatDetail({
             disabled={!input.trim() && files.length === 0}
             className='mb-1.5 flex-shrink-0 px-2 font-bold text-blue-600 transition-colors hover:text-blue-700 disabled:opacity-30'
           >
-            Gửi
+            Send
           </button>
         </div>
       </div>
