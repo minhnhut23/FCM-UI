@@ -22,7 +22,7 @@ export default function ListFrame({ list, data = [], isLoading }) {
   if (isLoading) {
     return (
       <div className='animate-pulse p-8 text-center text-slate-400'>
-        Đang tải dữ liệu {list}...
+        Loading {list}...
       </div>
     );
   }

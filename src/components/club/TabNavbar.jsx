@@ -1,97 +1,86 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaVoteYea } from 'react-icons/fa';
+import { FaClipboardList, FaUserEdit, FaVoteYea } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { useVote } from '../../hooks/useVote';
 import CreateVoteModal from '../vote/CreateVoteModal';
 import VoteModal from '../vote/VoteModal';
 import DropdownMenu from './DropdownMenu';
 
-// Component này nhận activeTab và TẤT CẢ dữ liệu cần thiết (posts, members, events, fund)
 export default function TabNavbar({ tabs, activeTab, onTabChange }) {
   const { id } = useParams();
-  // Dufng hook tùy chỉnh để quản lý Vote Modals
+  const navigate = useNavigate();
+
   const {
     showVoteModal,
     showCreateVoteModal,
     currentVoteData,
-
     handleOpenCreateVote,
     handleCloseCreateVote,
     handleCloseVoteModal,
-
-    openVoteModal,
     handleVoteSubmit,
     handleCreateVoteSubmit,
-  } = useVote(id || 'mock-club-id'); // Dùng mock-club-id nếu clubId chưa có
+  } = useVote(id || 'mock-club-id');
 
-  const navigate = useNavigate();
-  // Định nghĩa các mục menu
+  // Hàm điều hướng
+  const handleNavigateFeedback = () => navigate(`/club/feedback/${id}`);
+  const handleNavigateEditClub = () => navigate(`/club/update/${id}`); // Giả định path là /club/update/:id
+  const handleNavigateApplication = () => navigate(`/club/application/${id}`);
+
   const actions = [
     {
-      text: 'Application',
-      icon: null,
-      onClick: () => handleAction('Application'),
-      divider: true, // Thêm đường kẻ chia sau mục này
+      text: 'Edit Club',
+      icon: FaUserEdit,
+      onClick: () => handleAction('Edit Club'),
     },
     {
-      text: 'Vote',
-      icon: FaVoteYea, // Khi click 'Vote', chúng ta gọi hàm xử lý chung
-      onClick: () => handleAction('Vote'),
+      text: 'Application',
+      icon: FaClipboardList,
+      onClick: () => handleAction('Application'),
+      divider: true,
     },
     {
       text: 'Feedback',
-      icon: FaVoteYea, // Khi click 'Vote', chúng ta gọi hàm xử lý chung
+      icon: FaVoteYea,
       onClick: () => handleAction('Feedback'),
     },
   ];
-  // State để quản lý việc hiển thị Dropdown
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef(null); // Ref để tham chiếu đến menu
+  const menuRef = useRef(null);
 
-  // Hàm xử lý khi click ra ngoài menu
   useEffect(() => {
     const handleClickOutside = event => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsMenuOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-  useEffect(() => {
-    const handleClickOutside = event => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsMenuOpen(false);
-      }
-    };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-  const handleNavigateFeedback = () => {
-    navigate(`/club/feedback/${id}`);
-  };
-  // Hàm xử lý hành động Dropdown
+  // Cập nhật hàm xử lý hành động
   const handleAction = action => {
     console.log(`Action executed: ${action}`);
-    setIsMenuOpen(false); // Luôn đóng Dropdown sau khi chọn
+    setIsMenuOpen(false);
 
-    if (action === 'Vote') {
-      // Chỉ gọi hàm mở Modal tạo Vote từ hook
-      handleOpenCreateVote();
-    } else if (action === 'Feedback') {
-      // Chỉ gọi hàm mở Modal tạo Vote từ hook
-      handleNavigateFeedback();
-    } else {
-      // Xử lý các hành động khác (Application...)
-      // ...
+    switch (action) {
+      case 'Edit Club':
+        handleNavigateEditClub();
+        break;
+      case 'Feedback':
+        handleNavigateFeedback();
+        break;
+      case 'Application':
+        handleNavigateApplication();
+        break;
+      case 'Vote':
+        handleOpenCreateVote();
+        break;
+      default:
+        break;
     }
   };
+
   return (
     <div className='flex items-center justify-between rounded-lg bg-white p-2'>
       <div className='flex items-center justify-between space-x-2'>
@@ -109,12 +98,12 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
           </button>
         ))}
       </div>
+
       <div className='relative' ref={menuRef}>
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className='text-xl font-bold text-gray-500 hover:text-black'
+          className='p-1 text-xl font-bold text-gray-500 hover:text-black'
         >
-          {/* Icon menu 3 chấm */}
           <svg
             xmlns='http://www.w3.org/2000/svg'
             className='h-5 w-5'
@@ -124,12 +113,15 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
             <path d='M12 10c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zm0-6c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zm0 12c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2z' />
           </svg>
         </button>
+
         {isMenuOpen && (
-          <div className='absolute top-full right-0 z-10 mt-2'>
+          <div className='absolute top-full right-0 z-20 mt-2'>
             <DropdownMenu items={actions} />
           </div>
         )}
       </div>
+
+      {/* Modals giữ nguyên logic từ Hook useVote */}
       {showCreateVoteModal && (
         <CreateVoteModal
           show={showCreateVoteModal}

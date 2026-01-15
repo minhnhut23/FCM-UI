@@ -100,7 +100,7 @@ export default function ClubFeedback() {
   if (isLoading) {
     return (
       <div className='flex min-h-[300px] items-center justify-center'>
-        <p className='text-gray-500'>Đang tải khảo sát... </p>
+        <p className='text-gray-500'>Loading... </p>
       </div>
     );
   }

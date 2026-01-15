@@ -7,44 +7,44 @@ import { clubService } from '../../../services/clubService';
 export default function ClubMember() {
   const { id } = useParams();
 
-  // States quản lý dữ liệu
-  const [allMembers, setAllMembers] = useState([]); // Lưu toàn bộ thành viên tải từ API
+  const [allMembers, setAllMembers] = useState([]);
+  const [currentUserRole, setCurrentUserRole] = useState(''); // Lưu role của người đang xem
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-
-  // API States
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  const itemsPerPage = 6; // Hiển thị 6 người trên 1 trang
+  const itemsPerPage = 6;
 
-  // 1. FETCH DATA: Tải toàn bộ thành viên (Sửa API size lớn hoặc bỏ paging ở service)
   const fetchAllData = useCallback(async () => {
     if (!id) return;
-
     setIsLoading(true);
-    setError(null);
     try {
-      // Lưu ý: Để search được hết, API này nên trả về toàn bộ thành viên
-      // (Ví dụ truyền size: 999 hoặc Backend không phân trang)
+      // 1. Tải danh sách thành viên
       const response = await clubService.fetchClubMembers(id, 0, 999);
+      const data = response.content || response;
 
-      const data = response.content || response; // Xử lý cả Pageable và Array trực tiếp
       const mappedMembers = (data || []).map(m => ({
         id: m.id,
         userId: m.userId,
         name: m.name || 'Unknown',
         code: m.code || 'N/A',
-        role: m.clubRole?.toLowerCase(),
+        role: m.clubRole?.toLowerCase() || 'member',
         status: m.status,
         joinedDate: m.joinedDate,
       }));
 
       setAllMembers(mappedMembers);
+
+      // 2. Tìm role của chính User hiện tại trong danh sách vừa tải về
+      // Giả sử bạn có userId của người đang logged in (lấy từ localStorage hoặc context)
+      const loggedInUserId = JSON.parse(localStorage.getItem('user'))?.id;
+      const me = mappedMembers.find(m => m.userId === loggedInUserId);
+      if (me) {
+        setCurrentUserRole(me.role);
+      }
     } catch (err) {
       console.error('Error:', err);
-      setError('Không thể tải danh sách thành viên.');
     } finally {
       setIsLoading(false);
     }
@@ -54,11 +54,19 @@ export default function ClubMember() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // 2. SEARCH LOGIC: Tìm kiếm trên TOÀN BỘ danh sách
+  // --- LOGIC PHÂN QUYỀN ---
+
+  // 1. Ai được xem nút "View Requests"? (Bản quản trị: President, Vice President, Treasure)
+  const canViewRequests = ['president', 'vice_president', 'treasure'].includes(
+    currentUserRole
+  );
+
+  // 2. Ai được quyền chỉnh sửa/đuổi thành viên? (Chỉ President)
+  const isPresident = currentUserRole === 'president';
+
+  // --- SEARCH & PAGINATION ---
   const filteredMembers = useMemo(() => {
     const lowerQuery = query.toLowerCase().trim();
-    if (!lowerQuery) return allMembers;
-
     return allMembers.filter(
       m =>
         m.name.toLowerCase().includes(lowerQuery) ||
@@ -66,7 +74,6 @@ export default function ClubMember() {
     );
   }, [allMembers, query]);
 
-  // 3. PAGINATION LOGIC: Cắt mảng filteredMembers để hiển thị theo trang
   const displayMembers = useMemo(() => {
     const startIndex = (page - 1) * itemsPerPage;
     return filteredMembers.slice(startIndex, startIndex + itemsPerPage);
@@ -74,44 +81,25 @@ export default function ClubMember() {
 
   const totalPages = Math.ceil(filteredMembers.length / itemsPerPage) || 1;
 
-  // Reset về trang 1 khi người dùng gõ tìm kiếm
-  const handleSearchChange = e => {
-    setQuery(e.target.value);
-    setPage(1);
-  };
-
-  // -------------------- ACTIONS --------------------
   const handleActionSuccess = msg => {
     setSuccessMessage(msg);
-    fetchAllData(); // Tải lại dữ liệu ngầm sau khi update
+    fetchAllData();
     setTimeout(() => setSuccessMessage(''), 4000);
   };
 
-  if (isLoading && allMembers.length === 0) {
-    return (
-      <div className='flex h-64 items-center justify-center text-lg text-gray-500'>
-        <div className='mr-2 h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent'></div>
-        Loading members...
-      </div>
-    );
-  }
-
   return (
     <div className='mx-auto max-w-7xl p-4'>
-      {error && (
-        <div className='mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600'>
-          {error}
-        </div>
-      )}
-
-      {/* Search Input: Search xuyên trang */}
+      {/* Search Input */}
       <div className='mb-6'>
         <input
           type='text'
           placeholder='Search members by name or student code...'
           value={query}
-          onChange={handleSearchChange}
-          className='w-full rounded-xl border border-gray-200 p-3 shadow-sm transition-all outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100'
+          onChange={e => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
+          className='w-full rounded-xl border border-gray-200 p-3 shadow-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100'
         />
       </div>
 
@@ -123,48 +111,51 @@ export default function ClubMember() {
           </span>{' '}
           members
         </p>
-        <Link
-          to={`/club/${id}/member/requests`}
-          className='rounded-xl bg-orange-50 px-4 py-2 text-sm font-bold text-orange-600 hover:bg-orange-100'
-        >
-          View Requests
-        </Link>
-      </div>
 
-      {/* Grid hiển thị displayMembers (đã được slice) */}
-      <div
-        className={`grid grid-cols-1 gap-6 transition-opacity md:grid-cols-2 ${isLoading ? 'opacity-50' : 'opacity-100'}`}
-      >
-        {displayMembers.length > 0 ? (
-          displayMembers.map(student => (
-            <MemberPlate
-              key={student.id}
-              student={student}
-              onChangePosition={() => handleActionSuccess('Updated position!')}
-              onKickOut={() => handleActionSuccess('Member removed!')}
-            />
-          ))
-        ) : (
-          <div className='col-span-full py-20 text-center text-gray-400'>
-            No members found for {query}.
-          </div>
+        {/* Nút Requests: Chỉ hiện nếu là President/Vice President/Treasure */}
+        {canViewRequests && (
+          <Link
+            to={`/club/${id}/member/requests`}
+            className='rounded-xl bg-orange-50 px-4 py-2 text-sm font-bold text-orange-600 hover:bg-orange-100'
+          >
+            View Requests
+          </Link>
         )}
       </div>
 
-      {/* Pagination Component: Luôn hiển thị */}
+      <div
+        className={`grid grid-cols-1 gap-6 transition-opacity md:grid-cols-2 ${isLoading ? 'opacity-50' : 'opacity-100'}`}
+      >
+        {displayMembers.map(student => (
+          <MemberPlate
+            key={student.id}
+            student={student} // Truyền student để hiển thị Tên, Code, Role bình thường
+            // QUAN TRỌNG:
+            // Nếu là President mới truyền hàm xử lý.
+            // Nếu là Member/Vice/Treasure, truyền null.
+            // Bên trong MemberPlate, bạn cần check: {onChangePosition && <button>...</button>}
+            onChangePosition={
+              isPresident
+                ? () => handleActionSuccess('Updated position!')
+                : null
+            }
+            onKickOut={
+              isPresident ? () => handleActionSuccess('Member removed!') : null
+            }
+          />
+        ))}
+      </div>
+
       <div className='mt-10'>
         <PaginationComponent
           page={page}
           totalPages={totalPages}
-          onPageChange={newPage => {
-            setPage(newPage);
-          }}
+          onPageChange={setPage}
         />
       </div>
 
-      {/* Success toast */}
       {successMessage && (
-        <div className='fixed right-6 bottom-6 z-50 animate-bounce rounded-xl bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-2xl'>
+        <div className='fixed right-6 bottom-6 z-50 rounded-xl bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-2xl'>
           {successMessage}
         </div>
       )}

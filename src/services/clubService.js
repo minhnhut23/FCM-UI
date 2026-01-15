@@ -98,7 +98,7 @@ export const clubService = {
       },
       timeout: 30000,
     });
-    return response.data;
+    return response;
   },
   fetchRoleDetail: async id => {
     const response = await get(`/clubs/clubroles/role/${id}`);
@@ -152,5 +152,59 @@ export const clubService = {
       `/clubs/${clubId}/members/leave-clubs/${requestId}`
     );
     return response.data;
+  },
+  // ================= UPDATE CLUB REQUEST =================
+  updateClub: async (clubId, formData) => {
+    // POST /clubs/update/{clubId}
+    const response = await post(`/clubs/update/${clubId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data; // UpdateClubResponse
+  },
+
+  // Admin: get all update requests (paging + filter)
+  fetchAllUpdateClubRequests: async (options = {}) => {
+    const { page = 0, size = 10, status } = options;
+
+    const params = {
+      page,
+      size,
+      ...(status && { status }),
+    };
+
+    const response = await get(`/clubs/update`, { params });
+    return response.data;
+  },
+
+  // Admin / President: get requests by club
+  fetchUpdateRequestsByClub: async clubId => {
+    const response = await get(`/clubs/update/club/${clubId}`);
+    return response.data; // List<UpdateClubResponse>
+  },
+
+  // Get detail update request
+  fetchUpdateClubRequestDetail: async requestId => {
+    const response = await get(`/clubs/update/${requestId}`);
+    return response.data; // UpdateClubResponse
+  },
+
+  // Approve update request
+  approveUpdateClub: async requestId => {
+    await post(`/clubs/update/${requestId}/approve`);
+  },
+
+  // Reject update request
+  rejectUpdateClub: async (requestId, reason) => {
+    await post(`/clubs/update/${requestId}/reject`, null, {
+      params: { reason },
+    });
+  },
+
+  // Cancel update request (creator)
+  cancelUpdateClubRequest: async requestId => {
+    await post(`/clubs/update/${requestId}/cancel`);
   },
 };

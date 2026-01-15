@@ -16,13 +16,13 @@ import { eventService } from '../../../services/eventService';
 // Dữ liệu ban đầu (Giữ nguyên)
 const initialEventState = {
   id: null,
-  name: 'Đang tải...',
+  name: 'Loading...',
   status: 'PENDING',
   startDate: '',
   endDate: '',
   startTime: '',
   endTime: '',
-  introduction: 'Đang tải chi tiết sự kiện...',
+  introduction: 'Loading...',
   content: '',
   reason: '',
   plan: '',
@@ -182,13 +182,13 @@ export default function EventDetail() {
   // --- HÀM CHUYỂN TRANG (Giữ nguyên) ---
   const handleFeedbackClick = useCallback(() => {
     if (event.id) {
-      navigate(`/management/event/feedback-list/${event.id}`);
+      navigate(`/event/feedback-list/${event.id}`);
     }
   }, [event.id, navigate]);
 
   const handleParticipantClick = useCallback(() => {
     if (event.id) {
-      navigate(`/management/event/participants/${event.id}`);
+      navigate(`/event/participants/${event.id}`);
     }
   }, [event.id, navigate]);
 
@@ -198,7 +198,7 @@ export default function EventDetail() {
   if (isLoading && event.id === null) {
     return (
       <div className='mx-auto max-w-4xl p-12 text-center text-xl text-gray-500'>
-        Đang tải chi tiết sự kiện...
+        Loading...
       </div>
     );
   }
@@ -223,7 +223,7 @@ export default function EventDetail() {
             className='flex items-center space-x-1 rounded-full bg-blue-100 px-4 py-2 font-medium text-blue-700 transition hover:bg-blue-200 disabled:opacity-50'
           >
             <IoPeople className='h-5 w-5' />
-            <span>Danh sách tham gia</span>
+            <span>Participants List</span>
           </button>
           {/* Feedback list */}
           <button

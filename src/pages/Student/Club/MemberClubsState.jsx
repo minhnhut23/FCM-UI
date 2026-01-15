@@ -67,7 +67,7 @@ export default function MemberClubsState() {
   if (isLoading) {
     return (
       <div className='mx-auto max-w-6xl p-8 text-center text-gray-500'>
-        <p className='text-xl'>Đang tải dữ liệu...</p>
+        <p className='text-xl'>Loading...</p>
       </div>
     );
   }

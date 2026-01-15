@@ -34,9 +34,7 @@ export default function RequestList({ clubId, type }) {
   };
 
   if (isLoading)
-    return (
-      <div className='animate-pulse p-10 text-center'>Đang tải yêu cầu...</div>
-    );
+    return <div className='animate-pulse p-10 text-center'>Loading...</div>;
 
   return (
     <div className='rounded-xl'>

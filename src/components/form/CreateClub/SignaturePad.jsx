@@ -108,7 +108,7 @@ export default function SignaturePad({
   return (
     <div className='space-y-3 pt-4'>
       <h3 className='text-lg font-semibold text-gray-700'>
-        Signatuire of Club Representative
+        Signature of Club Representative
       </h3>
       <div className='rounded-lg border-2 border-dashed border-gray-300 bg-white p-1 shadow-inner'>
         <canvas
