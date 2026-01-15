@@ -22,9 +22,6 @@ export default function CommentModal() {
   const { postId } = useParams();
   const location = useLocation();
 
-  const post = location.state?.post;
-  const author = location.state?.author;
-
   const currentUser = useSelector(state => state['auth']?.user);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -32,6 +29,36 @@ export default function CommentModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [replyingToId, setReplyingToId] = useState(null);
   const [replyText, setReplyText] = useState('');
+
+  const [postData, setPostData] = useState(location.state?.post || null);
+  const [authorData, setAuthorData] = useState(location.state?.author || null);
+  const [isFetchingPost, setIsFetchingPost] = useState(false);
+
+  // Hàm fetch thông tin bài viết và tác giả dựa trên postId từ URL
+  const fetchPostDetails = useCallback(async () => {
+    if (postData) return; // Nếu đã có dữ liệu từ navigate thì không gọi API nữa
+
+    try {
+      setIsFetchingPost(true);
+      // 1. Lấy thông tin bài viết
+      const postRes = await postService.getPostById(postId); // Giả sử bạn có hàm này
+      setPostData(postRes);
+
+      // 2. Lấy thông tin tác giả từ userId trong bài viết
+      if (postRes?.userId) {
+        const userRes = await userService.getUserById(postRes.userId);
+        setAuthorData(userRes);
+      }
+    } catch (error) {
+      console.error('Failed to fetch post details:', error);
+    } finally {
+      setIsFetchingPost(false);
+    }
+  }, [postId, postData]);
+
+  useEffect(() => {
+    fetchPostDetails();
+  }, [fetchPostDetails]);
 
   const fetchCommentsAndUsers = useCallback(async () => {
     if (!postId) return;
@@ -77,7 +104,16 @@ export default function CommentModal() {
   }, [postId, fetchCommentsAndUsers]);
 
   const handleClose = () => {
-    window.history.length > 1 ? navigate(-1) : navigate('/');
+    // Kiểm tra xem có trang trước đó trong lịch sử không
+    // và trang đó có phải cùng origin (localhost:666) không
+    const hasPreviousPage = window.history.length > 1;
+    const isFromSameOrigin = document.referrer.includes(window.location.origin);
+
+    if (hasPreviousPage && isFromSameOrigin) {
+      navigate(-1); // Quay lại trang trước nếu hợp lệ
+    } else {
+      navigate('/'); // Nếu vào trực tiếp bằng link hoặc từ trang web khác, đẩy về trang chủ
+    }
   };
 
   const handlePostComment = async (e, parentId = null) => {
@@ -188,10 +224,10 @@ export default function CommentModal() {
         className='animate-in zoom-in relative flex h-full max-h-[650px] w-full max-w-[650px] flex-col rounded-2xl bg-white shadow-2xl duration-200'
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header - Sử dụng authorData */}
         <div className='relative border-b px-6 py-4 text-center'>
           <h3 className='text-lg font-bold'>
-            {author?.name ? `${author.name}'s Post` : 'Post Details'}
+            {authorData?.name ? `${authorData.name}'s Post` : 'Post Details'}
           </h3>
           <button
             onClick={handleClose}
@@ -203,56 +239,74 @@ export default function CommentModal() {
 
         {/* Scrollable Content */}
         <div className='custom-scrollbar flex-1 overflow-y-auto px-4 pb-4'>
-          {post && (
+          {isFetchingPost ? (
+            <div className='py-20 text-center'>
+              <div className='inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]'></div>
+              <p className='mt-2 text-sm text-gray-500 italic'>
+                Loading post content...
+              </p>
+            </div>
+          ) : postData /* Thay post thành postData */ ? (
             <div className='mb-2 border-b py-4'>
               <div className='mb-3 flex items-start space-x-3'>
-                <Avatar src={author?.avatarURL} onClick={() => {}} />
+                {/* Thay author thành authorData */}
+                <Avatar src={authorData?.avatarURL} onClick={() => {}} />
                 <div className='flex-1'>
                   <p className='text-sm font-bold text-gray-900'>
-                    {author?.name}
+                    {authorData?.name || 'User'}
                   </p>
                   <p className='text-[11px] text-gray-500'>
-                    {formatTimeAgo(post.createdAt || post.createAt)}
+                    {formatTimeAgo(postData.createdAt || postData.createAt)}
                   </p>
                 </div>
               </div>
 
-              {/* Nội dung chữ */}
-              <Content description={post.content || post.description} />
+              {/* Nội dung chữ - Thay post thành postData */}
+              <Content description={postData.content || postData.description} />
 
-              {/* --- PHẦN HÌNH ẢNH GIỐNG LANDING POSTS --- */}
+              {/* Hình ảnh - Thay post thành postData */}
               <div className='mt-3'>
-                <PostGallery images={post.imagesUrl} />
+                <PostGallery images={postData.imagesUrl || []} />
               </div>
 
-              {/* Thanh Action Buttons */}
               <div className='mt-4 flex justify-around border-t pt-2'>
-                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100'>
+                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
                   <IoHappyOutline size={20} /> <span>React</span>
                 </button>
-                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg bg-blue-50/50 py-2 text-sm font-semibold text-blue-600'>
+                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg bg-blue-50/50 py-2 text-sm font-semibold text-blue-600 transition'>
                   <IoChatbubbleEllipsesOutline size={20} /> <span>Comment</span>
                 </button>
-                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100'>
+                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
                   <IoShareSocialOutline size={20} /> <span>Share</span>
                 </button>
               </div>
             </div>
+          ) : (
+            <div className='py-10 text-center text-sm text-gray-400'>
+              Post not found or has been deleted.
+            </div>
           )}
 
-          {/* Comments List */}
+          {/* Comments List Section */}
           <div className='space-y-1'>
+            <h4 className='px-1 pt-2 text-[13px] font-semibold text-gray-500'>
+              Comments
+            </h4>
             {loading ? (
               <div className='py-10 text-center text-sm text-gray-400 italic'>
-                Đang tải...
+                Loading comments...
               </div>
-            ) : (
+            ) : comments.length > 0 ? (
               comments.map(cmt => renderComment(cmt))
+            ) : (
+              <div className='py-10 text-center text-sm text-gray-400'>
+                No comments yet. Be the first to comment!
+              </div>
             )}
           </div>
         </div>
 
-        {/* Footer Input */}
+        {/* Footer Form */}
         <form
           onSubmit={e => handlePostComment(e)}
           className='rounded-b-2xl border-t bg-white p-4'
@@ -275,7 +329,11 @@ export default function CommentModal() {
               <button
                 type='submit'
                 disabled={!commentText.trim() || isSubmitting}
-                className={`absolute top-2.5 right-3 ${commentText.trim() ? 'text-blue-600' : 'text-gray-300'}`}
+                className={`absolute top-2.5 right-3 ${
+                  commentText.trim() && !isSubmitting
+                    ? 'text-blue-600'
+                    : 'text-gray-300'
+                }`}
               >
                 <IoSend size={22} className='rotate-[-45deg]' />
               </button>
