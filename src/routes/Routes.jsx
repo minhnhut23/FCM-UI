@@ -1,6 +1,7 @@
 // src/routes/index.jsx
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
+import CommentModal from '../components/post/CommentModal';
 import LandingPage from '../layouts/LandingPage';
 import CreateEvent from '../pages/Student/Event/CreateEvent';
 import Event from '../pages/Student/Event/Event';
@@ -26,6 +27,14 @@ export const router = createBrowserRouter([
         ),
       },
       { index: true, element: <Home /> },
+      {
+        path: '/post/:postId',
+        element: (
+          <Suspense fallback={null}>
+            <CommentModal />
+          </Suspense>
+        ),
+      },
       { path: 'explore', element: <ExploreStd /> },
       { path: 'event', element: <Event /> },
 
