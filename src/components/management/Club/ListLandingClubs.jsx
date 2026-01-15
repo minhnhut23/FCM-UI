@@ -12,7 +12,7 @@ export default function ListLandingClubs({ clubs }) {
     [navigate]
   );
   if (!clubs || clubs.length === 0) {
-    return <p>Không có câu lạc bộ nào trong danh mục này.</p>;
+    return <p>No clubs available in this category.</p>;
   }
   return (
     <div className='mb-3 px-1'>

@@ -79,20 +79,20 @@ export default function DetailFeedbackManage() {
   };
 
   if (loading) {
-    return <div className='p-4 text-center'>Đang tải dữ liệu feedback...</div>;
+    return <div className='p-4 text-center'>Loading feedback...</div>;
   }
   if (error) {
     return <div className='p-4 text-center text-red-500'>{error}</div>;
   }
 
   return (
-    <div className='p-4'>
+    <div className='p-6'>
       <BackButton />
       <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
         Feedback Detail Page
       </h1>
 
-      {/* 🎓 Student Info Plate */}
+      {/*  Student Info Plate */}
       <div className='my-6 flex items-center justify-between gap-4 rounded-xl'>
         <div className='flex items-center gap-4'>
           <img

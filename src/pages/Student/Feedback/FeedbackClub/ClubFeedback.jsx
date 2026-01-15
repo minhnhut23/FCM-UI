@@ -1,6 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import { clubService } from '../../../../services/clubService'; // Import service mới
 import { feedbackService } from '../../../../services/feedbackService';
 
@@ -100,7 +100,7 @@ export default function ClubFeedback() {
   if (isLoading) {
     return (
       <div className='flex min-h-[300px] items-center justify-center'>
-        <p className='text-gray-500'>Đang tải khảo sát... </p>
+        <p className='text-gray-500'>Loading... </p>
       </div>
     );
   }
@@ -119,13 +119,7 @@ export default function ClubFeedback() {
   return (
     <div className='p-4 sm:p-6'>
       {/* Back button */}
-      <button
-        onClick={handleBack}
-        className='mb-4 flex items-center gap-1 text-sm text-blue-600 hover:underline'
-      >
-        <ArrowLeft size={16} />
-        <span>Quay lại</span>
-      </button>
+      <BackButton />
 
       {/* Header */}
       <div className='mb-6'>

@@ -7,10 +7,14 @@ export default function ClubListFrame({ clubs, renderItem }) {
 
   return (
     <div className='mb-3'>
-      {clubs.map(club => (
-        // Sử dụng renderItem để component cha quyết định cách render từng item
-        <React.Fragment key={club.id}>{renderItem(club)}</React.Fragment>
-      ))}
+      {clubs.map((club, index) => {
+        //  tìm ID từ các trường
+        const itemKey = club.requestId || club.clubId || club.id || index;
+
+        return (
+          <React.Fragment key={itemKey}>{renderItem(club)}</React.Fragment>
+        );
+      })}
     </div>
   );
 }

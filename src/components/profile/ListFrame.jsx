@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import ClubCard from './ClubCard';
 
 export default function ListFrame({ list, data = [], isLoading }) {
@@ -21,7 +22,7 @@ export default function ListFrame({ list, data = [], isLoading }) {
   if (isLoading) {
     return (
       <div className='animate-pulse p-8 text-center text-slate-400'>
-        Đang tải dữ liệu {list}...
+        Loading {list}...
       </div>
     );
   }
@@ -42,25 +43,38 @@ export default function ListFrame({ list, data = [], isLoading }) {
             <ChevronLeft />
           </button>
         )}
-
         <div className='flex min-h-[100px] gap-4'>
           {data.length > 0 ? (
-            data
-              .slice(startIndex, startIndex + visibleCount)
-              .map(item => (
-                <ClubCard
-                  key={item.id || item.clubId || item.eventId}
-                  name={item.name || item.eventName}
-                  background={item.backgroundUrl || item.images?.[0]}
-                />
-              ))
+            data.slice(startIndex, startIndex + visibleCount).map(item => {
+              // 1. Xác định ID duy nhất
+              const id = item.id;
+
+              // 2. Kiểm tra xem đây là Event hay Club dựa trên các field đặc trưng
+              // Nếu có eventName hoặc eventId thì là trang event, ngược lại là club
+              const isEvent = !!item.location;
+              const targetPath = isEvent
+                ? `/event/detail/${id}`
+                : `/club/${id}`;
+
+              return (
+                <Link
+                  key={id}
+                  to={targetPath}
+                  className='block cursor-pointer transition-transform hover:scale-[1.02]'
+                >
+                  <ClubCard
+                    name={item.name}
+                    background={item.backgroundUrl || item.images?.[0]}
+                  />
+                </Link>
+              );
+            })
           ) : (
             <p className='py-8 text-sm text-slate-400 italic'>
               Không có dữ liệu trong danh sách này.
             </p>
           )}
         </div>
-
         {hasNavigation && (
           <button
             onClick={handleNext}

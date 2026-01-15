@@ -69,7 +69,7 @@ export default function PostListRenderer() {
   }, [id]); // Chỉ phụ thuộc vào clubId
 
   // --- RENDER ---
-  if (loading) return <div className='p-4 text-center'>Đang tải...</div>;
+  if (loading) return <div className='p-4 text-center'>Loading...</div>;
   if (error) return <div className='p-4 text-center text-red-500'>{error}</div>;
 
   return (

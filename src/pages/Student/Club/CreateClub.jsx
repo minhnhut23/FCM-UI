@@ -269,14 +269,25 @@ export default function CreateClub() {
 
     try {
       const response = await clubService.createClub(formData);
-      console.log(response);
-      if (response.success) {
-        showTemporaryMessage('✅ Hồ sơ CLB đã được gửi thành công.', false);
+
+      if (response.status === 200 || response.status === 201) {
+        console.log(response.data);
+        showTemporaryMessage('Club created successfully!');
+        // Tùy chọn: Reset form hoặc chuyển hướng sau khi thành công
+        setClubForm(initialClubForm);
       } else {
-        showTemporaryMessage(response.message || 'Submission failed.', true);
+        // Nếu service của bạn đã bóc tách dữ liệu và trả về object tùy chỉnh
+        // Hãy kiểm tra cấu trúc thực tế bằng console.log(response)
+        showTemporaryMessage(
+          response.data?.message || 'Submission failed.',
+          true
+        );
       }
     } catch (err) {
-      showTemporaryMessage('Server error.', true);
+      // Axios ném lỗi vào đây nếu status code nằm ngoài khoảng 2xx
+      const errorMsg = err.response?.data?.message || 'Server error.';
+      showTemporaryMessage(errorMsg, true);
+      console.error('Submit error:', err);
     } finally {
       setUploading(false);
     }
@@ -285,42 +296,30 @@ export default function CreateClub() {
   const textAreas = [
     {
       name: 'introduction',
-
-      label: '1. Introduction',
-
+      label: 'Introduction',
       rows: 3,
-
-      placeholder: 'Giới thiệu về CLB...',
+      placeholder: 'Introduction about the club...',
     },
 
     {
       name: 'purpose',
-
-      label: '2. Purpose',
-
+      label: 'Purpose',
       rows: 4,
-
-      placeholder: 'Mục đích thành lập (hỗ trợ xuống dòng)...',
+      placeholder: 'Establishment purpose...',
     },
 
     {
       name: 'rule',
-
-      label: '3. Rule Text',
-
+      label: 'Rule',
       rows: 5,
-
-      placeholder: 'Nội dung điều lệ, quy tắc hoạt động...',
+      placeholder: 'Charter contents, operating rules...',
     },
 
     {
       name: 'plan',
-
-      label: '4. Action Plan',
-
+      label: 'Action Plan',
       rows: 5,
-
-      placeholder: 'Kế hoạch hoạt động chi tiết...',
+      placeholder: 'Detailed action plan...',
     },
   ];
 
@@ -356,7 +355,7 @@ export default function CreateClub() {
             </h2>
 
             <p className='text-sm text-gray-500'>
-              MSSV: {currentUser?.code || 'CE000000'}
+              Code: {currentUser?.code || 'CE000000'}
             </p>
           </div>
         </div>

@@ -9,12 +9,13 @@ import { clubService } from '../../../../services/clubService';
 export default function ClubManage() {
   const [activeTab, setActiveTab] = useState('Active');
   const navigate = useNavigate();
-  // SỬ DỤNG STATE RIÊNG CHO MỖI LOẠI DỮ LIỆU
+
+  // STATE CHO TỪNG LOẠI DỮ LIỆU
   const [activeClubs, setActiveClubs] = useState([]);
   const [pendingClubs, setPendingClubs] = useState([]);
+  const [updateClubs, setUpdateClubs] = useState([]); // List các CLB chờ duyệt Update
 
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -22,38 +23,33 @@ export default function ClubManage() {
       setLoading(true);
       setError(null);
       try {
-        // clubService.fetchAllClubs() trả về object { content: [...] }
-        // clubService.fetchPendingClubs() trả về MẢNG trực tiếp [...]
-        const [allClubsResponse, pendingClubsData] = await Promise.all([
-          clubService.fetchAllClubs(),
-          clubService.fetchPendingClubs(),
-        ]);
+        // Fetch 3 loại dữ liệu cùng lúc
+        // Giả định backend có api fetchUpdateRequests hoặc filter theo status 'UPDATING'
+        const [allClubsResponse, pendingClubsData, updateClubsData] =
+          await Promise.all([
+            clubService.fetchAllClubs(),
+            clubService.fetchPendingClubs(),
+            clubService.fetchAllUpdateClubRequests({ status: 'PENDING' }),
+          ]);
 
-        // --- 1. Xử lý Active Clubs (Từ allClubsResponse) ---
-        // Lấy mảng CLB từ trường "content"
+        // 1. Xử lý Active Clubs
         const allClubs = allClubsResponse || [];
-
         if (Array.isArray(allClubs)) {
-          // Lọc các CLB có status là 'ACTIVE'. (Có thể có thêm DRAFT, PENDING, REJECTED)
           setActiveClubs(allClubs.filter(club => club.status === 'ACTIVE'));
-        } else {
-          console.error('Error: Active Club data is not an array.');
         }
 
-        // --- 2. Xử lý Pending Clubs (Từ pendingClubsData) ---
-        // Dữ liệu pendingClubsData là MẢNG trực tiếp (như mẫu bạn cung cấp)
-
+        // 2. Xử lý Pending Clubs (Tạo mới)
         if (Array.isArray(pendingClubsData)) {
-          // Vì API này có vẻ đã lọc sẵn, ta chỉ cần đảm bảo status là PENDING
           setPendingClubs(
             pendingClubsData.filter(club => club.status === 'PENDING')
           );
-        } else {
-          console.error('Error: Pending Club data is not an array.');
         }
+
+        // 3. Xử lý Update Clubs (Cập nhật thông tin)
+        const updateData = updateClubsData?.content || updateClubsData || [];
+        setUpdateClubs(updateData);
       } catch (err) {
         setError(err.message || 'Cannot load club data.');
-        console.error('Error fetching clubs:', err);
       } finally {
         setLoading(false);
       }
@@ -61,7 +57,6 @@ export default function ClubManage() {
 
     fetchAllData();
   }, []);
-  // Hàm giả định xử lý việc nhấp vào CLB
 
   const handleAllClubClick = useCallback(
     clubId => {
@@ -76,30 +71,64 @@ export default function ClubManage() {
     },
     [navigate]
   );
+
+  // Điều hướng riêng cho duyệt Update
+  const handleUpdateClubClick = useCallback(
+    clubId => {
+      navigate(`/management/club/update-request/${clubId}`);
+    },
+    [navigate]
+  );
+
   if (loading) return <p className='p-4 text-center'>Loading clubs...</p>;
   if (error)
     return <p className='p-4 text-center text-red-500'>Error: {error}</p>;
+
   return (
     <ManagementFrame
-      title='Club Managememt'
+      title='Club Management'
       placeholder='Find club'
       extraButton='+ New Club'
-      tabs={['Active', 'Pending']}
+      // Cấu trúc Tab kèm chấm đỏ:
+      // Chú thích: Component ManagementFrame cần hỗ trợ render badge hoặc object tab
+      tabs={['Active', 'Pending', 'Update']}
       activeTab={activeTab}
       onTabChange={setActiveTab}
     >
-      {activeTab === 'Active' ? (
+      {/* Tab Active */}
+      {activeTab === 'Active' && (
         <ClubListFrame
-          clubs={activeClubs} // Sử dụng renderItem để hiển thị ClubInfo
+          clubs={activeClubs}
           renderItem={club => (
-            <ClubItem club={club} onClubClick={handleAllClubClick} />
+            <div key={club.id || club.clubId}>
+              {' '}
+              {/* Key nằm ở thẻ ngoài cùng của renderItem */}
+              <ClubItem club={club} onClubClick={handleAllClubClick} />
+            </div>
           )}
         />
-      ) : (
+      )}
+
+      {/* Tab Pending */}
+      {activeTab === 'Pending' && (
         <ClubListFrame
-          clubs={pendingClubs} // Sử dụng renderItem để hiển thị PendingClub
+          clubs={pendingClubs}
           renderItem={club => (
-            <PendingClub club={club} onClubClick={handlePendingClubClick} />
+            <div key={club.id}>
+              <PendingClub club={club} onClubClick={handlePendingClubClick} />
+            </div>
+          )}
+        />
+      )}
+
+      {/* Tab Update */}
+      {activeTab === 'Update' && (
+        <ClubListFrame
+          clubs={updateClubs}
+          renderItem={club => (
+            <div key={club.requestId}>
+              <PendingClub club={club} onClubClick={handleUpdateClubClick} />
+            </div>
           )}
         />
       )}

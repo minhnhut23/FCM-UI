@@ -14,13 +14,13 @@ export const eventService = {
     const response = await get(`/events`, {
       params: params,
     });
-    return response.data;
+    return response.data.content;
   },
   getEventDetail: async eventId => {
     const response = await get(`/events/${eventId}`);
     // API Spring Page trả về: { content: [...], totalPages: N, totalElements: M, ...}
     return response.data;
-  }, // data phải là đối tượng FormData chứa cả text fields và file fields
+  },
   getEventsByClubId: async clubId => {
     const response = await get(`/events/club/${clubId}`);
 
@@ -74,8 +74,13 @@ export const eventService = {
   },
 
   // 3. Điểm danh (Mark Attendance)
-  markAttendance: async eventId => {
-    const response = await post(`/events/${eventId}/participants/attendance`);
+  markAttendance: async (eventId, participantId) => {
+    const response = await post(
+      `/events/${eventId}/participants/mark-attendance`,
+      {
+        participantId,
+      }
+    );
     return response.data;
   },
 
@@ -90,7 +95,7 @@ export const eventService = {
     const response = await get(`/events/${eventId}/participants`, {
       params: params,
     });
-    return response.data; // Trả về Page<EventParticipantResponse>
+    return response.data;
   },
 
   // 5. Lấy mã QR điểm danh (Trả về URL của ảnh hoặc Blob)
@@ -110,5 +115,10 @@ export const eventService = {
       console.error('Lỗi khi lấy mã QR:', error);
       throw error;
     }
+  },
+  // Lấy event của tôi
+  joinedEvents: async () => {
+    const response = await get(`/events/me`);
+    return response.data.content;
   },
 };

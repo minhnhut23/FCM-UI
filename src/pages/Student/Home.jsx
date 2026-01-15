@@ -31,7 +31,7 @@ export default function Home() {
   if (isAuthLoading || isPostsLoading)
     return (
       <div className='p-6 text-center text-xl font-medium text-gray-600'>
-        Đang tải...
+        Loading...
       </div>
     );
 

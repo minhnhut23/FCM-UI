@@ -1,11 +1,14 @@
 import { del, get, post, put } from '../utils/api';
 export const clubService = {
-  // LẤY DANH SÁCH YÊU CẦU THAM GIA (
+  // Lấy danh sách xin VÀO
   fetchJoinRequests: async clubId => {
-    // Giả định API GET danh sách yêu cầu tham gia
-    const response = await get(`/clubs/${clubId}/members/requests`);
-    // Giả định API trả về mảng dữ liệu yêu cầu
-    return response.data.content;
+    const res = await get(`/clubs/${clubId}/members/requests?type=JOIN`); // Ví dụ query type
+    return res.data.content;
+  },
+  // Lấy danh sách xin RA
+  fetchOutRequests: async clubId => {
+    const res = await get(`/clubs/${clubId}/members/requests?type=LEAVE`); // Ví dụ query type
+    return res.data.content;
   },
   // 1. Tham gia CLB
   joinClub: async clubId => {
@@ -40,9 +43,11 @@ export const clubService = {
     return response.data;
   },
   // 4. TỪ CHỐI YÊU CẦU THAM GIA CLB
-  rejectMember: async (clubId, memberId) => {
+  rejectMember: async (clubId, requestId) => {
     // PUT /api/clubs/{clubId}/members/{memberId}/reject
-    const response = await put(`/clubs/${clubId}/members/${memberId}/reject`);
+    const response = await put(
+      `/clubs/${clubId}/members/requests/${requestId}/reject`
+    );
     return response.data;
   },
 
@@ -93,7 +98,7 @@ export const clubService = {
       },
       timeout: 30000,
     });
-    return response.data;
+    return response;
   },
   fetchRoleDetail: async id => {
     const response = await get(`/clubs/clubroles/role/${id}`);
@@ -146,6 +151,86 @@ export const clubService = {
     const response = await post(
       `/clubs/${clubId}/members/leave-clubs/${requestId}`
     );
+    return response.data;
+  },
+  // ================= UPDATE CLUB REQUEST =================
+  updateClub: async (clubId, formData) => {
+    // POST /clubs/update/{clubId}
+    const response = await post(`/clubs/update/${clubId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data; // UpdateClubResponse
+  },
+
+  // Admin: get all update requests (paging + filter)
+  fetchAllUpdateClubRequests: async (options = {}) => {
+    const { page = 0, size = 10, status } = options;
+
+    const params = {
+      page,
+      size,
+      ...(status && { status }),
+    };
+
+    const response = await get(`/clubs/update`, { params });
+    return response.data;
+  },
+
+  // Admin / President: get requests by club
+  fetchUpdateRequestsByClub: async clubId => {
+    const response = await get(`/clubs/update/club/${clubId}`);
+    return response.data; // List<UpdateClubResponse>
+  },
+
+  // Get detail update request
+  fetchUpdateClubRequestDetail: async requestId => {
+    const response = await get(`/clubs/update/${requestId}`);
+    return response.data; // UpdateClubResponse
+  },
+
+  // Approve update request
+  approveUpdateClub: async requestId => {
+    await post(`/clubs/update/${requestId}/approve`);
+  },
+
+  // Reject update request
+  rejectUpdateClub: async (requestId, reason) => {
+    await post(`/clubs/update/${requestId}/reject`, null, {
+      params: { reason },
+    });
+  },
+
+  // Cancel update request (creator)
+  cancelUpdateClubRequest: async requestId => {
+    await post(`/clubs/update/${requestId}/cancel`);
+  },
+  checkIsPresident: async clubId => {
+    // Thêm .data để chỉ lấy giá trị boolean trả về từ Controller
+    const response = await get(`/clubs/${clubId}/members/permission/president`);
+    return response.data;
+  },
+
+  checkIsManager: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/permission/manager`);
+    return response.data;
+  },
+  //==================== MEMBER ROLE REQUEST =================
+  // Lấy danh sách Manager của CLB (Dùng cho ô tìm kiếm)
+  getManagerMembers: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/managers`);
+    return response.data;
+  },
+  // Hàm mới để gọi đến UpdateMembersController
+  createMemberUpdateRequest: async (clubId, formData) => {
+    const response = await post(`/update-members/clubs/${clubId}`, formData, {
+      headers: {
+        // Bắt buộc để gửi kèm file và JSON Blob
+        'Content-Type': 'multipart/form-data',
+      },
+    });
     return response.data;
   },
 };
