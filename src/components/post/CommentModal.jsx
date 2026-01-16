@@ -180,7 +180,7 @@ export default function CommentModal() {
         className={`flex ${isReply ? 'mt-3 ml-11' : 'mt-5'} items-start`}
       >
         <div className='flex-shrink-0'>
-          <Avatar src={cmt.user?.avatarURL} />
+          <Avatar src={cmt.user?.avatarURL} onClick={() => {}} />
         </div>
 
         <div className='ml-3 min-w-0 flex-1'>
@@ -291,7 +291,7 @@ export default function CommentModal() {
               onSubmit={e => handlePostComment(e, cmt.commentId)}
               className='animate-in slide-in-from-top-1 mt-3 flex items-start space-x-2 duration-200'
             >
-              <Avatar src={currentUser?.avatarURL} />
+              <Avatar src={currentUser?.avatarURL} onClick={() => {}} />
               <div className='relative flex-1'>
                 <input
                   autoFocus
@@ -362,7 +362,7 @@ export default function CommentModal() {
           ) : postData ? (
             <div className='mb-2 border-b py-4'>
               <div className='mb-3 flex items-start space-x-3'>
-                <Avatar src={authorData?.avatarURL} />
+                <Avatar src={authorData?.avatarURL} onClick={() => {}} />
                 <div className='flex-1'>
                   <p className='text-sm font-bold text-gray-900'>
                     {authorData?.name || 'User'}
