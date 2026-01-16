@@ -87,7 +87,7 @@ export default function ClubItem({ club, onClubClick }) {
                   <ListAvatar clubId={clubId} />
                   {/* Số lượng thành viên */}
                   <span className='mt-0.5 text-sm text-gray-500'>
-                    {numberOfMember || 0} thành viên
+                    {numberOfMember || 0} members
                   </span>
                 </div>
                 {/* Nội dung Giới thiệu (Ẩn nếu quá ngắn, hoặc giới hạn số dòng) */}

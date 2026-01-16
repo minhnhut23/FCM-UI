@@ -3,10 +3,13 @@ import ReactDOM from 'react-dom';
 import {
   IoChatbubbleEllipsesOutline,
   IoClose,
+  IoEllipsisHorizontal,
   IoHappyOutline,
   IoImageOutline,
+  IoPencilOutline,
   IoSend,
   IoShareSocialOutline,
+  IoTrashOutline,
 } from 'react-icons/io5';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router';
@@ -15,7 +18,7 @@ import { userService } from '../../services/userService';
 import { formatTimeAgo } from '../../utils/formatTimeAgo';
 import Content from '../common/Frame/AttachedItem/Content';
 import Avatar from '../common/Frame/Avatar';
-import PostGallery from '../gallery/PostGallery'; // Import PostGallery ở đây
+import PostGallery from '../gallery/PostGallery';
 
 export default function CommentModal() {
   const navigate = useNavigate();
@@ -30,21 +33,22 @@ export default function CommentModal() {
   const [replyingToId, setReplyingToId] = useState(null);
   const [replyText, setReplyText] = useState('');
 
+  // States cho Edit và Menu
+  const [activeMenuId, setActiveMenuId] = useState(null);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editValue, setEditValue] = useState('');
+
   const [postData, setPostData] = useState(location.state?.post || null);
   const [authorData, setAuthorData] = useState(location.state?.author || null);
   const [isFetchingPost, setIsFetchingPost] = useState(false);
 
-  // Hàm fetch thông tin bài viết và tác giả dựa trên postId từ URL
+  // --- FETCH LOGIC ---
   const fetchPostDetails = useCallback(async () => {
-    if (postData) return; // Nếu đã có dữ liệu từ navigate thì không gọi API nữa
-
+    if (postData) return;
     try {
       setIsFetchingPost(true);
-      // 1. Lấy thông tin bài viết
-      const postRes = await postService.getPostById(postId); // Giả sử bạn có hàm này
+      const postRes = await postService.getPostById(postId);
       setPostData(postRes);
-
-      // 2. Lấy thông tin tác giả từ userId trong bài viết
       if (postRes?.userId) {
         const userRes = await userService.getUserById(postRes.userId);
         setAuthorData(userRes);
@@ -55,10 +59,6 @@ export default function CommentModal() {
       setIsFetchingPost(false);
     }
   }, [postId, postData]);
-
-  useEffect(() => {
-    fetchPostDetails();
-  }, [fetchPostDetails]);
 
   const fetchCommentsAndUsers = useCallback(async () => {
     if (!postId) return;
@@ -74,7 +74,7 @@ export default function CommentModal() {
             try {
               userDetails = await userService.getUserById(cmt.userId);
             } catch (e) {
-              console.error('User fetch error:', e);
+              userDetails = null;
             }
             const enrichedReplies = cmt.replies
               ? await fillUserData(cmt.replies)
@@ -94,6 +94,7 @@ export default function CommentModal() {
   }, [postId]);
 
   useEffect(() => {
+    fetchPostDetails();
     if (postId) {
       fetchCommentsAndUsers();
       document.body.style.overflow = 'hidden';
@@ -101,19 +102,13 @@ export default function CommentModal() {
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [postId, fetchCommentsAndUsers]);
+  }, [postId, fetchPostDetails, fetchCommentsAndUsers]);
 
+  // --- ACTIONS ---
   const handleClose = () => {
-    // Kiểm tra xem có trang trước đó trong lịch sử không
-    // và trang đó có phải cùng origin (localhost:666) không
     const hasPreviousPage = window.history.length > 1;
     const isFromSameOrigin = document.referrer.includes(window.location.origin);
-
-    if (hasPreviousPage && isFromSameOrigin) {
-      navigate(-1); // Quay lại trang trước nếu hợp lệ
-    } else {
-      navigate('/'); // Nếu vào trực tiếp bằng link hoặc từ trang web khác, đẩy về trang chủ
-    }
+    hasPreviousPage && isFromSameOrigin ? navigate(-1) : navigate('/');
   };
 
   const handlePostComment = async (e, parentId = null) => {
@@ -123,11 +118,8 @@ export default function CommentModal() {
 
     try {
       setIsSubmitting(true);
-      if (parentId) {
-        await postService.replyComment(parentId, text);
-      } else {
-        await postService.createComment(postId, text);
-      }
+      if (parentId) await postService.replyComment(parentId, text);
+      else await postService.createComment(postId, text);
       await fetchCommentsAndUsers();
       setCommentText('');
       setReplyText('');
@@ -139,6 +131,38 @@ export default function CommentModal() {
     }
   };
 
+  const handleDeleteComment = async commentId => {
+    if (!window.confirm('Delete this comment?')) return;
+    try {
+      await postService.deleteComment(commentId);
+      await fetchCommentsAndUsers();
+    } catch (error) {
+      alert('Delete fail!');
+    }
+  };
+
+  const handleUpdateComment = async (e, commentId) => {
+    if (e) e.preventDefault();
+    if (!editValue.trim() || isSubmitting) return;
+    try {
+      setIsSubmitting(true);
+      await postService.updateComment(commentId, editValue); // Giả sử service có hàm update
+      await fetchCommentsAndUsers();
+      setEditingCommentId(null);
+    } catch (error) {
+      alert('Update fail!');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = () => setActiveMenuId(null);
+    window.addEventListener('click', handleClickOutside);
+    return () => window.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  // --- RENDER COMMENT ---
   const renderComment = (cmt, isReply = false) => (
     <div
       key={cmt.commentId}
@@ -148,33 +172,106 @@ export default function CommentModal() {
         <Avatar src={cmt.user?.avatarURL} onClick={() => {}} />
       </div>
       <div className='ml-3 min-w-0 flex-1'>
-        <div className='group flex items-start'>
-          <div className='inline-block max-w-[95%] rounded-2xl bg-gray-100 px-4 py-2 shadow-sm'>
-            <p className='text-[13px] font-bold text-gray-900'>
-              {cmt.user?.name || 'User'}
-            </p>
-            <p className='mt-1 text-[13px] leading-normal break-words text-gray-800'>
-              {cmt.content}
-            </p>
-          </div>
-        </div>
-        <div className='mt-1 ml-2 flex items-center space-x-4 text-[11px] font-bold text-gray-500'>
-          {!isReply && (
-            <button
-              onClick={() => {
-                setReplyingToId(cmt.commentId);
-                setReplyText(`@${cmt.user?.name} `);
-              }}
-              className='text-gray-600 hover:underline'
+        <div className='group flex items-center gap-2'>
+          {editingCommentId === cmt.commentId ? (
+            // FORM KHI ĐANG EDIT
+            <form
+              onSubmit={e => handleUpdateComment(e, cmt.commentId)}
+              className='flex-1'
             >
-              Reply
-            </button>
+              <input
+                autoFocus
+                className='w-full rounded-2xl border-2 border-blue-400 bg-gray-100 px-4 py-2 text-[13px] outline-none'
+                value={editValue}
+                onChange={e => setEditValue(e.target.value)}
+              />
+              <div className='mt-1 flex gap-2 text-[10px] font-bold uppercase'>
+                <button type='submit' className='text-blue-600'>
+                  Save
+                </button>
+                <button
+                  type='button'
+                  onClick={() => setEditingCommentId(null)}
+                  className='text-gray-500'
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            // HIỂN THỊ NỘI DUNG BÌNH THƯỜNG
+            <>
+              <div className='inline-block max-w-[95%] rounded-2xl bg-gray-100 px-4 py-2 shadow-sm'>
+                <p className='text-[13px] font-bold text-gray-900'>
+                  {cmt.user?.name || 'User'}
+                </p>
+                <p className='mt-1 text-[13px] leading-normal break-words text-gray-800'>
+                  {cmt.content}
+                </p>
+              </div>
+
+              {/* MENU BA CHẤM */}
+              {currentUser?.id === cmt.userId && (
+                <div className='relative'>
+                  <button
+                    onClick={e => {
+                      e.stopPropagation();
+                      setActiveMenuId(
+                        activeMenuId === cmt.commentId ? null : cmt.commentId
+                      );
+                    }}
+                    className='rounded-full p-1.5 text-gray-500 opacity-0 transition-all group-hover:opacity-100 hover:bg-gray-100'
+                  >
+                    <IoEllipsisHorizontal size={16} />
+                  </button>
+
+                  {activeMenuId === cmt.commentId && (
+                    <div className='animate-in fade-in zoom-in absolute left-0 z-10 mt-1 w-28 rounded-xl border bg-white p-1 shadow-xl duration-150'>
+                      <button
+                        className='flex w-full items-center rounded-lg px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50'
+                        onClick={() => {
+                          setEditingCommentId(cmt.commentId);
+                          setEditValue(cmt.content);
+                          setActiveMenuId(null);
+                        }}
+                      >
+                        <IoPencilOutline className='mr-2' size={14} /> Edit
+                      </button>
+                      <button
+                        className='flex w-full items-center rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50'
+                        onClick={() => handleDeleteComment(cmt.commentId)}
+                      >
+                        <IoTrashOutline className='mr-2' size={14} /> Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
-          <span className='font-normal text-gray-400'>
-            {formatTimeAgo(cmt.createdAt)}
-          </span>
         </div>
 
+        {/* ACTIONS DƯỚI COMMENT */}
+        {!editingCommentId && (
+          <div className='mt-1 ml-2 flex items-center space-x-4 text-[11px] font-bold text-gray-500'>
+            {!isReply && (
+              <button
+                onClick={() => {
+                  setReplyingToId(cmt.commentId);
+                  setReplyText(`@${cmt.user?.name} `);
+                }}
+                className='text-gray-600 hover:underline'
+              >
+                Reply
+              </button>
+            )}
+            <span className='font-normal text-gray-400'>
+              {formatTimeAgo(cmt.createdAt)}
+            </span>
+          </div>
+        )}
+
+        {/* REPLY FORM */}
         {replyingToId === cmt.commentId && (
           <form
             onSubmit={e => handlePostComment(e, cmt.commentId)}
@@ -187,13 +284,10 @@ export default function CommentModal() {
                 className='w-full rounded-2xl bg-gray-100 px-4 py-2 text-[13px] outline-none focus:ring-1 focus:ring-blue-400'
                 value={replyText}
                 onChange={e => setReplyText(e.target.value)}
-                placeholder='Viết phản hồi...'
+                placeholder='Reply...'
               />
-              <div className='mt-1 ml-2 flex space-x-3'>
-                <button
-                  type='submit'
-                  className='text-[10px] font-bold text-blue-600 uppercase hover:underline'
-                >
+              <div className='mt-1 ml-2 flex space-x-3 text-[10px] font-bold uppercase'>
+                <button type='submit' className='text-blue-600'>
                   Send
                 </button>
                 <button
@@ -202,7 +296,7 @@ export default function CommentModal() {
                     setReplyingToId(null);
                     setReplyText('');
                   }}
-                  className='text-[10px] font-bold text-gray-500 uppercase hover:underline'
+                  className='text-gray-500'
                 >
                   Cancel
                 </button>
@@ -224,7 +318,7 @@ export default function CommentModal() {
         className='animate-in zoom-in relative flex h-full max-h-[650px] w-full max-w-[650px] flex-col rounded-2xl bg-white shadow-2xl duration-200'
         onClick={e => e.stopPropagation()}
       >
-        {/* Header - Sử dụng authorData */}
+        {/* Header */}
         <div className='relative border-b px-6 py-4 text-center'>
           <h3 className='text-lg font-bold'>
             {authorData?.name ? `${authorData.name}'s Post` : 'Post Details'}
@@ -237,19 +331,15 @@ export default function CommentModal() {
           </button>
         </div>
 
-        {/* Scrollable Content */}
+        {/* Body */}
         <div className='custom-scrollbar flex-1 overflow-y-auto px-4 pb-4'>
           {isFetchingPost ? (
             <div className='py-20 text-center'>
-              <div className='inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]'></div>
-              <p className='mt-2 text-sm text-gray-500 italic'>
-                Loading post content...
-              </p>
+              <div className='inline-block h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-r-transparent'></div>
             </div>
-          ) : postData /* Thay post thành postData */ ? (
+          ) : postData ? (
             <div className='mb-2 border-b py-4'>
               <div className='mb-3 flex items-start space-x-3'>
-                {/* Thay author thành authorData */}
                 <Avatar src={authorData?.avatarURL} onClick={() => {}} />
                 <div className='flex-1'>
                   <p className='text-sm font-bold text-gray-900'>
@@ -260,15 +350,10 @@ export default function CommentModal() {
                   </p>
                 </div>
               </div>
-
-              {/* Nội dung chữ - Thay post thành postData */}
               <Content description={postData.content || postData.description} />
-
-              {/* Hình ảnh - Thay post thành postData */}
               <div className='mt-3'>
                 <PostGallery images={postData.imagesUrl || []} />
               </div>
-
               <div className='mt-4 flex justify-around border-t pt-2'>
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
                   <IoHappyOutline size={20} /> <span>React</span>
@@ -283,25 +368,19 @@ export default function CommentModal() {
             </div>
           ) : (
             <div className='py-10 text-center text-sm text-gray-400'>
-              Post not found or has been deleted.
+              Not found.
             </div>
           )}
 
-          {/* Comments List Section */}
+          {/* List Comments */}
           <div className='space-y-1'>
             <h4 className='px-1 pt-2 text-[13px] font-semibold text-gray-500'>
               Comments
             </h4>
-            {loading ? (
-              <div className='py-10 text-center text-sm text-gray-400 italic'>
-                Loading comments...
-              </div>
-            ) : comments.length > 0 ? (
-              comments.map(cmt => renderComment(cmt))
+            {loading && comments.length === 0 ? (
+              <div className='py-10 text-center text-sm italic'>Loading...</div>
             ) : (
-              <div className='py-10 text-center text-sm text-gray-400'>
-                No comments yet. Be the first to comment!
-              </div>
+              comments.map(cmt => renderComment(cmt))
             )}
           </div>
         </div>
@@ -329,11 +408,7 @@ export default function CommentModal() {
               <button
                 type='submit'
                 disabled={!commentText.trim() || isSubmitting}
-                className={`absolute top-2.5 right-3 ${
-                  commentText.trim() && !isSubmitting
-                    ? 'text-blue-600'
-                    : 'text-gray-300'
-                }`}
+                className={`absolute top-2.5 right-3 ${commentText.trim() && !isSubmitting ? 'text-blue-600' : 'text-gray-300'}`}
               >
                 <IoSend size={22} className='rotate-[-45deg]' />
               </button>

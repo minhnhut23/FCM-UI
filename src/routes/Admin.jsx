@@ -24,6 +24,9 @@ const AcceptClub = lazy(
 const AcceptUpdateClub = lazy(
   () => import('../pages/Admin/Management/Club/AcceptUpdateClub')
 );
+const AcceptUpdateMember = lazy(
+  () => import('../pages/Admin/Management/Club/AcceptUpdateMember')
+);
 const ReportManage = lazy(
   () => import('../pages/Admin/Management/Report/ReportManage')
 );
@@ -33,7 +36,6 @@ const FeedbackManage = lazy(
 const DetailFeedbackManage = lazy(
   () => import('../pages/Admin/Management/Feedback/Event/DetailFeedbackManage')
 );
-
 export const adminRoutes = {
   path: '/management',
   element: <AdminRoutes />,
@@ -48,6 +50,10 @@ export const adminRoutes = {
     {
       path: 'club/update-request/:id',
       element: <AcceptUpdateClub />,
+    },
+    {
+      path: 'club/member-update-request/:id',
+      element: <AcceptUpdateMember />,
     },
     {
       path: 'report',

@@ -207,11 +207,11 @@ export default function ClubDetail({ club }) {
     //   icon: IoNotificationsOutline,
     //   onClick: () => handleAction('Manage Notifications'),
     // },
-    {
-      text: 'Unfollow club',
-      icon: IoCloseCircleOutline,
-      onClick: () => handleAction('Unfollow'),
-    },
+    // {
+    //   text: 'Unfollow club',
+    //   icon: IoCloseCircleOutline,
+    //   onClick: () => handleAction('Unfollow'),
+    // },
     {
       text: 'Leave club',
       icon: IoExitOutline,
