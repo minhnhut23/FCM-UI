@@ -29,6 +29,8 @@ export default function CommentModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [replyingToId, setReplyingToId] = useState(null);
   const [replyText, setReplyText] = useState('');
+  const [editingCommentId, setEditingCommentId] = useState(null); // ID comment đang được sửa
+  const [editText, setEditText] = useState(''); // Nội dung text đang sửa
 
   const [postData, setPostData] = useState(location.state?.post || null);
   const [authorData, setAuthorData] = useState(location.state?.author || null);
@@ -139,81 +141,181 @@ export default function CommentModal() {
     }
   };
 
-  const renderComment = (cmt, isReply = false) => (
-    <div
-      key={cmt.commentId}
-      className={`flex ${isReply ? 'mt-3 ml-11' : 'mt-5'} items-start`}
-    >
-      <div className='flex-shrink-0'>
-        <Avatar src={cmt.user?.avatarURL} onClick={() => {}} />
-      </div>
-      <div className='ml-3 min-w-0 flex-1'>
-        <div className='group flex items-start'>
-          <div className='inline-block max-w-[95%] rounded-2xl bg-gray-100 px-4 py-2 shadow-sm'>
-            <p className='text-[13px] font-bold text-gray-900'>
-              {cmt.user?.name || 'User'}
-            </p>
-            <p className='mt-1 text-[13px] leading-normal break-words text-gray-800'>
-              {cmt.content}
-            </p>
-          </div>
-        </div>
-        <div className='mt-1 ml-2 flex items-center space-x-4 text-[11px] font-bold text-gray-500'>
-          {!isReply && (
-            <button
-              onClick={() => {
-                setReplyingToId(cmt.commentId);
-                setReplyText(`@${cmt.user?.name} `);
-              }}
-              className='text-gray-600 hover:underline'
-            >
-              Reply
-            </button>
-          )}
-          <span className='font-normal text-gray-400'>
-            {formatTimeAgo(cmt.createdAt)}
-          </span>
+  // Hàm xóa comment
+  const handleDeleteComment = async commentId => {
+    if (!window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+    try {
+      await postService.deleteComment(commentId); // Đảm bảo service này có hàm delete
+      await fetchCommentsAndUsers(); // Tải lại danh sách
+    } catch (error) {
+      alert('Xóa thất bại!');
+    }
+  };
+
+  // Hàm lưu comment sau khi sửa
+  const handleUpdateComment = async (e, commentId) => {
+    if (e) e.preventDefault();
+    if (!editText.trim() || isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      await postService.updateComment(commentId, editText); // Đảm bảo service này có hàm update
+      setEditingCommentId(null);
+      setEditText('');
+      await fetchCommentsAndUsers();
+    } catch (error) {
+      alert('Cập nhật thất bại!');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const renderComment = (cmt, isReply = false) => {
+    // Kiểm tra nếu người dùng hiện tại là chủ nhân của comment
+    const isOwner =
+      currentUser && String(cmt.userId) === String(currentUser.id);
+
+    return (
+      <div
+        key={cmt.commentId}
+        className={`flex ${isReply ? 'mt-3 ml-11' : 'mt-5'} items-start`}
+      >
+        <div className='flex-shrink-0'>
+          <Avatar src={cmt.user?.avatarURL} onClick={() => {}} />
         </div>
 
-        {replyingToId === cmt.commentId && (
-          <form
-            onSubmit={e => handlePostComment(e, cmt.commentId)}
-            className='animate-in slide-in-from-top-1 mt-3 flex items-start space-x-2 duration-200'
-          >
-            <Avatar src={currentUser?.avatarURL} onClick={() => {}} />
-            <div className='relative flex-1'>
-              <input
-                autoFocus
-                className='w-full rounded-2xl bg-gray-100 px-4 py-2 text-[13px] outline-none focus:ring-1 focus:ring-blue-400'
-                value={replyText}
-                onChange={e => setReplyText(e.target.value)}
-                placeholder='Viết phản hồi...'
-              />
-              <div className='mt-1 ml-2 flex space-x-3'>
-                <button
-                  type='submit'
-                  className='text-[10px] font-bold text-blue-600 uppercase hover:underline'
-                >
-                  Send
-                </button>
-                <button
-                  type='button'
-                  onClick={() => {
-                    setReplyingToId(null);
-                    setReplyText('');
-                  }}
-                  className='text-[10px] font-bold text-gray-500 uppercase hover:underline'
-                >
-                  Cancel
-                </button>
+        <div className='ml-3 min-w-0 flex-1'>
+          <div className='group flex items-center space-x-2'>
+            {editingCommentId === cmt.commentId ? (
+              /* --- CHẾ ĐỘ ĐANG SỬA COMMENT --- */
+              <div className='flex-1'>
+                <div className='relative'>
+                  <input
+                    autoFocus
+                    className='w-full rounded-2xl bg-gray-100 px-4 py-2 text-[13px] ring-1 ring-blue-400 outline-none'
+                    value={editText}
+                    onChange={e => setEditText(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter')
+                        handleUpdateComment(e, cmt.commentId);
+                      if (e.key === 'Escape') setEditingCommentId(null);
+                    }}
+                  />
+                </div>
+                <div className='mt-1 ml-2 flex space-x-3'>
+                  <button
+                    onClick={e => handleUpdateComment(e, cmt.commentId)}
+                    className='text-[10px] font-bold text-blue-600 uppercase hover:underline'
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => setEditingCommentId(null)}
+                    className='text-[10px] font-bold text-gray-500 uppercase hover:underline'
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
-            </div>
-          </form>
-        )}
-        {cmt.replies?.map(reply => renderComment(reply, true))}
+            ) : (
+              /* --- CHẾ ĐỘ HIỂN THỊ BÌNH THƯỜNG --- */
+              <>
+                <div className='inline-block max-w-[95%] rounded-2xl bg-gray-100 px-4 py-2 shadow-sm'>
+                  <p className='text-[13px] font-bold text-gray-900'>
+                    {cmt.user?.name || 'User'}
+                  </p>
+                  <p className='mt-1 text-[13px] leading-normal break-words text-gray-800'>
+                    {cmt.content}
+                  </p>
+                </div>
+
+                {/* Nút Edit/Delete chỉ hiện khi hover vào vùng comment và là chủ sở hữu */}
+                {isOwner && (
+                  <div className='flex flex-col space-y-1 opacity-0 transition-opacity group-hover:opacity-100'>
+                    <button
+                      onClick={() => {
+                        setEditingCommentId(cmt.commentId);
+                        setEditText(cmt.content);
+                      }}
+                      className='rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-blue-600'
+                      title='Edit'
+                    >
+                      <span className='text-[10px] font-bold'>Edit</span>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteComment(cmt.commentId)}
+                      className='rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600'
+                      title='Delete'
+                    >
+                      <span className='text-[10px] font-bold'>Del</span>
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* --- DÒNG ACTION: REPLY & TIME --- */}
+          <div className='mt-1 ml-2 flex items-center space-x-4 text-[11px] font-bold text-gray-500'>
+            {!isReply && (
+              <button
+                onClick={() => {
+                  setReplyingToId(cmt.commentId);
+                  setReplyText(`@${cmt.user?.name} `);
+                }}
+                className='text-gray-600 hover:underline'
+              >
+                Reply
+              </button>
+            )}
+            <span className='font-normal text-gray-400'>
+              {formatTimeAgo(cmt.createdAt)}
+            </span>
+          </div>
+
+          {/* --- FORM NHẬP REPLY --- */}
+          {replyingToId === cmt.commentId && (
+            <form
+              onSubmit={e => handlePostComment(e, cmt.commentId)}
+              className='animate-in slide-in-from-top-1 mt-3 flex items-start space-x-2 duration-200'
+            >
+              <Avatar src={currentUser?.avatarURL} onClick={() => {}} />
+              <div className='relative flex-1'>
+                <input
+                  autoFocus
+                  className='w-full rounded-2xl bg-gray-100 px-4 py-2 text-[13px] outline-none focus:ring-1 focus:ring-blue-400'
+                  value={replyText}
+                  onChange={e => setReplyText(e.target.value)}
+                  placeholder='Write reply...'
+                />
+                <div className='mt-1 ml-2 flex space-x-3'>
+                  <button
+                    type='submit'
+                    className='text-[10px] font-bold text-blue-600 uppercase hover:underline'
+                  >
+                    Send
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => {
+                      setReplyingToId(null);
+                      setReplyText('');
+                    }}
+                    className='text-[10px] font-bold text-gray-500 uppercase hover:underline'
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
+
+          {/* --- RENDER REPLIES ĐỆ QUY --- */}
+          {cmt.replies?.map(reply => renderComment(reply, true))}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return ReactDOM.createPortal(
     <div
