@@ -19,6 +19,7 @@ const InfoCard = ({ title, children, className = '' }) => (
 
 export default function AcceptClub() {
   const { id } = useParams();
+
   const navigate = useNavigate();
   const [club, setClub] = useState(null);
   const [status, setStatus] = useState('PENDING');

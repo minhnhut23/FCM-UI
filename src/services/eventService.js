@@ -14,18 +14,20 @@ export const eventService = {
     const response = await get(`/events`, {
       params: params,
     });
-    return response.data.content;
+    return response.data;
+  },
+  getEventsByClubId: async ({ id, page, size }) => {
+    const response = await get(`/clubs/${id}/events`, {
+      params: { page, size },
+    });
+    return response.data; // Trả về object có { content, totalPages, ... }
   },
   getEventDetail: async eventId => {
     const response = await get(`/events/${eventId}`);
     // API Spring Page trả về: { content: [...], totalPages: N, totalElements: M, ...}
     return response.data;
   },
-  getEventsByClubId: async clubId => {
-    const response = await get(`/events/club/${clubId}`);
 
-    return response.data; // Trả về dạng { content: [{id: '...', name: '...'}] }
-  },
   // API TẠO SỰ KIỆN MỚI
   createEvent: async formData => {
     // Khi truyền FormData, Axios/Fetch tự động đặt Content-Type

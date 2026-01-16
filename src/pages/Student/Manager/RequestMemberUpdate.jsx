@@ -31,30 +31,29 @@ export default function RequestMemberUpdate() {
     return new File([u8arr], filename, { type: mime });
   };
 
-  // Fetch danh sách manager dựa trên cấu trúc JSON của bạn
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchManagers = async () => {
       try {
         const managers = await clubService.getManagerMembers(clubId);
-        const initialRows = managers.map(m => ({
-          uniqueRowId: m.id, // ID của bản ghi thành viên hiện tại
-          roleName: m.clubRole, // Field "clubRole" từ JSON của bạn
-          roleId: m.clubRoleId, // Field "clubRoleId" từ JSON của bạn
-          currentMemberName: m.name,
-          currentMemberCode: m.code,
-          // Dữ liệu cho người kế nhiệm
-          newMemberId: '',
-          newName: '',
-          newCode: '',
-          searchTerm: '',
-          results: [],
-        }));
-        setRows(initialRows);
+        setRows(
+          managers.map(m => ({
+            uniqueRowId: m.id, // Current member ID
+            roleName: m.clubRole,
+            roleId: m.clubRoleId,
+            currentMemberName: m.name,
+            currentMemberCode: m.code,
+            newMemberId: null, // Default to null for unchanged roles
+            newName: '',
+            newCode: '',
+            searchTerm: '',
+            results: [],
+          }))
+        );
       } catch (err) {
         console.error('Fetch managers error:', err);
       }
     };
-    fetchData();
+    fetchManagers();
   }, [clubId]);
 
   const handleSearch = async (rowId, term) => {
@@ -64,7 +63,6 @@ export default function RequestMemberUpdate() {
     if (term.length < 2) return;
 
     try {
-      // Tìm kiếm trong toàn bộ thành viên CLB để chọn người mới
       const res = await clubService.fetchClubMembers(clubId, 0, 20);
       const members = res.content || res;
       const filtered = members.filter(
@@ -89,9 +87,9 @@ export default function RequestMemberUpdate() {
         r.uniqueRowId === rowId
           ? {
               ...r,
-              newMemberId: m.id,
-              newName: m.name,
-              newCode: m.code,
+              newMemberId: m.id || null,
+              newName: m.name || '',
+              newCode: m.code || '',
               searchTerm: '',
               results: [],
             }
@@ -103,41 +101,50 @@ export default function RequestMemberUpdate() {
   const handleSubmit = async e => {
     e.preventDefault();
 
-    const changes = rows.filter(r => r.newMemberId);
-    if (changes.length === 0) return alert('No changes selected.');
+    // Check if at least one person is actually being changed
+    const hasAnyChange = rows.some(r => r.newMemberId !== null);
+    if (!hasAnyChange) return alert('Please select at least one replacement.');
 
-    const canvas = signaturePadRef.current;
-    if (!signatureAvailable || !canvas) {
-      showTemporaryMessage('President signature is required.');
+    if (!signatureAvailable || !signaturePadRef.current) {
+      showTemporaryMessage('Signature is required.');
       return;
     }
 
     setLoading(true);
-    const signatureBase64 = canvas.toDataURL('image/png');
-    const signatureFile = dataURLtoFile(signatureBase64, 'signature.png');
-
-    const formData = new FormData();
-    const payload = {
-      // Gửi mảng các thay đổi: ai sẽ nhận RoleId nào
-      details: changes.map(r => ({
-        memberId: r.newMemberId,
-        newRoleId: r.roleId,
-      })),
-    };
-
-    formData.append(
-      'data',
-      new Blob([JSON.stringify(payload)], { type: 'application/json' })
-    );
-    formData.append('signatureFile', signatureFile);
 
     try {
+      const signatureFile = dataURLtoFile(
+        signaturePadRef.current.toDataURL('image/png'),
+        'signature.png'
+      );
+
+      // SEND FULL LIST: Unchanged roles will have newMemberId as null
+      const membersArray = rows.map(r => ({
+        roleId: r.roleId,
+        oldMemberId: r.uniqueRowId,
+        newMemberId: r.newMemberId,
+      }));
+
+      // Create FormData - This ensures multipart/form-data transmission
+      const formData = new FormData();
+      formData.append('members', JSON.stringify(membersArray));
+      formData.append('signatureFile', signatureFile);
+
+      // DEBUG: View FormData content
+      console.log('--- Payload Debug ---');
+      for (const [key, value] of formData.entries()) {
+        console.log(`${key}:`, value);
+      }
+
       await clubService.createMemberUpdateRequest(clubId, formData);
+
       showTemporaryMessage('Request submitted successfully!');
       setTimeout(() => navigate(`/club/${clubId}/member`), 2000);
     } catch (err) {
       console.error('Submit error:', err);
-      alert('Failed: ' + (err.response?.data?.message || 'Server Error'));
+      alert(
+        'Failed: ' + (err.response?.data?.message || 'Server connection error')
+      );
     } finally {
       setLoading(false);
     }
@@ -148,7 +155,7 @@ export default function RequestMemberUpdate() {
       <BackButton />
       <div className='m-4 flex items-end justify-between pb-2'>
         <h1 className='text-xl font-bold tracking-tighter'>
-          Management Position Update
+          Management Update Request
         </h1>
       </div>
 
@@ -163,29 +170,21 @@ export default function RequestMemberUpdate() {
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr
-                key={row.uniqueRowId}
-                className='border-b border-gray-100 hover:bg-gray-50/50'
-              >
-                {/* 1. Tên Role từ clubRole */}
+              <tr key={row.uniqueRowId} className='border-b border-gray-100'>
                 <td className='py-4 text-sm font-bold text-gray-700 uppercase'>
-                  {row.roleName}
+                  {row.roleName?.replace(/_/g, ' ')}
                 </td>
-
-                {/* 2. Người sở hữu hiện tại */}
                 <td className='py-4'>
                   <div className='text-sm font-medium'>
                     {row.currentMemberName}
                   </div>
                   <div className='text-xs text-gray-400'>
-                    {row.currentMemberCode}
+                    [{row.currentMemberCode}]
                   </div>
                 </td>
-
-                {/* 3. Ô tìm kiếm người mới */}
                 <td className='py-4 pr-4'>
                   {row.newMemberId ? (
-                    <div className='flex items-center gap-2 text-sm font-bold text-blue-600'>
+                    <div className='flex items-center gap-2 rounded bg-blue-50 p-2 text-sm font-bold text-blue-600'>
                       {row.newName}
                       <span className='text-xs font-normal text-gray-400'>
                         [{row.newCode}]
@@ -194,39 +193,40 @@ export default function RequestMemberUpdate() {
                         type='button'
                         onClick={() =>
                           selectMember(row.uniqueRowId, {
-                            id: '',
+                            id: null,
                             name: '',
                             code: '',
                           })
                         }
-                        className='ml-1 text-red-500 hover:text-red-700'
+                        className='ml-auto text-red-500 hover:text-red-700'
                       >
-                        &times;
+                        ✕
                       </button>
                     </div>
                   ) : (
                     <div className='relative'>
                       <input
                         type='text'
-                        placeholder='Search member name/code...'
-                        className='w-full border-b border-gray-200 bg-transparent p-1 text-sm transition-colors outline-none focus:border-black'
+                        placeholder='Search name or ID...'
+                        className='w-full border-b border-gray-200 bg-transparent p-1 text-sm transition-all outline-none focus:border-orange-500'
                         value={row.searchTerm}
                         onChange={e =>
                           handleSearch(row.uniqueRowId, e.target.value)
                         }
+                        autoComplete='off'
                       />
                       {row.results.length > 0 && (
-                        <div className='absolute z-10 mt-1 max-h-40 w-full overflow-y-auto rounded-md border border-gray-100 bg-white shadow-lg'>
+                        <div className='absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-100 bg-white shadow-xl'>
                           {row.results.map(m => (
                             <div
                               key={m.id}
                               onClick={() => selectMember(row.uniqueRowId, m)}
-                              className='cursor-pointer border-b border-gray-50 p-2 text-sm last:border-0 hover:bg-orange-50'
+                              className='cursor-pointer border-b border-gray-50 p-2 text-sm hover:bg-orange-50'
                             >
-                              <span className='font-bold'>{m.name}</span>{' '}
-                              <span className='text-xs text-gray-400'>
-                                ({m.code})
-                              </span>
+                              <div className='font-bold'>{m.name}</div>
+                              <div className='text-xs text-gray-400'>
+                                {m.code}
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -239,7 +239,7 @@ export default function RequestMemberUpdate() {
           </tbody>
         </table>
 
-        <div className='mt-10'>
+        <div className='mt-8 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4'>
           <SignaturePad
             signatureCanvasRef={signaturePadRef}
             onSignatureChange={setSignatureAvailable}
@@ -247,23 +247,23 @@ export default function RequestMemberUpdate() {
           />
         </div>
 
-        {successMessage && (
-          <div className='animate-in fade-in slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
-            <CheckCircle className='mr-2' size={20} />
-            {successMessage}
-          </div>
-        )}
-
         <div className='flex justify-end pt-8'>
           <button
             type='submit'
             disabled={loading}
-            className='min-w-[160px] rounded-lg bg-orange-600 px-6 py-3 font-bold text-white shadow-md transition-all hover:bg-orange-700 hover:shadow-lg disabled:cursor-not-allowed disabled:bg-gray-400'
+            className='min-w-[180px] rounded-lg bg-orange-600 px-6 py-3 font-bold text-white shadow-md transition-all hover:bg-orange-700 disabled:bg-gray-400'
           >
-            {loading ? 'Submitting...' : 'SUBMIT REQUEST'}
+            {loading ? 'SENDING...' : 'SUBMIT REQUEST'}
           </button>
         </div>
       </form>
+
+      {successMessage && (
+        <div className='fixed right-4 bottom-4 z-50 flex animate-bounce items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
+          <CheckCircle className='mr-2' size={20} />
+          {successMessage}
+        </div>
+      )}
     </div>
   );
 }

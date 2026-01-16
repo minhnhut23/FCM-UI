@@ -20,20 +20,34 @@ export default function ListParticipants() {
   const [loadingParticipants, setLoadingParticipants] = useState(false);
   const { id } = useParams();
   console.log('idd:', id);
-  // ================= FETCH PARTICIPANTS =================
+
+  // ================= FETCH PARTICIPANTS (GỘP 2 STATUS) =================
   useEffect(() => {
     async function fetchParticipants() {
       try {
         setLoadingParticipants(true);
 
-        const res = await eventService.getParticipants(id, {
-          page: page - 1,
-          size: ITEMS_PER_PAGE,
-          status: 'JOINED',
-        });
+        // Tải song song cả 2 trạng thái
+        const [resJoined, resAttended] = await Promise.all([
+          eventService.getParticipants(id, {
+            page: page - 1,
+            size: ITEMS_PER_PAGE,
+            status: 'JOINED',
+          }),
+          eventService.getParticipants(id, {
+            page: page - 1,
+            size: ITEMS_PER_PAGE,
+            status: 'ATTENDED',
+          }),
+        ]);
 
-        setParticipants(res.content);
-        setTotalPages(res.totalPages);
+        const joinedList = resJoined?.content || [];
+        const attendedList = resAttended?.content || [];
+
+        setParticipants([...joinedList, ...attendedList]);
+        setTotalPages(
+          Math.max(resJoined?.totalPages || 0, resAttended?.totalPages || 0)
+        );
       } catch (err) {
         console.error('Fetch participants failed:', err);
       } finally {
@@ -75,7 +89,7 @@ export default function ListParticipants() {
 
   const loading = loadingParticipants || loadingUsers;
 
-  // ================= RENDER =================
+  // ================= RENDER (GIỮ NGUYÊN UI CỦA BẠN) =================
   return (
     <div className='p-4'>
       {/* Header */}

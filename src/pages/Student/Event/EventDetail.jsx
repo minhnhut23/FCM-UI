@@ -9,11 +9,12 @@ import {
   IoTimeOutline,
 } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
+import Swal from 'sweetalert2';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import ImageCarousel from '../../../components/gallery/ImageCarousel';
 import { eventService } from '../../../services/eventService';
 
-// Dữ liệu ban đầu (Giữ nguyên)
+// Initial state
 const initialEventState = {
   id: null,
   name: 'Loading...',
@@ -29,7 +30,7 @@ const initialEventState = {
   images: [],
 };
 
-// Hàm định dạng ngày/giờ (Giữ nguyên)
+// Helper: Format DateTime
 const formatDateTime = (date, time) => {
   if (!date || !time) return 'Not specified';
   const parts = date.split('-');
@@ -39,7 +40,7 @@ const formatDateTime = (date, time) => {
   return `${date}, ${time}`;
 };
 
-// Hàm xác định màu sắc và icon dựa trên trạng thái (Giữ nguyên)
+// Helper: Get status display properties
 const getStatusDisplay = status => {
   switch (status) {
     case 'ACTIVE':
@@ -75,7 +76,6 @@ const getStatusDisplay = status => {
   }
 };
 
-// Component chính
 export default function EventDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -83,18 +83,16 @@ export default function EventDetail() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // 💡 STATE: Quản lý trạng thái tham gia sự kiện
+  // Participation State
   const [isJoined, setIsJoined] = useState(false);
   const [isParticipationLoading, setIsParticipationLoading] = useState(false);
 
-  // --- HÀM TẢI TRẠNG THÁI THAM GIA ---
+  // --- FETCH PARTICIPATION STATUS ---
   const checkJoin = useCallback(async eventId => {
     if (!eventId) return;
     setIsParticipationLoading(true);
     try {
-      // Gọi API checkJoin (đã được sửa tên)
       const response = await eventService.checkJoin(eventId);
-      // Cập nhật trạng thái tham gia dựa trên response { joined: boolean, ... }
       setIsJoined(response.joined);
     } catch (err) {
       console.error('Error checking participation:', err);
@@ -104,43 +102,79 @@ export default function EventDetail() {
     }
   }, []);
 
-  // --- HÀM THAM GIA SỰ KIỆN ---
+  // --- JOIN EVENT ---
   const handleJoinEvent = useCallback(async () => {
     if (!event.id || isParticipationLoading) return;
 
     setIsParticipationLoading(true);
     try {
-      // Gọi API joinEvent
       await eventService.joinEvent(event.id);
       setIsJoined(true);
-      alert('Tham gia sự kiện thành công!');
+
+      // Thông báo thành công đẹp hơn alert
+      Swal.fire({
+        title: 'Success!',
+        text: 'Joined event successfully!',
+        icon: 'success',
+        confirmButtonColor: '#10b981', // green-500
+      });
     } catch (e) {
-      setError(`Tham gia sự kiện thất bại: ${e.message}`);
+      // Bắt lỗi từ backend tương tự như phần kick member
+      const serverMessage =
+        e.response?.data?.error ||
+        e.response?.data?.message ||
+        'Failed to join event';
+
+      Swal.fire({
+        title: 'Action Failed',
+        text: serverMessage, // Sẽ hiển thị: "Event has already started"
+        icon: 'error',
+        confirmButtonColor: '#ef4444', // red-500
+      });
+
+      console.error('Join event error:', e);
     } finally {
       setIsParticipationLoading(false);
     }
   }, [event.id, isParticipationLoading]);
-
-  // --- HÀM HỦY THAM GIA SỰ KIỆN ---
+  // --- CANCEL JOIN ---
   const handleCancelJoin = useCallback(async () => {
     if (!event.id || isParticipationLoading) return;
-    if (!window.confirm('Bạn có chắc chắn muốn hủy tham gia sự kiện này?'))
-      return;
+
+    // Dùng Swal để hỏi xác nhận thay vì window.confirm
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Do you want to cancel your participation?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, cancel it!',
+    });
+
+    if (!result.isConfirmed) return;
 
     setIsParticipationLoading(true);
     try {
-      // Gọi API cancelJoinEvent
       await eventService.cancelJoinEvent(event.id);
       setIsJoined(false);
-      alert('Hủy tham gia sự kiện thành công!');
+      Swal.fire(
+        'Cancelled!',
+        'Successfully cancelled participation.',
+        'success'
+      );
     } catch (e) {
-      setError(`Hủy tham gia sự kiện thất bại: ${e.message}`);
+      const serverMessage =
+        e.response?.data?.error ||
+        e.response?.data?.message ||
+        'Error occurred';
+      Swal.fire('Can not cancel participation', serverMessage, 'error');
     } finally {
       setIsParticipationLoading(false);
     }
   }, [event.id, isParticipationLoading]);
 
-  // --- HÀM TẢI DỮ LIỆU ---
+  // --- FETCH DATA ---
   const fetchEventDetail = useCallback(async eventId => {
     setIsLoading(true);
     setError(null);
@@ -151,15 +185,15 @@ export default function EventDetail() {
         ...initialEventState,
         ...response,
         images: response.images || [],
-        introduction: response.introduction || 'Không có giới thiệu.',
-        content: response.content || 'Không có nội dung chi tiết.',
-        reason: response.reason || 'Không có lý do/mục tiêu.',
-        plan: response.plan || 'Không có kế hoạch hoạt động.',
+        introduction: response.introduction || 'No introduction provided.',
+        content: response.content || 'No detailed content available.',
+        reason: response.reason || 'No specific purpose or objectives stated.',
+        plan: response.plan || 'No action plan provided.',
       });
     } catch (err) {
       console.error('Error fetching event detail:', err);
       setError(
-        'Không thể tải chi tiết sự kiện. ID không tồn tại hoặc lỗi server.'
+        'Could not load event details. The ID may not exist or there was a server error.'
       );
       setEvent(initialEventState);
     } finally {
@@ -167,19 +201,16 @@ export default function EventDetail() {
     }
   }, []);
 
-  // --- EFFECT: Gọi API khi component mount ---
   useEffect(() => {
     if (id) {
       fetchEventDetail(id);
-      // 💡 Gọi hàm checkJoin (đã được sửa tên)
       checkJoin(id);
     } else {
-      setError('Không tìm thấy ID sự kiện.');
+      setError('Event ID not found.');
       setIsLoading(false);
     }
   }, [id, fetchEventDetail, checkJoin]);
 
-  // --- HÀM CHUYỂN TRANG (Giữ nguyên) ---
   const handleFeedbackClick = useCallback(() => {
     if (event.id) {
       navigate(`/event/feedback-list/${event.id}`);
@@ -192,7 +223,6 @@ export default function EventDetail() {
     }
   }, [event.id, navigate]);
 
-  // Lấy style và text cho trạng thái
   const statusDisplay = getStatusDisplay(event.status);
 
   if (isLoading && event.id === null) {
@@ -202,6 +232,7 @@ export default function EventDetail() {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className='mx-auto max-w-4xl p-12 text-center text-xl text-red-500'>
@@ -209,14 +240,14 @@ export default function EventDetail() {
       </div>
     );
   }
+
   return (
-    <div className='bg-white p-6'>
-      {/* Header và Actions */}
+    <div className='bg-white px-6'>
+      {/* Header and Actions */}
       <div className='mb-8 flex items-center justify-between pb-4'>
         <BackButton />
 
         <div className='flex space-x-3 text-sm'>
-          {/* Danh sách tham gia */}
           <button
             onClick={handleParticipantClick}
             disabled={!event.id}
@@ -225,41 +256,48 @@ export default function EventDetail() {
             <IoPeople className='h-5 w-5' />
             <span>Participants List</span>
           </button>
-          {/* Feedback list */}
           <button
+            onClick={() =>
+              navigate(`/management/event/${event.id}/checkattend`)
+            }
+            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200'
+          >
+            <IoChatbubbles className='h-5 w-5' />
+            <span>Attendance</span>
+          </button>
+          {/* <button
             onClick={handleFeedbackClick}
             disabled={!event.id}
             className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200 disabled:opacity-50'
           >
             <IoChatbubbles className='h-5 w-5' />
-            <span>Feedback list</span>
-          </button>
+            <span>Feedback List</span>
+          </button> */}
         </div>
       </div>
 
-      {/* Tiêu đề & Trạng thái & Thời gian */}
+      {/* Title & Actions & Times */}
       <div className='mb-8'>
         <div className='flex items-center justify-between'>
           <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
             {event.name}
           </h1>
-          {/* 💡 NÚT HÀNH ĐỘNG CỦA NGƯỜI DÙNG: JOIN/CANCEL JOIN */}
           {event.status === 'ACTIVE' && (
             <button
               onClick={isJoined ? handleCancelJoin : handleJoinEvent}
               disabled={isParticipationLoading}
-              className={`flex min-w-[120px] items-center space-x-1 rounded-full px-4 py-2 font-semibold transition ${
+              className={`flex min-w-[150px] items-center justify-center space-x-1 rounded-full px-4 py-2 font-semibold transition ${
                 isJoined
-                  ? 'bg-red-500 text-white hover:bg-red-600' // Đã tham gia -> Nút Cancel
-                  : 'bg-green-500 text-white hover:bg-green-600' // Chưa tham gia -> Nút Join
+                  ? 'bg-red-500 text-white hover:bg-red-600'
+                  : 'bg-green-500 text-white hover:bg-green-600'
               } disabled:opacity-50`}
             >
               {isParticipationLoading ? (
-                <span>Đang xử lý...</span>
+                <span>Processing...</span>
               ) : isJoined ? (
                 <>
                   <IoCloseCircleOutline className='h-5 w-5' />
-                  <span>Hủy Tham gia</span>
+                  <span>Cancel Join</span>
                 </>
               ) : (
                 <>
@@ -270,6 +308,7 @@ export default function EventDetail() {
             </button>
           )}
         </div>
+
         {/* Status Chip */}
         <div
           className={`mt-3 inline-flex items-center rounded-full px-4 py-1 text-base font-semibold ${statusDisplay.style}`}
@@ -278,7 +317,7 @@ export default function EventDetail() {
           {statusDisplay.text}
         </div>
 
-        {/* Thông tin Ngày giờ */}
+        {/* DateTime Info */}
         <div className='mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
           <div className='flex items-center space-x-2 text-gray-700'>
             <IoCalendarOutline className='h-5 w-5 text-gray-500' />
@@ -293,19 +332,19 @@ export default function EventDetail() {
         </div>
       </div>
 
-      {/* Hình ảnh */}
+      {/* Images Section */}
       <div className='mb-8'>
         <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-          Event Images
+          Event Gallery
         </h3>
         <div className='overflow-hidden rounded-xl shadow-lg'>
           <ImageCarousel images={event.images} />
         </div>
       </div>
 
-      {/* Nội dung chi tiết - Dùng bố cục section rõ ràng */}
+      {/* Detailed Content */}
       <div className='space-y-10'>
-        {/* Giới thiệu */}
+        {/* Introduction */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Introduction
@@ -315,17 +354,17 @@ export default function EventDetail() {
           </p>
         </div>
 
-        {/* Nội dung (Content) */}
+        {/* Content */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
-            Detailed Content
+            Detailed Description
           </h3>
           <p className='leading-relaxed whitespace-pre-line text-gray-700'>
             {event.content}
           </p>
         </div>
 
-        {/* Lý do và mục tiêu */}
+        {/* Reason/Objectives */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Purpose & Objectives
@@ -335,7 +374,7 @@ export default function EventDetail() {
           </p>
         </div>
 
-        {/* Kế hoạch hoạt động */}
+        {/* Action Plan */}
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Action Plan

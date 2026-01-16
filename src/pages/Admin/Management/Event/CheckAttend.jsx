@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
 
@@ -14,10 +14,8 @@ import { userService } from '../../../../services/userService';
 const ITEMS_PER_PAGE = 20;
 
 export default function CheckAttend() {
-  // ================= ROUTER =================
   const { id } = useParams();
 
-  // ================= STATE =================
   const [participants, setParticipants] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -25,42 +23,54 @@ export default function CheckAttend() {
   const [loadingParticipants, setLoadingParticipants] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const { isAdmin, isStudent } = useAuth();
-  // ⏰ giả sử backend đã trả attendanceStartTime
-  // Nếu bạn lấy từ API event detail thì set vào đây
-  const attendanceStartTime = '2026-01-15T16:00:00Z';
 
+  const attendanceStartTime = '2026-01-15T16:00:00Z';
   const isAttendanceOpen = new Date() >= new Date(attendanceStartTime);
 
-  // ================= FETCH CURRENT USER =================
   useEffect(() => {
     userService.getCurrentUser().then(setCurrentUser);
   }, []);
 
-  // ================= FETCH PARTICIPANTS =================
-  useEffect(() => {
-    async function fetchParticipants() {
-      try {
-        setLoadingParticipants(true);
+  // --- LOGIC FETCH SONG SONG ĐỂ KHÔNG MẤT LIST ---
+  const fetchParticipants = useCallback(async () => {
+    try {
+      setLoadingParticipants(true);
 
-        const res = await eventService.getParticipants(id, {
+      // Gọi cả 2 trạng thái vì Backend bắt buộc lọc status
+      const [resJoined, resAttended] = await Promise.all([
+        eventService.getParticipants(id, {
           page: page - 1,
           size: ITEMS_PER_PAGE,
           status: 'JOINED',
-        });
+        }),
+        eventService.getParticipants(id, {
+          page: page - 1,
+          size: ITEMS_PER_PAGE,
+          status: 'ATTENDED',
+        }),
+      ]);
 
-        setParticipants(res?.content ?? []);
-        setTotalPages(res?.totalPages ?? 0);
-      } catch (err) {
-        console.error('Fetch participants failed:', err);
-      } finally {
-        setLoadingParticipants(false);
-      }
+      const joinedList = resJoined?.content ?? [];
+      const attendedList = resAttended?.content ?? [];
+
+      // Gộp lại để hiển thị đầy đủ
+      setParticipants([...joinedList, ...attendedList]);
+
+      // Lấy totalPages lớn nhất
+      setTotalPages(
+        Math.max(resJoined?.totalPages ?? 0, resAttended?.totalPages ?? 0)
+      );
+    } catch (err) {
+      console.error('Fetch participants failed:', err);
+    } finally {
+      setLoadingParticipants(false);
     }
-
-    if (id) fetchParticipants();
   }, [id, page]);
 
-  // ================= FETCH USERS =================
+  useEffect(() => {
+    if (id) fetchParticipants();
+  }, [fetchParticipants, id]);
+
   const userIds = useMemo(
     () => participants.map(p => p.userId),
     [participants]
@@ -68,7 +78,6 @@ export default function CheckAttend() {
 
   const { usersMap, loading: loadingUsers } = useUsersByIds(userIds);
 
-  // ================= MERGE DATA =================
   const mergedParticipants = useMemo(() => {
     return participants.map(p => ({
       ...p,
@@ -76,7 +85,6 @@ export default function CheckAttend() {
     }));
   }, [participants, usersMap]);
 
-  // ================= SEARCH =================
   const filteredParticipants = useMemo(() => {
     if (!searchKeyword) return mergedParticipants;
 
@@ -88,77 +96,66 @@ export default function CheckAttend() {
     );
   }, [mergedParticipants, searchKeyword]);
 
-  // ================= SORT (CURRENT USER FIRST) =================
   const sortedParticipants = useMemo(() => {
     if (!currentUser) return filteredParticipants;
 
     return [...filteredParticipants].sort((a, b) => {
-      if (a.user?.id === currentUser.id) return -1;
-      if (b.user?.id === currentUser.id) return 1;
+      if (a.userId === currentUser.id) return -1;
+      if (b.userId === currentUser.id) return 1;
       return 0;
     });
   }, [filteredParticipants, currentUser]);
 
-  // ================= TOGGLE ATTENDANCE =================
   const handleToggleAttendance = async participant => {
     if (!isAdmin || !isAttendanceOpen) return;
 
-    const original = participant;
+    const isCurrentlyAttended = participant.status === 'ATTENDED';
 
-    // Optimistic UI
+    // Optimistic UI: Cập nhật status tại chỗ
     setParticipants(prev =>
       prev.map(p =>
         p.id === participant.id
           ? {
               ...p,
-              attendedAt: p.attendedAt ? null : new Date().toISOString(),
+              status: isCurrentlyAttended ? 'JOINED' : 'ATTENDED',
+              attendedAt: isCurrentlyAttended ? null : new Date().toISOString(),
             }
           : p
       )
     );
 
     try {
-      const updated = await eventService.markAttendance(id, participant.id);
-
-      setParticipants(prev =>
-        prev.map(p => (p.id === updated.id ? updated : p))
-      );
+      await eventService.markAttendance(id, participant.id);
+      // Không cần fetch lại ngay lập tức nếu muốn mượt,
+      // hoặc fetch lại để đồng bộ chính xác với Backend
+      // fetchParticipants();
     } catch (err) {
       console.error('Update attendance failed:', err);
-
-      // rollback
-      setParticipants(prev =>
-        prev.map(p => (p.id === original.id ? original : p))
-      );
+      fetchParticipants(); // Rollback bằng cách fetch lại data chuẩn
     }
   };
 
   const loading = loadingParticipants || loadingUsers;
 
-  // ================= RENDER =================
   return (
     <div className='bg-white p-4'>
-      {/* Header */}
       <div className='mb-4'>
         <BackButton />
         <h1 className='text-xl font-bold'>Attendance Check</h1>
       </div>
 
-      {/* Student notice */}
       {isStudent && (
         <div className='mb-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-700'>
           Attendance is managed by the event administrator.
         </div>
       )}
 
-      {/* Not yet */}
       {!isAttendanceOpen && (
         <div className='mb-4 rounded-lg bg-gray-100 p-3 text-center text-gray-600'>
           Attendance has not started yet.
         </div>
       )}
 
-      {/* Search */}
       <div className='relative mb-6'>
         <IoSearchOutline className='absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-gray-400' />
         <input
@@ -170,7 +167,6 @@ export default function CheckAttend() {
         />
       </div>
 
-      {/* Pagination Top */}
       {totalPages > 1 && (
         <PaginationComponent
           page={page}
@@ -179,8 +175,7 @@ export default function CheckAttend() {
         />
       )}
 
-      {/* List */}
-      {loading ? (
+      {loading && participants.length === 0 ? (
         <div className='py-10 text-center text-gray-500'>
           Loading participants...
         </div>
@@ -191,8 +186,8 @@ export default function CheckAttend() {
       ) : (
         <div className='space-y-3'>
           {sortedParticipants.map(p => {
-            const isPresent = Boolean(p.attendedAt);
-            const isMe = p.user?.id === currentUser?.id;
+            const isPresent = p.status === 'ATTENDED'; // Check dựa trên status mới
+            const isMe = p.userId === currentUser?.id;
 
             return (
               <div
@@ -204,7 +199,6 @@ export default function CheckAttend() {
                     : 'cursor-default'
                 } ${isMe ? 'bg-blue-50' : ''} `}
               >
-                {/* Left */}
                 <div className='flex items-center gap-3'>
                   <Avatar src={p.user?.avatarUrl} onClick={() => {}} />
                   <div>
@@ -222,7 +216,6 @@ export default function CheckAttend() {
                   </div>
                 </div>
 
-                {/* Right */}
                 <div className='flex items-center gap-4'>
                   <span
                     className={`text-sm font-semibold ${
@@ -249,7 +242,7 @@ export default function CheckAttend() {
                       }`}
                     >
                       {isPresent && (
-                        <div className='h-2 w-2 rounded-full bg-white' />
+                        <div className='h-2.5 w-2.5 rounded-full bg-white' />
                       )}
                     </div>
                   )}
@@ -260,7 +253,6 @@ export default function CheckAttend() {
         </div>
       )}
 
-      {/* Pagination Bottom */}
       {totalPages > 1 && (
         <PaginationComponent
           page={page}
