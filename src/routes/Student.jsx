@@ -35,6 +35,12 @@ const FormFeedback = lazy(
 const DetailFeedbackManage = lazy(
   () => import('../pages/Student/Feedback/FeedbackEvent/DetailFeedbackManage')
 );
+const FundManagement = lazy(
+  () => import('../components/fund/FundManage/FundManagement')
+);
+const ContributionManage = lazy(
+  () => import('../components/fund/Contribute/ContributeManage')
+);
 
 export const studentRoutes = {
   path: '/',
@@ -55,5 +61,7 @@ export const studentRoutes = {
     { path: 'event/feedback', element: <FeedbackManage /> },
     { path: 'event/feedback/:id', element: <DetailFeedbackManage /> },
     { path: 'event/feedback/create', element: <FormFeedback /> },
+    { path: 'club/fund/:id', element: <FundManagement /> },
+    { path: 'club/fund/contributions/:id', element: <ContributionManage /> },
   ],
 };

@@ -150,6 +150,10 @@ export default function FundDashboard() {
     navigate(`/fund/QR/${id}`);
   }, [navigate, id]);
 
+  const handleFundClick = useCallback(() => {
+    navigate(`/club/fund/${id}`);
+  }, [navigate, id]);
+
   // TÍNH TOÁN CÁC GIÁ TRỊ PHÁI SINH DỰA TRÊN PERCENTAGE MEMBERS NOT PAY YET
   const calculatedData = useMemo(() => {
     const currentBalance = fundData.currentBalance;
@@ -219,8 +223,15 @@ export default function FundDashboard() {
 
   return (
     <div className='p-1'>
-      <h1 className='ml-2 text-2xl font-bold text-gray-800'>Fund CLB</h1>
-
+      <div className='flex justify-between px-2 py-2'>
+        <h1 className='ml-2 text-2xl font-bold text-gray-800'>Fund CLB</h1>
+        <button
+          onClick={handleFundClick}
+          className='rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-orange-600'
+        >
+          Manage
+        </button>
+      </div>
       {/* Khối Quỹ của CLB */}
       <div className='rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8'>
         {/* Số tiền và % */}
@@ -292,7 +303,6 @@ export default function FundDashboard() {
           </div>
         )}
       </div>
-
       {/* Khối Lịch sử thu chi (Giữ nguyên) */}
       <div className='mt-5'>
         <h2 className='mb-4 flex items-center gap-2 rounded-lg bg-gray-300 px-4 py-2 text-sm font-bold text-gray-800 shadow-inner sm:text-base'>
