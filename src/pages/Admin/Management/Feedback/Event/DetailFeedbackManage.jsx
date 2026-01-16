@@ -1,90 +1,145 @@
-import { IoStar, IoStarOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
 import BackButton from '../../../../../components/common/Frame/AttachedItem/BackButton';
 import Collapsible from '../../../../../components/common/Frame/AttachedItem/Collapsible';
 
 export default function DetailFeedbackManage() {
   const { id } = useParams();
-  const student = {
+
+  // Cập nhật dữ liệu giả lập theo đúng các trường trong ảnh "Club Feedback Form"
+  const studentFeedbackDetail = {
     avatar: 'https://i.pravatar.cc/100?img=5',
-    name: 'Tên sinh viên',
-    club: 'CLB',
-    code: 'CE000000',
-    feedback: `Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean vulputate eleifend tellus.
-
-Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante.
-
-Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien. Vestibulum purus quam, scelerisque ut, mollis sed, nonummy id, metus. Nullam accumsan lorem in dui. Cras ultricies mi eu turpis hendrerit fringilla. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; In ac dui quis mi consectetuer lacinia. Nam pretium turpis et arcu.
-
-Duis arcu tortor, suscipit eget, imperdiet nec, imperdiet iaculis, ipsum. Sed aliquam ultrices mauris. Integer ante arcu, accumsan a, consectetuer eget, posuere ut, mauris. Praesent adipiscing. Phasellus ullamcorper ipsum rutrum nunc. Nunc nonummy metus. Vestibulum volutpat pretium libero. Cras id dui. Aenean ut eros et nisl sagittis vestibulum. Nullam nulla eros, ultricies sit amet, nonummy id, imperdiet feugiat, pede. Sed lectus. Donec mollis hendrerit risus. Phasellus nec sem in justo pellentesque facilisis. Etiam imperdiet imperdiet orci. Nunc nec neque.
-
-Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligula sapien, tincidunt non, euismod vitae, posuere imperdiet, leo. Maecenas malesuada. Praesent congue erat at massa. Sed cursus turpis vitae tortor. Donec posuere vulputate arcu. Phasellus accumsan cursus velit. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Sed aliquam, nisi quis porttitor congue, elit erat euismod orci, ac placerat dolor lectus quis orci. Phasellus consectetuer vestibulum elit. Aenean tellus metus, bibendum sed, posuere ac, mattis non, nunc. Vestibulum fringilla pede sit amet augue. In turpis. Pellentesque posuere. Praesent turpis. Aenean posuere, tortor sed cursus feugiat, nunc augue blandit nunc, eu sollicitudin urna dolor sagittis lacus. Donec elit libero, sodales nec, volutpat a, suscipit non, turpis. Nullam sagittis. Suspendisse pulvinar, augue ac venenatis condimentum, sem libero volutpat nibh, nec pellentesque velit pede quis nunc. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Fusce id purus. Ut varius tincidunt libero. Phasellus dolor. Maecenas vestibulum mollis`,
+    name: 'Nguyễn Văn A',
+    club: 'IT Club',
+    code: 'SE160123',
+    // Câu 01: Rate the club from 1 to 5
+    clubRating: '3',
+    // Câu 02: How do you evaluate club activities?
+    activityEvaluation: 'Excellent',
+    // Câu 03: What should the club improve?
+    improvementFeedback: `Câu lạc bộ nên tổ chức thêm các buổi thực hành thực tế thay vì chỉ ngồi nghe lý thuyết. Cần cải thiện quy trình thông báo lịch họp để thành viên sắp xếp thời gian tốt hơn.`,
+    // Câu 04: Do you want to join upcoming club activities?
+    joinUpcoming: 'Yes',
   };
-  const feedbackRatings = [
-    {
-      title: 'How satisfied are you with the organization of the event?',
-      rating: 4.0,
-    },
-  ];
-  const renderStars = ratingValue => {
-    const fullStars = Math.floor(ratingValue);
-    const emptyStars = 5 - fullStars;
+
+  // Helper để hiển thị badge màu sắc cho mức độ đánh giá (Excellent, Good...)
+  const renderRatingBadge = rating => {
+    const colors = {
+      Excellent: 'bg-green-100 text-green-700 border-green-200',
+      Good: 'bg-blue-100 text-blue-700 border-blue-200',
+      Average: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+      Poor: 'bg-red-100 text-red-700 border-red-200',
+    };
     return (
-      <div className='flex gap-1 text-yellow-400'>
-        {[...Array(fullStars)].map((_, i) => (
-          <IoStar key={`full-${i}`} />
-        ))}
-        {[...Array(emptyStars)].map((_, i) => (
-          <IoStarOutline key={`empty-${i}`} />
-        ))}
-      </div>
+      <span
+        className={`rounded-full border px-4 py-1.5 text-lg font-bold ${colors[rating] || 'bg-gray-100 text-gray-700'}`}
+      >
+        {rating}
+      </span>
     );
   };
+
   return (
-    <div className='p-4'>
+    <div className='mx-auto max-w-5xl p-4'>
       <BackButton />
-      <h1 className='mb-3 pt-8 text-2xl font-semibold text-gray-800'>
-        Feedback Detail Page
+
+      <h1 className='mb-3 pt-8 pb-4 text-2xl font-bold text-gray-800'>
+        Feedback Detail
       </h1>
-      {/* 🎓 Student Info Plate */}
-      <div className='my-6'>
-        <div className='flex items-center gap-4'>
+
+      {/* 🎓 Student Info Plate - GIỮ NGUYÊN CẤU TRÚC */}
+      <div className='my-8 rounded-2xl bg-slate-50 p-6 shadow-sm'>
+        <div className='flex items-center gap-5'>
           <img
-            src={student.avatar}
+            src={studentFeedbackDetail.avatar}
             alt='Avatar'
-            className='h-20 w-20 rounded-full border border-gray-300 shadow-sm'
+            className='h-20 w-20 rounded-full border-2 border-white shadow-md'
           />
           <div className='flex flex-col'>
-            <p className='text-lg font-semibold text-gray-800'>
-              {student.name} - {student.club}
+            <p className='text-xl font-bold text-gray-900'>
+              {studentFeedbackDetail.name}
             </p>
-            <span className='text-sm text-gray-500'>{student.code}</span>
+            <div className='mt-1 flex items-center gap-2'>
+              <span className='rounded bg-blue-600 px-2 py-0.5 text-xs text-white'>
+                {studentFeedbackDetail.club}
+              </span>
+              <span className='text-sm font-medium text-gray-500'>
+                ID: {studentFeedbackDetail.code}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-      {/* Feedback Ratings */}
-      <div className='space-y-8'>
-        {feedbackRatings.map((item, index) => (
-          <div key={index}>
-            <p className='mb-3 text-lg font-semibold text-gray-800'>
-              {item.title}
+
+      <div className='space-y-10'>
+        {/* 01. Rate the club from 1 to 5 */}
+        <section>
+          <div className='mb-4 flex items-center gap-2'>
+            <span className='flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600'>
+              01
+            </span>
+            <p className='text-lg font-semibold text-gray-800'>
+              Rate the club from 1 to 5
             </p>
-            <div className='flex gap-2 text-3xl'>
-              {renderStars(item.rating)}
-            </div>
           </div>
-        ))}
-      </div>
-      {/* Student Feedback Text */}
-      <div className='mt-8'>
-        <p className='mb-3 text-lg font-semibold text-gray-800'>
-          Which event would you like to have next?
-        </p>
-        <Collapsible text={student.feedback} />
-      </div>
-      <div className='mt-8'>
-        <p className='mb-3 text-lg font-semibold text-gray-800'>Others</p>
-        <Collapsible text={student.feedback} />
+          <div className='ml-8'>
+            <span className='inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-orange-500 bg-orange-50 text-xl font-black text-orange-600 shadow-sm'>
+              {studentFeedbackDetail.clubRating}
+            </span>
+          </div>
+        </section>
+
+        {/* 02. How do you evaluate club activities? */}
+        <section>
+          <div className='mb-4 flex items-center gap-2'>
+            <span className='flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600'>
+              02
+            </span>
+            <p className='text-lg font-semibold text-gray-800'>
+              How do you evaluate club activities?
+            </p>
+          </div>
+          <div className='ml-8'>
+            {renderRatingBadge(studentFeedbackDetail.activityEvaluation)}
+          </div>
+        </section>
+
+        {/* 03. What should the club improve? */}
+        <section>
+          <div className='mb-4 flex items-center gap-2'>
+            <span className='flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600'>
+              03
+            </span>
+            <p className='text-lg font-semibold text-gray-800'>
+              What should the club improve?
+            </p>
+          </div>
+          <div className='ml-8'>
+            <Collapsible text={studentFeedbackDetail.improvementFeedback} />
+          </div>
+        </section>
+
+        {/* 04. Do you want to join upcoming club activities? */}
+        <section>
+          <div className='mb-4 flex items-center gap-2'>
+            <span className='flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600'>
+              04
+            </span>
+            <p className='text-lg font-semibold text-gray-800'>
+              Do you want to join upcoming club activities?
+            </p>
+          </div>
+          <div className='ml-8'>
+            <span
+              className={`rounded-lg border px-4 py-2 font-bold shadow-sm ${
+                studentFeedbackDetail.joinUpcoming === 'Yes'
+                  ? 'border-green-200 bg-green-50 text-green-700'
+                  : 'border-red-200 bg-red-50 text-red-700'
+              }`}
+            >
+              {studentFeedbackDetail.joinUpcoming}
+            </span>
+          </div>
+        </section>
       </div>
     </div>
   );

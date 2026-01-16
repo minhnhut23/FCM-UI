@@ -1,47 +1,51 @@
-import {
-  Calendar,
-  Camera,
-  DollarSign,
-  FileText,
-  MapPin,
-  PenTool,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Calendar, Camera, FileText, PenTool, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import SignaturePad from '../../../components/form/CreateClub/SignaturePad';
-import { clubService } from '../../../services/clubService';
+import OrganizerInputList from '../../../components/management/Event/OrganizerInputList';
+import { useAuth } from '../../../hooks/useAuth';
 import { eventService } from '../../../services/eventService';
 
 export default function CreateEvent() {
   const navigate = useNavigate();
+  const { id } = useParams(); // Lấy ID từ URL nếu có (dành cho Club Manager)
+  const { isAdmin, isStudent } = useAuth();
   const [selectedImages, setSelectedImages] = useState([]);
-  const [clubs, setClubs] = useState([]);
-
   const signaturePadRef = useRef(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
-  // Tìm đến dòng này và sửa lại thành:
+  // Quản lý danh sách ID của các CLB tổ chức
+  // Nếu có ID từ param, mặc định hàng đầu tiên là ID đó
+  const [organizerIds, setOrganizerIds] = useState(id ? [id] : ['']);
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm(); // Để trống ngoặc hoặc xóa defaultValues bên trong
-  useEffect(() => {
-    const fetchClubs = async () => {
-      try {
-        const response = await clubService.fetchAllClubs();
-        setClubs(response || []);
-      } catch (error) {
-        console.error('Error loading clubs:', error);
-      }
-    };
-    fetchClubs();
-  }, []);
+    formState: { isSubmitting },
+  } = useForm();
 
+  // --- Logic xử lý Organizers ---
+  const handleAddOrganizer = () => {
+    setOrganizerIds([...organizerIds, '']);
+  };
+
+  const handleRemoveOrganizer = index => {
+    if (organizerIds.length > 1) {
+      const newIds = [...organizerIds];
+      newIds.splice(index, 1);
+      setOrganizerIds(newIds);
+    }
+  };
+
+  const handleOrganizerChange = (index, value) => {
+    const newIds = [...organizerIds];
+    newIds[index] = value;
+    setOrganizerIds(newIds);
+  };
+
+  // --- Xử lý Media ---
   const handleImagesChange = e => {
     const files = Array.from(e.target.files || []);
     const newImages = files.map(file => ({
@@ -74,70 +78,64 @@ export default function CreateEvent() {
   const onSubmit = async data => {
     const formData = new FormData();
 
-    // --- BƯỚC 1: LỌC DỮ LIỆU "SẠCH" NHƯ POSTMAN ---
+    // Quyết định Status
+    // Nếu là Admin thì ACTIVE luôn, nếu không thì PENDING
+    const eventStatus = isAdmin ? 'ACTIVE' : 'PENDING';
+    formData.append('status', eventStatus);
+
+    //Logic Organizers
+    const validOrganizers = organizerIds.filter(val => val !== '');
+    validOrganizers.forEach(orgId => formData.append('organizers', orgId));
+
+    // Các field khác
     Object.keys(data).forEach(key => {
       const value = data[key];
-
-      // Chỉ append nếu có giá trị (loại bỏ chuỗi rỗng, null, undefined)
       if (value !== '' && value !== null && value !== undefined) {
         if (key === 'startTime' || key === 'endTime') {
-          // Thêm giây :00 nếu thiếu
-          const formattedTime = value.length === 5 ? `${value}:00` : value;
-          formData.append(key, formattedTime);
-        } else if (key === 'organizers') {
-          // Gửi mảng IDs
-          if (Array.isArray(value)) {
-            value.forEach(id => formData.append('organizers', id));
-          }
+          formData.append(key, value.length === 5 ? `${value}:00` : value);
         } else {
           formData.append(key, value);
         }
       }
     });
 
-    // --- BƯỚC 2: FILE CHỮ KÝ & ẢNH ---
-    // (Giữ nguyên logic chuyển Base64 sang File của bạn)
+    // File & Signature
     if (signatureAvailable) {
       const canvas = signaturePadRef.current;
-      const signatureBase64 = canvas.toDataURL('image/png');
       formData.append(
         'signatureFile',
-        dataURLtoFile(signatureBase64, 'signature.png')
+        dataURLtoFile(canvas.toDataURL('image/png'), 'signature.png')
       );
     }
-
     selectedImages.forEach(img => formData.append('images', img.file));
 
-    // --- BƯỚC 3: GỌI SERVICE ---
     try {
       await eventService.createEvent(formData);
-      alert('Thành công!');
+      alert(
+        isAdmin
+          ? 'Sự kiện đã được tạo và kích hoạt!'
+          : 'Đề xuất đã được gửi và đang chờ duyệt!'
+      );
       navigate(-1);
     } catch (error) {
-      // Xem lỗi Backend trả về trong tab Network
-      console.error('Chi tiết lỗi từ Backend:', error.response?.data);
       alert('Lỗi: ' + (error.response?.data?.message || 'Server error'));
     }
   };
+
   return (
     <div className='min-h-screen bg-white p-6 text-slate-900'>
-      {/* Header */}
       <div className='mx-auto mb-10 max-w-5xl'>
         <BackButton />
         <h1 className='text-3xl font-bold tracking-tight'>
           Event Proposal Form
         </h1>
-        <p className='mt-1 text-sm text-slate-500'>
-          Please provide detailed information for the event approval process.
-        </p>
       </div>
 
       <form
-        onSubmit={handleSubmit(onSubmit, err =>
-          console.log('Validation Errors:', err)
-        )}
+        onSubmit={handleSubmit(onSubmit)}
+        className='mx-auto max-w-5xl space-y-12'
       >
-        {/* SECTION 1: BASIC INFORMATION */}
+        {/* SECTION 1: THÔNG TIN CHUNG */}
         <section className='space-y-6'>
           <div className='flex items-center gap-2 border-b border-slate-100 pb-2'>
             <FileText size={20} className='text-blue-600' />
@@ -146,129 +144,97 @@ export default function CreateEvent() {
 
           <div className='grid grid-cols-1 gap-6 md:grid-cols-4'>
             <div className='md:col-span-2'>
-              <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
+              <label className='mb-2 block text-xs font-bold text-slate-500 uppercase'>
                 Event Title *
               </label>
               <input
                 type='text'
                 {...register('name', { required: true })}
-                placeholder='e.g., Annual Tech Symposium 2024'
-                className='w-full rounded-xl border-none bg-slate-50 p-4 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500/20'
+                className='w-full rounded-xl bg-slate-50 p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
               />
             </div>
-            {/* TRƯỜNG EVENT TYPE MỚI THÊM VÀO ĐÂY */}
             <div>
-              <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
+              <label className='mb-2 block text-xs font-bold text-slate-500 uppercase'>
                 Event Type *
               </label>
-              <div className='relative'>
-                <ShieldCheck
-                  size={16}
-                  className='absolute top-1/2 left-4 -translate-y-1/2 text-slate-400'
-                />
-                <select
-                  {...register('eventType', { required: true })}
-                  defaultValue='CLUB_EVENT' // Thiết lập giá trị mặc định tại đây
-                  className='w-full appearance-none rounded-xl border-none bg-slate-50 p-4 pl-10 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
-                >
-                  <option value='CLUB_EVENT'>Club Event (Sự kiện CLB)</option>
-                  <option value='GENERAL_EVENT'>
-                    General Event (Sự kiện chung)
-                  </option>
-                </select>
-              </div>
+              <select
+                {...register('eventType', { required: true })}
+                defaultValue='CLUB_EVENT'
+                className='w-full rounded-xl bg-slate-50 p-4 text-sm outline-none'
+              >
+                <option value='CLUB_EVENT'>Club Event</option>
+                <option value='GENERAL_EVENT'>General Event</option>
+              </select>
             </div>
             <div>
-              <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
-                Estimated Budget
+              <label className='mb-2 block text-xs font-bold text-slate-500 uppercase'>
+                Budget
               </label>
-              <div className='relative'>
-                <DollarSign
-                  size={16}
-                  className='absolute top-1/2 left-4 -translate-y-1/2 text-slate-400'
-                />
-                <input
-                  type='number'
-                  {...register('budget')}
-                  className='w-full rounded-xl border-none bg-slate-50 p-4 pl-10 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
-                />
-              </div>
+              <input
+                type='number'
+                {...register('budget')}
+                className='w-full rounded-xl bg-slate-50 p-4 text-sm outline-none'
+              />
             </div>
           </div>
 
-          <div>
-            <label className='mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase'>
-              Organizing Entities *
-            </label>
-            <select
-              multiple
-              {...register('organizers', { required: true })}
-              className='min-h-[100px] w-full rounded-xl border-none bg-slate-50 p-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
-            >
-              {clubs.map(club => (
-                <option key={club.id} value={club.id} className='px-2 py-1'>
-                  {club.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* COMPONENT DANH SÁCH ĐƠN VỊ TỔ CHỨC */}
+          <OrganizerInputList
+            organizerIds={organizerIds}
+            onAdd={handleAddOrganizer}
+            onRemove={handleRemoveOrganizer}
+            onChange={handleOrganizerChange}
+            isFixed={!!id} // Nếu có ID từ URL thì khóa ô đầu tiên
+          />
         </section>
 
-        {/* SECTION 2: LOGISTICS */}
+        {/* SECTION 2: THỜI GIAN & ĐỊA ĐIỂM */}
         <section className='space-y-6'>
           <div className='flex items-center gap-2 border-b border-slate-100 pb-2'>
             <Calendar size={20} className='text-blue-600' />
             <h2 className='text-lg font-semibold'>Schedule & Venue</h2>
           </div>
-
           <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
             <div className='grid grid-cols-2 gap-4'>
-              <div className='col-span-2 text-xs font-bold tracking-widest text-slate-400 uppercase'>
+              <div className='col-span-2 text-xs font-bold text-slate-400 uppercase'>
                 Start Schedule
               </div>
               <input
                 type='date'
                 {...register('startDate', { required: true })}
-                className='rounded-xl bg-slate-50 p-3 text-sm outline-none'
+                className='rounded-xl bg-slate-50 p-3 text-sm'
               />
               <input
                 type='time'
                 {...register('startTime', { required: true })}
-                className='rounded-xl bg-slate-50 p-3 text-sm outline-none'
+                className='rounded-xl bg-slate-50 p-3 text-sm'
               />
             </div>
             <div className='grid grid-cols-2 gap-4'>
-              <div className='col-span-2 text-xs font-bold tracking-widest text-slate-400 uppercase'>
+              <div className='col-span-2 text-xs font-bold text-slate-400 uppercase'>
                 End Schedule
               </div>
               <input
                 type='date'
                 {...register('endDate', { required: true })}
-                className='rounded-xl bg-slate-50 p-3 text-sm outline-none'
+                className='rounded-xl bg-slate-50 p-3 text-sm'
               />
               <input
                 type='time'
                 {...register('endTime', { required: true })}
-                className='rounded-xl bg-slate-50 p-3 text-sm outline-none'
+                className='rounded-xl bg-slate-50 p-3 text-sm'
               />
             </div>
           </div>
-
-          <div className='relative'>
-            <MapPin
-              size={18}
-              className='absolute top-4 left-4 text-slate-400'
-            />
-            <input
-              type='text'
-              {...register('location', { required: true })}
-              placeholder='Specify venue (e.g., Auditorium B, Innovation Hub)'
-              className='w-full rounded-xl border-none bg-slate-50 p-4 pl-12 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
-            />
-          </div>
+          <input
+            type='text'
+            {...register('location', { required: true })}
+            placeholder='Venue location'
+            className='w-full rounded-xl bg-slate-50 p-4 text-sm outline-none'
+          />
         </section>
 
-        {/* SECTION 3: CONTENT */}
+        {/* SECTION 3: NỘI DUNG CHI TIẾT */}
         <section className='space-y-6'>
           <div className='flex items-center gap-2 border-b border-slate-100 pb-2'>
             <PenTool size={20} className='text-blue-600' />
@@ -277,93 +243,78 @@ export default function CreateEvent() {
           <div className='space-y-4'>
             <textarea
               {...register('introduction', { required: true })}
-              placeholder='Executive Summary (Brief overview of the event)'
+              placeholder='Summary'
+              className='w-full rounded-xl bg-slate-50 p-4 text-sm'
               rows={2}
-              className='w-full resize-none rounded-xl border-none bg-slate-50 p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
             />
             <textarea
               {...register('content', { required: true })}
-              placeholder='Detailed Content & Agenda'
-              rows={5}
-              className='w-full rounded-xl border-none bg-slate-50 p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
+              placeholder='Agenda'
+              className='w-full rounded-xl bg-slate-50 p-4 text-sm'
+              rows={4}
             />
             <textarea
               {...register('plan', { required: true })}
-              placeholder='Execution Plan (Resource allocation, risks, etc.)'
-              rows={3}
-              className='w-full rounded-xl border-none bg-slate-50 p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500/20'
+              placeholder='Execution Plan'
+              className='w-full rounded-xl bg-slate-50 p-4 text-sm'
+              rows={2}
             />
           </div>
         </section>
 
-        {/* SECTION 4: MEDIA */}
-        <section className='space-y-4'>
+        {/* SECTION 4: HÌNH ẢNH & CHỮ KÝ */}
+        <section className='space-y-6'>
           <div className='flex items-center justify-between border-b border-slate-100 pb-2'>
-            <h2 className='text-lg font-semibold'>Supporting Media</h2>
-            <input
-              type='file'
-              multiple
-              accept='image/*'
-              onChange={handleImagesChange}
-              className='hidden'
-              id='event-gallery'
-            />
+            <h2 className='text-lg font-semibold'>Media & Approval</h2>
             <label
-              htmlFor='event-gallery'
-              className='flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-blue-600 transition-all hover:bg-blue-50'
+              htmlFor='img-up'
+              className='flex cursor-pointer items-center gap-1 text-sm font-bold text-blue-600'
             >
               <Camera size={18} /> Add Photos
             </label>
+            <input
+              type='file'
+              id='img-up'
+              multiple
+              accept='image/*'
+              className='hidden'
+              onChange={handleImagesChange}
+            />
           </div>
 
-          {selectedImages.length > 0 ? (
-            <div className='grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6'>
-              {selectedImages.map((img, i) => (
-                <div
-                  key={i}
-                  className='group relative aspect-square overflow-hidden rounded-xl bg-slate-100 shadow-sm'
+          <div className='grid grid-cols-4 gap-4'>
+            {selectedImages.map((img, i) => (
+              <div
+                key={i}
+                className='relative aspect-square overflow-hidden rounded-xl bg-slate-100 shadow-sm'
+              >
+                <img src={img.preview} className='h-full w-full object-cover' />
+                <button
+                  type='button'
+                  onClick={() => removeImage(i)}
+                  className='absolute top-1 right-1 rounded-full bg-white/80 p-1'
                 >
-                  <img
-                    src={img.preview}
-                    alt='preview'
-                    className='h-full w-full object-cover transition-transform group-hover:scale-105'
-                  />
-                  <button
-                    type='button'
-                    onClick={() => removeImage(i)}
-                    className='absolute top-1 right-1 rounded-full bg-white/90 p-1 text-red-500 opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100'
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className='rounded-2xl border-2 border-dashed border-slate-100 py-8 text-center text-sm text-slate-400'>
-              No photos attached yet.
-            </div>
-          )}
-        </section>
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
 
-        {/* SECTION 5: APPROVAL */}
-        <div className='mb-4 rounded-2xl bg-white p-2'>
-          <SignaturePad
-            signatureCanvasRef={signaturePadRef}
-            onSignatureChange={available => setSignatureAvailable(available)}
-            onSuccessMessage={() => {}}
-          />
-        </div>
-        <p className='mb-8 text-xs text-slate-400 italic'>
-          By signing above, you confirm that all provided information is
-          accurate and adheres to the organization event policy.
-        </p>
+          <div className='rounded-2xl border bg-slate-50 p-4'>
+            <SignaturePad
+              signatureCanvasRef={signaturePadRef}
+              onSignatureChange={setSignatureAvailable}
+              onSuccessMessage={() => {}}
+            />
+          </div>
+        </section>
 
         <button
           type='submit'
           disabled={isSubmitting}
-          className='w-full rounded-xl bg-blue-600 py-4 font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500'
+          className='w-full rounded-xl bg-blue-600 py-4 font-bold text-white shadow-lg transition-all hover:bg-blue-700 disabled:bg-slate-300'
         >
-          {isSubmitting ? 'PROCESSING SUBMISSION...' : 'SUBMIT PROPOSAL'}
+          {isSubmitting ? 'SUBMITTING...' : 'SUBMIT PROPOSAL'}
         </button>
       </form>
     </div>
