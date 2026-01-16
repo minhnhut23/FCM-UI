@@ -54,19 +54,60 @@ export default function ChatBox() {
     };
     initChat();
 
-    connectChatWS(async newMsg => {
-      const { conversationId, senderId } = newMsg;
+    connectChatWS(async data => {
+      // 1. Xử lý các lệnh điều khiển hệ thống (updateAction) từ BE
+      switch (data.updateAction) {
+        case 'UPDATE_INFO':
+          // Cập nhật tên hoặc ảnh club cho tất cả thành viên
+          setConversations(prev =>
+            prev.map(c => (c.id === data.id ? { ...c, ...data } : c))
+          );
+          return;
+
+        case 'REMOVE_CONVERSATION':
+          // Khi bị xóa khỏi nhóm
+          setConversations(prev =>
+            prev.filter(c => c.id !== data.conversationId)
+          );
+          handleCloseChat(data.conversationId); // Đóng cửa sổ chat nếu đang mở
+          return;
+
+        case 'NEW_CONVERSATION':
+          // Khi được thêm vào nhóm mới
+          setConversations(prev => {
+            if (prev.some(c => c.id === data.id)) return prev;
+            return [data, ...prev];
+          });
+          return;
+
+        default:
+          // Nếu không có updateAction, xử lý như tin nhắn bình thường
+          break;
+      }
+
+      // 2. Logic xử lý tin nhắn Chat (Phần code cũ của bạn)
+      const conversationId = data.conversationId;
+      const senderId = data.senderId;
+
       if (senderId) fetchUserInfo(senderId);
 
+      // Cập nhật nội dung tin nhắn vào cửa sổ đang mở
       setActiveMessages(prev => {
         const currentList = prev[conversationId] || [];
-        if (currentList.some(m => m.id === newMsg.id)) return prev;
-        return { ...prev, [conversationId]: [...currentList, newMsg] };
+        if (currentList.some(m => m.id === data.id)) return prev;
+        return { ...prev, [conversationId]: [...currentList, data] };
       });
 
+      // Cập nhật danh sách hội thoại ở sidebar
       setConversations(prevConvs => {
         const index = prevConvs.findIndex(c => c.id === conversationId);
-        if (index === -1) return prevConvs;
+
+        // Nếu tin nhắn đến từ một hội thoại chưa có trong list (đề phòng case NEW_CONVERSATION bị sót)
+        if (index === -1) {
+          // Có thể fetch lại hội thoại hoặc chờ tín hiệu NEW_CONVERSATION
+          return prevConvs;
+        }
+
         const targetConv = prevConvs[index];
         const isWindowOpen =
           windowsRef.current[conversationId] &&
@@ -77,10 +118,12 @@ export default function ChatBox() {
 
         const updatedConv = {
           ...targetConv,
-          lastMessage: newMsg,
+          lastMessage: data,
           unreadCount:
             isWindowOpen || isFromMe ? 0 : (targetConv.unreadCount || 0) + 1,
         };
+
+        // Đưa hội thoại có tin nhắn mới lên đầu danh sách
         return [updatedConv, ...prevConvs.filter(c => c.id !== conversationId)];
       });
     });
