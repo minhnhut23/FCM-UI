@@ -25,7 +25,7 @@ export default function FeedbackManage() {
       <BackButton />
 
       <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
-        Feedback list:
+        Feedback list
       </h1>
 
       <div className='grid grid-cols-1 gap-4'>

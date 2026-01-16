@@ -195,9 +195,7 @@ export default function StudentManage() {
 
   if (isLoading && students.length === 0) {
     return (
-      <div className='p-8 text-center text-xl text-gray-500'>
-        Đang tải danh sách sinh viên...
-      </div>
+      <div className='p-8 text-center text-xl text-gray-500'>Loading...</div>
     );
   }
 

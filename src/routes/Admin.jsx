@@ -11,9 +11,7 @@ const EventManage = lazy(
 const EventDetail = lazy(
   () => import('../pages/Admin/Management/Event/EventDetail')
 );
-const EventJoin = lazy(
-  () => import('../pages/Admin/Management/Event/EventJoin')
-);
+
 const CheckAttend = lazy(
   () => import('../pages/Admin/Management/Event/CheckAttend')
 );
@@ -22,6 +20,12 @@ const StudentManage = lazy(
 );
 const AcceptClub = lazy(
   () => import('../pages/Admin/Management/Club/AcceptClub')
+);
+const AcceptUpdateClub = lazy(
+  () => import('../pages/Admin/Management/Club/AcceptUpdateClub')
+);
+const AcceptUpdateMember = lazy(
+  () => import('../pages/Admin/Management/Club/AcceptUpdateMember')
 );
 const ReportManage = lazy(
   () => import('../pages/Admin/Management/Report/ReportManage')
@@ -32,7 +36,6 @@ const FeedbackManage = lazy(
 const DetailFeedbackManage = lazy(
   () => import('../pages/Admin/Management/Feedback/Event/DetailFeedbackManage')
 );
-
 export const adminRoutes = {
   path: '/management',
   element: <AdminRoutes />,
@@ -41,13 +44,17 @@ export const adminRoutes = {
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'event/:id/checkattend', element: <CheckAttend /> },
-    {
-      path: 'event/join',
-      element: <EventJoin />,
-    },
+
     { path: 'student', element: <StudentManage /> },
     { path: 'club/create/:id', element: <AcceptClub /> },
-
+    {
+      path: 'club/update-request/:id',
+      element: <AcceptUpdateClub />,
+    },
+    {
+      path: 'club/member-update-request/:id',
+      element: <AcceptUpdateMember />,
+    },
     {
       path: 'report',
       element: <ReportManage />,

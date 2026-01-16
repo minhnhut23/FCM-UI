@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useAuth } from '../../hooks/useAuth';
 import { userService } from '../../services/userService';
 import InputAvatar from '../gallery/InputAvatar';
 import InputField from './InputField';
 
-// Chuẩn hóa ngày thành dạng YYYY-MM-DD
+// Normalize date to YYYY-MM-DD format
 const normalizeDate = d => {
   if (!d) return '';
   try {
@@ -14,35 +15,32 @@ const normalizeDate = d => {
     return '';
   }
 };
-// Hàm chuyển đổi giới tính từ API (MALE) sang UI (male)
+
 const mapGenderFromApi = apiGender => {
-  if (apiGender) {
-    return apiGender.toLowerCase();
-  }
+  if (apiGender) return apiGender.toLowerCase();
   return 'other';
 };
 
-// Hàm chuyển đổi giới tính từ UI (male) sang API (MALE)
 const mapGenderToApi = uiGender => {
-  if (uiGender) {
-    return uiGender.toUpperCase();
-  }
+  if (uiGender) return uiGender.toUpperCase();
   return 'OTHER';
 };
+
 const DEFAULT_PROFILE = {
-  name: 'Guest User',
-  code: 'N/A',
-  email: 'guest@example.com',
+  name: '',
+  code: '',
+  email: '',
   major: '',
   gender: 'other',
   birthday: '',
   nickname: '',
   introduction: '',
-  avatarURL: '', // KHỞI TẠO BẰNG MẶC ĐỊNH
+  avatarURL: '',
 };
+
 export default function EditProfileDetail({ initialProfileData }) {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
-
+  const { isAdmin, isStudent } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -51,123 +49,77 @@ export default function EditProfileDetail({ initialProfileData }) {
 
   useEffect(() => {
     if (initialProfileData) {
-      // 1. Dữ liệu được truyền từ navigate (Preferred method if available)
-
       setProfile({
         ...initialProfileData,
         birthday: normalizeDate(initialProfileData.birthday),
         gender: mapGenderFromApi(initialProfileData.gender),
         avatarURL: initialProfileData.avatarURL || '',
       });
-    } else {
-      // 2. Không có dữ liệu (Người dùng F5) -> Giả lập Fetch dữ liệu
-      console.log('Không có dữ liệu');
     }
   }, [initialProfileData]);
-  // Update thông tin chung
+
   const handleChange = field => e => {
     setProfile(prev => ({ ...prev, [field]: e.target.value }));
   };
 
   const handleGenderChange = e => {
+    // Only allow change if NOT a student (Admins only)
+    if (isStudent && !isAdmin) return;
     setProfile(prev => ({ ...prev, gender: e.target.value }));
   };
 
-  // Save profile
   const handleSave = async () => {
     if (!profile) return;
     setIsSaving(true);
     setStatusMessage(null);
 
-    // 2. Chuẩn bị dữ liệu và Lưu Profile
-    const dataToSave = {
-      // Lấy các trường có thể chỉnh sửa
-      nickname: profile.nickname || '',
-      introduction: profile.introduction || '',
-      major: profile.major || '',
-      birthday: profile.birthday || '',
-      // Chuyển đổi giới tính về định dạng API
-      gender: mapGenderToApi(profile.gender) || '',
-      // SỬ DỤNG URL đã được xử lý (cũ hoặc mới)
-      // avatarURL: finalAvatarURL,
-    };
-
     const form = new FormData();
 
-    // form.append('nickname', dataToSave.nickname);
-    // form.append('introduction', dataToSave.introduction);
-    // form.append('major', dataToSave.major);
-    // form.append('birthday', dataToSave.birthday);
-    // form.append('gender', dataToSave.gender);
-    // form.append('avatar', profile.avatarFile);
-    Object.entries(dataToSave).forEach(([key, value]) => {
-      if (value !== undefined) {
-        form.append(key, value);
-        console.log('Outgoing data  ', key, ' ==== ', value);
-      }
-    });
+    // 1. Fields both Student and Admin can edit
+    form.append('nickname', profile.nickname || '');
+    form.append('introduction', profile.introduction || '');
 
+    // 2. Fields ONLY Admin can edit (Except Real Name and Email)
+    if (isAdmin) {
+      form.append('major', profile.major || '');
+      form.append('birthday', profile.birthday || '');
+      form.append('gender', mapGenderToApi(profile.gender));
+    }
+
+    // 3. Avatar
     if (profile.avatarFile) {
       form.append('avatar', profile.avatarFile);
     }
 
     try {
-      const result = await userService.updateCurrentUser(form);
-
-      // Cập nhật profile state với URL cuối cùng và xóa file tạm
-      setProfile(prev => ({
-        ...prev,
-        avatarFile: undefined,
-      }));
-
-      // ... (phần hiển thị thông báo thành công)
+      await userService.updateCurrentUser(form);
       setIsSaving(false);
-      setStatusMessage({
-        type: 'success',
-        text: `Profile updated successfully (${result.message})`,
-      });
       navigate('/profile');
     } catch (err) {
       setIsSaving(false);
       setStatusMessage({
         type: 'error',
-        text: `Error updating profile: ${err.message || 'Unknown error.'}`,
+        text: `Error: ${err.message || 'Failed to update profile.'}`,
       });
-      console.error('API Update Error:', err);
     }
   };
 
-  // Click chọn avatar
   const handleClick = useCallback(ref => {
     ref.current.click();
   }, []);
 
-  // Khi chọn ảnh avatar
   const handleAvatarSelect = e => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    if (profile.avatarURL.startsWith('blob:')) {
-      URL.revokeObjectURL(profile.avatarURL);
-    }
-
     const fileUrl = URL.createObjectURL(file);
-
-    setProfile(prev => ({
-      ...prev,
-      avatarURL: fileUrl,
-      avatarFile: file,
-    }));
-
-    setUploading(false);
+    setProfile(prev => ({ ...prev, avatarURL: fileUrl, avatarFile: file }));
   };
 
   return (
     <div className='mx-auto max-w-4xl'>
-      <div className='mb-3 rounded-xl bg-white p-6'>
-        {/* KHỐI TRÊN */}
+      <div className='mb-3 rounded-xl bg-white p-6 shadow-sm'>
+        {/* SECTION 1: AVATAR & BASIC INFO (Nickname, Intro) */}
         <div className='mb-6 flex flex-col items-center gap-6 pb-6 sm:flex-row sm:items-start'>
-          {/* Avatar */}
           <div className='relative h-32 w-32 flex-shrink-0'>
             <InputAvatar
               label=''
@@ -179,14 +131,13 @@ export default function EditProfileDetail({ initialProfileData }) {
             />
           </div>
 
-          {/* Basic Info */}
           <div className='min-w-0 flex-1 text-center sm:text-left'>
             <div className='mb-1 flex flex-wrap items-center justify-center text-xl font-bold text-gray-900 sm:justify-start'>
+              {/* Real Name: Read-only for everyone */}
               <span className='truncate'>{profile.name}</span>
               <span className='mx-2 hidden text-xl text-gray-500 sm:inline'>
                 •
               </span>
-
               <input
                 type='text'
                 value={profile.nickname ?? ''}
@@ -197,6 +148,7 @@ export default function EditProfileDetail({ initialProfileData }) {
             </div>
 
             <div className='mt-1 text-sm text-gray-600'>{profile.code}</div>
+
             <textarea
               value={profile.introduction ?? ''}
               onChange={handleChange('introduction')}
@@ -207,9 +159,9 @@ export default function EditProfileDetail({ initialProfileData }) {
           </div>
         </div>
 
-        {/* FORM CHI TIẾT */}
+        {/* SECTION 2: PROFILE DETAILS (Role-based access) */}
         <div className='grid grid-cols-1 gap-x-12 gap-y-4 md:grid-cols-2'>
-          {/* Email (readonly) */}
+          {/* Email: Always Read-only */}
           <InputField
             label='Gmail'
             value={profile.email}
@@ -217,32 +169,36 @@ export default function EditProfileDetail({ initialProfileData }) {
             type='email'
           />
 
-          {/* Major */}
+          {/* Major: Read-only for Student, Editable for Admin */}
           <InputField
             label='Major'
             value={profile.major}
             onChange={handleChange('major')}
+            readOnly={isStudent && !isAdmin}
             placeholder='Example: Information Technology'
-            type='text'
           />
 
-          {/* Birthday */}
+          {/* Birthday: Read-only for Student, Editable for Admin */}
           <InputField
             label='Date of Birth'
+            type='date'
             value={profile.birthday}
             onChange={handleChange('birthday')}
-            placeholder='YYYY-MM-DD'
-            type='date'
+            readOnly={isStudent && !isAdmin}
           />
 
-          {/* Gender */}
+          {/* Gender: Disabled for Student, Editable for Admin */}
           <div className='col-span-1 flex flex-col'>
-            <label className='mb-1 text-sm text-gray-700'>Giới Tính</label>
+            <label className='mb-1 text-sm text-gray-700'>Gender</label>
             <div className='flex h-full items-center space-x-6 pt-1'>
               {['male', 'female', 'other'].map(g => (
                 <label
                   key={g}
-                  className='inline-flex cursor-pointer items-center text-sm font-medium text-gray-700'
+                  className={`inline-flex items-center text-sm font-medium text-gray-700 ${
+                    isStudent && !isAdmin
+                      ? 'cursor-not-allowed'
+                      : 'cursor-pointer'
+                  }`}
                 >
                   <input
                     type='radio'
@@ -250,6 +206,7 @@ export default function EditProfileDetail({ initialProfileData }) {
                     value={g}
                     checked={profile.gender === g}
                     onChange={handleGenderChange}
+                    disabled={isStudent && !isAdmin}
                     className='form-radio h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500'
                   />
                   <span className='ml-2'>
@@ -265,12 +222,21 @@ export default function EditProfileDetail({ initialProfileData }) {
           </div>
         </div>
 
-        {/* Save button */}
+        {/* Status Messages */}
+        {statusMessage && (
+          <div
+            className={`mt-4 rounded-lg p-3 ${statusMessage.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+          >
+            {statusMessage.text}
+          </div>
+        )}
+
+        {/* Action Buttons */}
         <div className='col-span-1 mt-8 flex justify-end md:col-span-2'>
           <button
             onClick={handleSave}
             disabled={isSaving || uploading}
-            className='min-w-[150px] rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-500/50 transition duration-300 hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none'
+            className='min-w-[150px] rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white shadow-lg transition duration-300 hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-gray-400'
           >
             {isSaving ? 'Saving...' : uploading ? 'Loading...' : 'Save Changes'}
           </button>

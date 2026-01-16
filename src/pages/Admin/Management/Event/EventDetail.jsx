@@ -3,8 +3,7 @@ import {
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
-  IoCloseCircleOutline,
-  IoPencil, // 💡 Đã thêm lại icon Edit
+  IoCloseCircleOutline, // 💡 Đã thêm lại icon Edit
   IoPeople,
   IoTimeOutline,
 } from 'react-icons/io5';
@@ -144,29 +143,26 @@ export default function AdminEventDetail() {
   return (
     <div className='bg-white p-6'>
       {/* Header và Cụm nút chức năng quản lý */}
-      <div className='mb-8 flex items-center justify-between border-b pb-4'>
+      <div className='mb-8 flex items-center justify-between pb-4'>
         <BackButton />
         <div className='flex space-x-2 text-sm'>
-          {/* 💡 NÚT EDIT ĐÃ QUAY TRỞ LẠI ĐÂY */}
           <button
-            onClick={() => navigate(`/management/event/edit/${event.id}`)}
-            className='flex items-center space-x-1 rounded-full bg-gray-100 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-200'
-          >
-            <IoPencil className='h-4 w-4' />
-            <span>Edit</span>
-          </button>
-
-          <button
-            onClick={() =>
-              navigate(`/management/event/participants/${event.id}`)
-            }
+            onClick={() => navigate(`/event/participants/${event.id}`)}
             className='flex items-center space-x-1 rounded-full bg-blue-100 px-4 py-2 font-medium text-blue-700 transition hover:bg-blue-200'
           >
             <IoPeople className='h-5 w-5' />
             <span>Participants</span>
           </button>
-
           <button
+            onClick={() =>
+              navigate(`/management/event/${event.id}/checkattend`)
+            }
+            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200'
+          >
+            <IoChatbubbles className='h-5 w-5' />
+            <span>Attendance</span>
+          </button>
+          {/* <button
             onClick={() =>
               navigate(`/management/event/feedback-list/${event.id}`)
             }
@@ -174,7 +170,7 @@ export default function AdminEventDetail() {
           >
             <IoChatbubbles className='h-5 w-5' />
             <span>Feedbacks</span>
-          </button>
+          </button> */}
         </div>
       </div>
 

@@ -32,7 +32,7 @@ export default function FundFeeQR() {
   }, []); // [] đảm bảo API chỉ được gọi 1 lần sau khi render đầu tiên
 
   if (loading) {
-    return <div>Đang tải thông tin ngân hàng...</div>;
+    return <div> Loading...</div>;
   }
 
   if (error) {

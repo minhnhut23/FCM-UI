@@ -17,7 +17,7 @@ const ChatImage = ({ url, onLoaded }) => {
       />
       {loading && (
         <div className='absolute inset-0 flex items-center justify-center text-[10px] text-gray-400'>
-          Đang tải...
+          Loading...
         </div>
       )}
     </div>

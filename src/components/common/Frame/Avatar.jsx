@@ -7,7 +7,6 @@ const Avatar = ({ src, onClick, classname = '' }) => {
         <img
           src={src}
           alt='Avatar'
-          // Giữ nguyên style border đen như code gốc của bạn
           className='h-10 w-10 cursor-pointer rounded-full border border-black object-cover'
           onClick={onClick}
         />

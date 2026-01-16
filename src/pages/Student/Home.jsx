@@ -31,7 +31,7 @@ export default function Home() {
   if (isAuthLoading || isPostsLoading)
     return (
       <div className='p-6 text-center text-xl font-medium text-gray-600'>
-        Đang tải...
+        Loading...
       </div>
     );
 
@@ -43,7 +43,7 @@ export default function Home() {
       >
         {rowVirtualizer.getVirtualItems().map(vItem => {
           const post = posts[vItem.index];
-          if (!post) return null; // Tránh lỗi nếu posts chưa kịp có dữ liệu
+          if (!post) return null;
           return (
             <div
               key={vItem.key}
@@ -54,7 +54,9 @@ export default function Home() {
                 top: 0,
                 left: 0,
                 width: '100%',
+                paddingBottom: '24px', // Tạo khoảng cách giữa các bài post thay vì dùng mb-10
               }}
+              className='flex flex-col'
               data-index={vItem.index}
             >
               <LandingPosts post={post} author={post.author} />

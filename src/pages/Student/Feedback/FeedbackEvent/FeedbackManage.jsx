@@ -30,11 +30,11 @@ export default function FeedbackManage() {
   }, [page]);
 
   return (
-    <div className='p-4'>
+    <div className='p-6'>
       <BackButton />
       {/* Tiêu đề + nút bên phải */}
       <div className='mb-3 flex items-center justify-between px-2 py-3'>
-        <h1 className='text-2xl font-semibold'>Feedback list:</h1>
+        <h1 className='text-2xl font-semibold'>Feedback list</h1>
         <button
           onClick={() => navigate('/event/feedback/create')}
           className='rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 active:scale-105 active:bg-blue-900'

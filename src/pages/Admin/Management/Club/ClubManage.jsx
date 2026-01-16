@@ -9,12 +9,15 @@ import { clubService } from '../../../../services/clubService';
 export default function ClubManage() {
   const [activeTab, setActiveTab] = useState('Active');
   const navigate = useNavigate();
-  // SỬ DỤNG STATE RIÊNG CHO MỖI LOẠI DỮ LIỆU
+
   const [activeClubs, setActiveClubs] = useState([]);
   const [pendingClubs, setPendingClubs] = useState([]);
 
-  const [loading, setLoading] = useState(true);
+  // Split Update states
+  const [clubUpdateRequests, setClubUpdateRequests] = useState([]);
+  const [memberUpdateRequests, setMemberUpdateRequests] = useState([]);
 
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -22,38 +25,35 @@ export default function ClubManage() {
       setLoading(true);
       setError(null);
       try {
-        // clubService.fetchAllClubs() trả về object { content: [...] }
-        // clubService.fetchPendingClubs() trả về MẢNG trực tiếp [...]
-        const [allClubsResponse, pendingClubsData] = await Promise.all([
-          clubService.fetchAllClubs(),
-          clubService.fetchPendingClubs(),
-        ]);
+        const [allClubsRes, pendingClubsRes, clubUpdatesRes, memberUpdatesRes] =
+          await Promise.all([
+            clubService.fetchAllClubs(),
+            clubService.fetchPendingClubs(),
+            clubService.fetchAllUpdateClubRequests({ status: 'PENDING' }),
+            clubService.getAllRequests({ status: 'PENDING' }), // New API call
+          ]);
 
-        // --- 1. Xử lý Active Clubs (Từ allClubsResponse) ---
-        // Lấy mảng CLB từ trường "content"
-        const allClubs = allClubsResponse || [];
-
-        if (Array.isArray(allClubs)) {
-          // Lọc các CLB có status là 'ACTIVE'. (Có thể có thêm DRAFT, PENDING, REJECTED)
-          setActiveClubs(allClubs.filter(club => club.status === 'ACTIVE'));
-        } else {
-          console.error('Error: Active Club data is not an array.');
+        // 1. Active Clubs
+        if (Array.isArray(allClubsRes)) {
+          setActiveClubs(allClubsRes.filter(club => club.status === 'ACTIVE'));
         }
 
-        // --- 2. Xử lý Pending Clubs (Từ pendingClubsData) ---
-        // Dữ liệu pendingClubsData là MẢNG trực tiếp (như mẫu bạn cung cấp)
-
-        if (Array.isArray(pendingClubsData)) {
-          // Vì API này có vẻ đã lọc sẵn, ta chỉ cần đảm bảo status là PENDING
+        // 2. Pending Clubs (New Registrations)
+        if (Array.isArray(pendingClubsRes)) {
           setPendingClubs(
-            pendingClubsData.filter(club => club.status === 'PENDING')
+            pendingClubsRes.filter(club => club.status === 'PENDING')
           );
-        } else {
-          console.error('Error: Pending Club data is not an array.');
         }
+
+        // 3. Club Info Updates
+        setClubUpdateRequests(clubUpdatesRes?.content || clubUpdatesRes || []);
+
+        // 4. Member/Personnel Updates
+        setMemberUpdateRequests(
+          memberUpdatesRes?.content || memberUpdatesRes || []
+        );
       } catch (err) {
         setError(err.message || 'Cannot load club data.');
-        console.error('Error fetching clubs:', err);
       } finally {
         setLoading(false);
       }
@@ -61,47 +61,134 @@ export default function ClubManage() {
 
     fetchAllData();
   }, []);
-  // Hàm giả định xử lý việc nhấp vào CLB
 
   const handleAllClubClick = useCallback(
-    clubId => {
-      navigate(`/club/${clubId}`);
-    },
+    id => navigate(`/club/${id}`),
+    [navigate]
+  );
+  const handlePendingClubClick = useCallback(
+    id => navigate(`/management/club/create/${id}`),
     [navigate]
   );
 
-  const handlePendingClubClick = useCallback(
-    clubId => {
-      navigate(`/management/club/create/${clubId}`);
-    },
+  // Separate Navigation for the two update types
+  const handleClubUpdateClick = useCallback(
+    id => navigate(`/management/club/update-request/${id}`),
     [navigate]
   );
-  if (loading) return <p className='p-4 text-center'>Loading clubs...</p>;
+  const handleMemberUpdateClick = useCallback(
+    id => navigate(`/management/club/member-update-request/${id}`),
+    [navigate]
+  );
+
+  if (loading)
+    return <p className='p-4 text-center text-gray-500'>Loading data...</p>;
   if (error)
-    return <p className='p-4 text-center text-red-500'>Error: {error}</p>;
+    return (
+      <p className='p-4 text-center font-medium text-red-500'>Error: {error}</p>
+    );
+
   return (
     <ManagementFrame
-      title='Club Managememt'
-      placeholder='Find club'
+      title='Club Management'
+      placeholder='Search for a club...'
       extraButton='+ New Club'
-      tabs={['Active', 'Pending']}
+      tabs={['Active', 'Pending', 'Update']}
       activeTab={activeTab}
       onTabChange={setActiveTab}
     >
-      {activeTab === 'Active' ? (
+      {/* --- ACTIVE TAB --- */}
+      {activeTab === 'Active' && (
         <ClubListFrame
-          clubs={activeClubs} // Sử dụng renderItem để hiển thị ClubInfo
+          clubs={activeClubs}
           renderItem={club => (
-            <ClubItem club={club} onClubClick={handleAllClubClick} />
+            <div key={club.id}>
+              <ClubItem club={club} onClubClick={handleAllClubClick} />
+            </div>
           )}
         />
-      ) : (
+      )}
+
+      {/* --- PENDING TAB (New Registrations) --- */}
+      {activeTab === 'Pending' && (
         <ClubListFrame
-          clubs={pendingClubs} // Sử dụng renderItem để hiển thị PendingClub
+          clubs={pendingClubs}
           renderItem={club => (
-            <PendingClub club={club} onClubClick={handlePendingClubClick} />
+            <div key={club.id}>
+              <PendingClub
+                club={club}
+                onClubClick={() => handlePendingClubClick(club.id)}
+              />
+            </div>
           )}
         />
+      )}
+
+      {/* --- UPDATE TAB (Split into two sections) --- */}
+      {activeTab === 'Update' && (
+        <div className='space-y-10'>
+          {/* Section 1: Club Information Updates */}
+          <section>
+            <div className='mb-4 border-l-4 border-orange-500 pl-3'>
+              <h2 className='text-lg font-bold text-gray-700'>
+                Club Info Change Requests
+              </h2>
+              <p className='text-sm text-gray-500'>
+                Requests to update club description, contact, or general
+                details.
+              </p>
+            </div>
+            {clubUpdateRequests.length > 0 ? (
+              <ClubListFrame
+                clubs={clubUpdateRequests}
+                renderItem={request => (
+                  <div key={request.requestId}>
+                    <PendingClub
+                      club={request}
+                      onClubClick={handleClubUpdateClick}
+                    />
+                  </div>
+                )}
+              />
+            ) : (
+              <p className='rounded-lg bg-gray-50 py-6 text-center text-sm text-gray-400 italic'>
+                No pending info updates.
+              </p>
+            )}
+          </section>
+
+          <hr className='border-gray-100' />
+
+          {/* Section 2: Management/Member Updates */}
+          <section>
+            <div className='mb-4 border-l-4 border-blue-500 pl-3'>
+              <h2 className='text-lg font-bold text-gray-700'>
+                Personnel Change Requests
+              </h2>
+              <p className='text-sm text-gray-500'>
+                Requests to change Club President, Vice President, or other
+                managers.
+              </p>
+            </div>
+            {memberUpdateRequests.length > 0 ? (
+              <ClubListFrame
+                clubs={memberUpdateRequests}
+                renderItem={request => (
+                  <div key={request.requestId}>
+                    <PendingClub
+                      club={request}
+                      onClubClick={handleMemberUpdateClick}
+                    />
+                  </div>
+                )}
+              />
+            ) : (
+              <p className='rounded-lg bg-gray-50 py-6 text-center text-sm text-gray-400 italic'>
+                No pending personnel updates.
+              </p>
+            )}
+          </section>
+        </div>
       )}
     </ManagementFrame>
   );

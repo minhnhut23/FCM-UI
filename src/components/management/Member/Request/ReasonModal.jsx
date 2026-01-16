@@ -6,10 +6,10 @@ export default function ReasonModal({ name, reason, isOpen, onClose }) {
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-white/30 backdrop-blur-sm'>
       <div className='animate-fade-in w-full max-w-md rounded-lg bg-white p-6 shadow-2xl'>
         <h3 className='mb-2 text-xl font-bold text-gray-800'>
-          Lý do Rời CLB của {name}
+          Reason leave of {name}
         </h3>
         <p className='mb-4 text-sm text-gray-500'>
-          Yêu cầu này cần được quản lý duyệt.
+          This request needs to be reviewed by the manager.
         </p>
 
         <div className='max-h-60 overflow-y-auto border-t pt-3'>

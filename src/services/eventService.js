@@ -16,16 +16,18 @@ export const eventService = {
     });
     return response.data;
   },
+  getEventsByClubId: async ({ id, page, size }) => {
+    const response = await get(`/clubs/${id}/events`, {
+      params: { page, size },
+    });
+    return response.data; // Trả về object có { content, totalPages, ... }
+  },
   getEventDetail: async eventId => {
     const response = await get(`/events/${eventId}`);
     // API Spring Page trả về: { content: [...], totalPages: N, totalElements: M, ...}
     return response.data;
-  }, // data phải là đối tượng FormData chứa cả text fields và file fields
-  getEventsByClubId: async clubId => {
-    const response = await get(`/events/club/${clubId}`);
-
-    return response.data; // Trả về dạng { content: [{id: '...', name: '...'}] }
   },
+
   // API TẠO SỰ KIỆN MỚI
   createEvent: async formData => {
     // Khi truyền FormData, Axios/Fetch tự động đặt Content-Type
@@ -74,8 +76,13 @@ export const eventService = {
   },
 
   // 3. Điểm danh (Mark Attendance)
-  markAttendance: async eventId => {
-    const response = await post(`/events/${eventId}/participants/attendance`);
+  markAttendance: async (eventId, participantId) => {
+    const response = await post(
+      `/events/${eventId}/participants/mark-attendance`,
+      {
+        participantId,
+      }
+    );
     return response.data;
   },
 
@@ -90,7 +97,7 @@ export const eventService = {
     const response = await get(`/events/${eventId}/participants`, {
       params: params,
     });
-    return response.data; // Trả về Page<EventParticipantResponse>
+    return response.data;
   },
 
   // 5. Lấy mã QR điểm danh (Trả về URL của ảnh hoặc Blob)

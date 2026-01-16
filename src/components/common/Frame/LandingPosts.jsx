@@ -7,40 +7,36 @@ import {
 } from 'react-icons/io5';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../../hooks/useAuth';
-import { useAuthGuard } from '../../../hooks/useAuthGuard'; //
+import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import { useEmojis } from '../../../providers/EmojiProvider';
-import { postService } from '../../../services/postService'; //
+import { postService } from '../../../services/postService';
 import PostGallery from '../../gallery/PostGallery';
-import CommentModal from '../../post/CommentModal';
+// Xóa import CommentModal nếu không dùng ở đây nữa
+import { useNavigate } from 'react-router'; // Đảm bảo đã import navigate
 import Content from './AttachedItem/Content';
 import Avatar from './Avatar';
 
 export default function LandingPosts({ post, author }) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [userReaction, setUserReaction] = useState(null);
-  const { login, isLoading } = useAuth();
-  // 1. Get Global Data and Auth State
-  const allEmojis = useEmojis();
-  console.log('Danh sach emoji trong component:', allEmojis);
-  const { isAuthenticated, user: currentUser } = useAuthGuard([], false); //
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  // 2. Identify the current user's reaction from post data
+  const allEmojis = useEmojis();
+  const { isAuthenticated, user: currentUser } = useAuthGuard([], false);
+
   useEffect(() => {
     if (post.interactions && currentUser && allEmojis.length > 0) {
-      //
       const found = post.interactions.find(
         inter => inter.userId === currentUser.id
-      ); //
+      );
       if (found) {
-        // Match the ID with the full emoji object from our provider
         const detail = allEmojis.find(e => e.id === found.emojiId);
         setUserReaction(detail || null);
       }
     }
   }, [post.interactions, currentUser, allEmojis]);
 
-  // 3. Helper to enforce Login before interaction
   const requireAuth = callback => {
     if (!isAuthenticated) {
       Swal.fire({
@@ -58,31 +54,34 @@ export default function LandingPosts({ post, author }) {
     callback();
   };
 
-  // 4. Handle Reaction Logic
   const handleReact = async emoji => {
     requireAuth(async () => {
       try {
         const isRemoving = userReaction?.id === emoji.id;
-
-        // Optimistic UI Update: Change UI immediately for a snappy feel
         setUserReaction(isRemoving ? null : emoji);
         setShowEmojiPicker(false);
-
-        // Call API in the background
         await postService.reactPost(post.id, { emojiId: emoji.id });
       } catch (error) {
         console.error('Reaction failed', error);
-        // Optional: Revert UI state on error
       }
     });
   };
 
+  // --- CẬP NHẬT HÀM MỞ COMMENT SANG NAVIGATE ---
+  const handleOpenComment = () => {
+    requireAuth(() => {
+      // Điều hướng đến Route modal và truyền dữ liệu qua state
+      navigate(`/post/${post.postId || post.id}`, {
+        state: { post, author },
+      });
+    });
+  };
+
   return (
-    <div className='relative mb-10 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
+    <div className='relative mb-5 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
       {/* Header */}
       <div className='flex items-center space-x-3'>
         <Avatar src={author?.avatarURL} onClick={''} />
-
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
             <p className='font-semibold'>
@@ -96,18 +95,19 @@ export default function LandingPosts({ post, author }) {
             </button>
           </div>
           <p className='text-xs text-gray-400'>
-            {new Date(post.createdAt).toLocaleDateString()} {/* */}
+            {new Date(post.createdAt).toLocaleDateString()}
           </p>
         </div>
       </div>
-      {/* Content */}
-      <Content description={post.content} /> {/* */}
+
+      <Content description={post.content} />
       <div className='mt-3'>
-        <PostGallery images={post.imagesUrl} /> {/* */}
+        <PostGallery images={post.imagesUrl} />
       </div>
+
       {/* Actions */}
       <div className='relative mt-4 flex justify-around border-t pt-2'>
-        {/* REACTION BUTTON WITH POPOVER */}
+        {/* REACTION BUTTON */}
         <div
           className='relative flex flex-1'
           onMouseEnter={() => setShowEmojiPicker(true)}
@@ -133,7 +133,6 @@ export default function LandingPosts({ post, author }) {
             </span>
           </button>
 
-          {/* Emoji Picker Popover */}
           {showEmojiPicker && (
             <div className='animate-in fade-in slide-in-from-bottom-2 absolute bottom-full left-0 z-50 mb-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
               {allEmojis.map(emoji => (
@@ -153,9 +152,9 @@ export default function LandingPosts({ post, author }) {
           )}
         </div>
 
-        {/* Comment Button */}
+        {/* Comment Button - ĐÃ CẬP NHẬT ONCLICK */}
         <button
-          onClick={() => requireAuth(() => setIsModalOpen(true))}
+          onClick={handleOpenComment}
           className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
         >
           <IoChatbubbleEllipsesOutline size={20} />
@@ -168,12 +167,6 @@ export default function LandingPosts({ post, author }) {
           <span className='text-sm font-bold'>Share</span>
         </button>
       </div>
-      <CommentModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        post={post}
-        author={author}
-      />
     </div>
   );
 }

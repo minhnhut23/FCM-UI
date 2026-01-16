@@ -20,7 +20,13 @@ export const clubService = {
   cancelJoinRequest: async clubId => {
     // DELETE /api/clubs/{clubId}/members/cancel
     await del(`/clubs/${clubId}/members/requests/cancel`);
-    // API trả về 204 NO_CONTENT. Không cần trả về dữ liệu.
+    // API trả về 204 NO_CONTENT. Không cần trả v ề dữ liệu.
+  },
+  kickMember: async (memberId, clubId, reason) => {
+    const response = await put(
+      `/clubs/${clubId}/members/${memberId}/kick?reason=${encodeURIComponent(reason || 'No reason provided')}`
+    );
+    return response.data;
   },
   fetchClubMembers: async (clubId, page, size) => {
     // API của bạn: GET /clubs/{clubId}/members
@@ -98,7 +104,7 @@ export const clubService = {
       },
       timeout: 30000,
     });
-    return response.data;
+    return response;
   },
   fetchRoleDetail: async id => {
     const response = await get(`/clubs/clubroles/role/${id}`);
@@ -141,16 +147,140 @@ export const clubService = {
     }
   },
   requestLeave: async (clubId, reason) => {
-    const requestBody = {
-      reason: reason,
-    };
-    const response = await post(`/clubs/${clubId}/members/leave`, requestBody);
+    // Sử dụng Template Literal để đính kèm reason vào Query String
+    // Dùng encodeURIComponent để đảm bảo các ký tự đặc biệt (dấu cách, tiếng Việt) không làm lỗi URL
+    const response = await post(
+      `/clubs/${clubId}/members/leave?reason=${encodeURIComponent(reason || 'No reason provided')}`
+    );
     return response.data;
   },
   cancelLeaveRequest: async (clubId, requestId) => {
     const response = await post(
       `/clubs/${clubId}/members/leave-clubs/${requestId}`
     );
+    return response.data;
+  },
+  // ================= UPDATE CLUB REQUEST =================
+  updateClub: async (clubId, formData) => {
+    // POST /clubs/update/{clubId}
+    const response = await post(`/clubs/update/${clubId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data; // UpdateClubResponse
+  },
+
+  // Admin: get all update requests (paging + filter)
+  fetchAllUpdateClubRequests: async (options = {}) => {
+    const { page = 0, size = 10, status } = options;
+
+    const params = {
+      page,
+      size,
+      ...(status && { status }),
+    };
+
+    const response = await get(`/clubs/update`, { params });
+    return response.data;
+  },
+
+  // Admin / President: get requests by club
+  fetchUpdateRequestsByClub: async clubId => {
+    const response = await get(`/clubs/update/club/${clubId}`);
+    return response.data; // List<UpdateClubResponse>
+  },
+
+  // Get detail update request
+  fetchUpdateClubRequestDetail: async requestId => {
+    const response = await get(`/clubs/update/${requestId}`);
+    return response.data; // UpdateClubResponse
+  },
+
+  // Approve update request
+  approveUpdateClub: async requestId => {
+    await post(`/clubs/update/${requestId}/approve`);
+  },
+
+  // Reject update request
+  rejectUpdateClub: async (requestId, reason) => {
+    await post(`/clubs/update/${requestId}/reject`, null, {
+      params: { reason },
+    });
+  },
+
+  // Cancel update request (creator)
+  cancelUpdateClubRequest: async requestId => {
+    await post(`/clubs/update/${requestId}/cancel`);
+  },
+  checkIsPresident: async clubId => {
+    // Thêm .data để chỉ lấy giá trị boolean trả về từ Controller
+    const response = await get(`/clubs/${clubId}/members/permission/president`);
+    return response.data;
+  },
+
+  checkIsManager: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/permission/manager`);
+    return response.data;
+  },
+  //==================== MEMBER ROLE REQUEST =================
+
+  // 1. Create Member Update Request
+  createMemberUpdateRequest: async (clubId, formData) => {
+    const response = await post(`/update-members/clubs/${clubId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data; // Trả về CreateMemberUpdateResponse
+  },
+  // 2. GET ALL (For Management Tab)
+  // Supports filtering by PENDING, APPROVED, REJECTED
+  getAllRequests: async (options = {}) => {
+    const { page = 0, size = 10, status } = options;
+
+    const params = {
+      page,
+      size,
+      ...(status && { status }),
+    };
+    const response = await get('/update-members', { params });
+    return response.data;
+  },
+
+  // 3. GET DETAIL
+  getRequestById: async requestId => {
+    const response = await get(`/update-members/${requestId}`);
+    return response.data;
+  },
+
+  // 4. APPROVE
+  approveRequest: async requestId => {
+    const response = await post(`/update-members/${requestId}/approve`);
+    return response.data;
+  },
+
+  // 5. REJECT (Using @RequestBody RejectRequest)
+  rejectRequest: async (requestId, reason) => {
+    // Matches @RequestBody RejectRequest body { reason: '...' }
+    const response = await post(`/update-members/${requestId}/reject`, {
+      reason: reason,
+    });
+    return response.data;
+  },
+
+  // 6. UPDATE (Using @RequestBody UpdateMembersRequestDTO)
+  // Note: Only if your Backend @PutMapping expects JSON, not FormData
+  updatePendingRequest: async (requestId, updateData) => {
+    const response = await put(`/update-members/${requestId}`, updateData);
+    return response.data;
+  },
+  // 7. Lấy danh sách Manager của CLB (Dùng cho ô tìm kiếm)
+  getManagerMembers: async clubId => {
+    const response = await get(`/clubs/${clubId}/members/managers`);
+
     return response.data;
   },
 };

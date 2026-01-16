@@ -29,7 +29,7 @@ export default function EditProfile() {
   // Hiển thị trạng thái tải hoặc lỗi
 
   if (isLoading) {
-    return <div className='p-5 text-center'>Đang tải Profile...</div>;
+    return <div className='p-5 text-center'>Loading Profile...</div>;
   }
 
   if (error) {

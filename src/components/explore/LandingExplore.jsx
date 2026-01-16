@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { clubService } from '../../services/clubService';
-import Content from '../common/Frame/AttachedItem/Content';
+import ExpandableText from '../common/Frame/AttachedItem/ExpandableText';
 import ListAvatar from '../gallery/ListAvatar';
 
 export default function LandingExplore({ club, onClubClick }) {
@@ -52,8 +52,7 @@ export default function LandingExplore({ club, onClubClick }) {
       setIsJoining(false);
     }
   };
-  // Logic hiển thị nút hành động Tham gia/Hủy/Thành viên
-
+  // Hàm tạo nút hành động dựa trên trạng thái tham gia
   const getActionButton = () => {
     // Logic này dựa trên joinStatus (state) đã đúng
     let text, bgColor, hoverColor, key;
@@ -127,25 +126,20 @@ export default function LandingExplore({ club, onClubClick }) {
                       <p className='mr-2 truncate text-xl leading-snug font-bold text-gray-900 transition hover:text-blue-600'>
                         {name}
                       </p>
-
-                      {/* NÚT FOLLOW ĐẶT NGANG HÀNG VỚI TÊN CLB */}
-                      <button className='flex-shrink-0 px-1 py-1 text-sm font-medium text-blue-600 underline transition hover:text-blue-700'>
-                        Follow
-                      </button>
                     </div>
 
                     <div className='flex items-center'>
                       <ListAvatar clubId={clubId} />
                       {/* Số lượng thành viên */}
                       <span className='mt-0.5 text-sm text-gray-500'>
-                        {numberOfMember || 0} thành viên
+                        {numberOfMember || 0} members
                       </span>
                     </div>
                   </div>
                 </div>
                 {/* Nội dung Giới thiệu */}
                 <div className='mt-2'>
-                  <Content description={introduction} />
+                  <ExpandableText text={club.introduction} maxLines={2} />
                 </div>
               </div>
             </div>
