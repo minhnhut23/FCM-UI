@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import PaginationComponent from '../../../components/common/Frame/AttachedItem/PaginationComponent';
 import MemberPlate from '../../../components/management/Club/MemberList/MemberPlate';
 import { useClubPermission } from '../../../hooks/useClubPermission'; // Sử dụng Hook của bạn
@@ -82,7 +83,30 @@ export default function ClubMember() {
     fetchAllData();
     setTimeout(() => setSuccessMessage(''), 4000);
   };
+  // Logic: President bấm kick member
+  const handleKickMember = async (memberId, reason) => {
+    try {
+      // Gọi thẳng service, không bọc lót dư thừa
+      await clubService.kickMember(memberId, id, reason);
+      handleActionSuccess('Member has been kicked!');
+    } catch (error) {
+      // Chỉ bắt lỗi ở đây để hiện thông báo Backend trả về
+      const serverMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        'Something went wrong';
 
+      Swal.fire({
+        title: 'Action Failed',
+        text: serverMessage,
+        icon: 'error',
+        confirmButtonColor: '#ef4444',
+      });
+
+      // Re-throw để MemberPlate tắt trạng thái 'isSubmitting'
+      throw error;
+    }
+  };
   if (permLoading)
     return (
       <div className='p-20 text-center text-sm text-gray-400 italic'>
@@ -129,12 +153,14 @@ export default function ClubMember() {
           <MemberPlate
             key={student.id}
             student={student}
-            // LOGIC: Chỉ President mới truyền hàm handleRequestChangeRole
+            // LOGIC: Chỉ President mới có quyền thực hiện
             onChangePosition={
               isPresident ? () => handleRequestChangeRole(student) : null
             }
             onKickOut={
-              isPresident ? () => handleActionSuccess('Member removed!') : null
+              isPresident
+                ? reason => handleKickMember(student.id, reason)
+                : null
             }
           />
         ))}

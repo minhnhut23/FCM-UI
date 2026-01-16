@@ -78,7 +78,7 @@ export default function RequestItem({
               onClick={() => setShowReasonModal(true)}
               className='mt-1 flex items-center text-[11px] font-medium text-blue-500 hover:text-blue-700'
             >
-              <IoInformationCircleOutline className='mr-1' /> Xem lý do rời
+              <IoInformationCircleOutline className='mr-1' /> View Reason
             </button>
           )}
         </div>

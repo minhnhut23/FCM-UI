@@ -45,7 +45,7 @@ export default function EventManage() {
         size: 10,
         status: status,
       });
-      let content = response.content || [];
+      let content = response?.content || [];
 
       // Lọc lại theo tab (cứu UI dù backend lỗi)
       if (status) {

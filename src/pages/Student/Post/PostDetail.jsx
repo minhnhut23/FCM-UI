@@ -1,6 +1,7 @@
 import { MoreHorizontal, Send, Smile } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import PostGallery from '../../../components/gallery/PostGallery';
 
 // Mock data
 const mockPost = {
@@ -124,13 +125,8 @@ export default function PostDetail() {
         {/* Post Image */}
         {post.image && (
           <div className='px-4 pb-4'>
-            <div className='overflow-hidden rounded-lg bg-gray-200'>
-              <img
-                src={post.image}
-                alt='Post'
-                className='h-48 w-full object-cover sm:h-64'
-              />
-            </div>
+            {/* Truyền mảng ảnh vào PostGallery để đồng nhất giao diện */}
+            <PostGallery images={[post.image]} />
           </div>
         )}
 

@@ -50,7 +50,7 @@ export default function RequestList({ clubId, type }) {
         ))
       ) : (
         <div className='p-4 text-center text-gray-400 italic'>
-          Không có yêu cầu nào hiện tại.
+          No request found.
         </div>
       )}
     </div>

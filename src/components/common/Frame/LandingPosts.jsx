@@ -17,7 +17,6 @@ import Content from './AttachedItem/Content';
 import Avatar from './Avatar';
 
 export default function LandingPosts({ post, author }) {
-  // --- BỎ STATE isModalOpen ---
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [userReaction, setUserReaction] = useState(null);
   const { login } = useAuth();
@@ -79,7 +78,7 @@ export default function LandingPosts({ post, author }) {
   };
 
   return (
-    <div className='relative mb-10 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
+    <div className='relative mb-5 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
       {/* Header */}
       <div className='flex items-center space-x-3'>
         <Avatar src={author?.avatarURL} onClick={''} />
