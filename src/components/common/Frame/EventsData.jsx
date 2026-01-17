@@ -43,7 +43,7 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
   }, [fetchData]);
 
   return (
-    <div className='p-1'>
+    <div className='mt-5 p-1'>
       {isLoading && (
         <div className='py-12 text-center text-lg font-medium text-gray-500'>
           <div className='animate-pulse'>Loading data...</div>

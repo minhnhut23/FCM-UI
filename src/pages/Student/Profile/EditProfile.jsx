@@ -16,7 +16,7 @@ export default function EditProfile() {
       console.log(data);
     } catch (err) {
       console.error('Lỗi khi tải Profile:', err);
-      setError('Không thể tải thông tin profile.');
+      setError('Can not load profile.');
       setProfileData(null);
     } finally {
       setIsLoading(false);
@@ -33,12 +33,10 @@ export default function EditProfile() {
   }
 
   if (error) {
-    return <div className='p-5 text-center text-red-500'>Lỗi: {error}</div>;
+    return <div className='p-5 text-center text-red-500'>Error: {error}</div>;
   } // Kiểm tra dữ liệu an toàn trước khi destructure
   if (!profileData) {
-    return (
-      <div className='p-5 text-center'>Không tìm thấy dữ liệu profile.</div>
-    );
+    return <div className='p-5 text-center'>Not found profile.</div>;
   }
 
   return (

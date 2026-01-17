@@ -1,6 +1,5 @@
 import { FaUser } from 'react-icons/fa';
 import { IoPencilSharp } from 'react-icons/io5';
-import { Link } from 'react-router';
 import Content from '../common/Frame/AttachedItem/Content';
 
 export default function Profile({
@@ -11,21 +10,26 @@ export default function Profile({
   email,
   introduction,
   onEditClick,
+  isOwnProfile,
 }) {
   return (
     <div className='bg-white p-4'>
       <div className='mb-4 flex items-center justify-between'>
-        {' '}
-        <h1 className='mb-3 text-lg font-semibold'>My Profile</h1>
-        <div>
-          <Link
-            to='/profile/edit'
-            className='flex items-center gap-1 text-orange-500 hover:text-orange-700'
-            onClick={onEditClick}
-          >
-            <IoPencilSharp size={23} /> Edit
-          </Link>
-        </div>
+        <h1 className='mb-3 text-lg font-semibold'>
+          {isOwnProfile ? 'My Profile' : 'User Profile'}
+        </h1>
+
+        {/* CHỈ HIỂN THỊ NÚT EDIT NẾU LÀ CHÍNH CHỦ */}
+        {isOwnProfile && (
+          <div>
+            <button
+              onClick={onEditClick}
+              className='flex items-center gap-1 font-medium text-orange-500 hover:text-orange-700'
+            >
+              <IoPencilSharp size={23} /> Edit
+            </button>
+          </div>
+        )}
       </div>
 
       <div className='flex items-start gap-3'>
