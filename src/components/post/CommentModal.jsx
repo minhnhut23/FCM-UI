@@ -202,14 +202,14 @@ export default function CommentModal() {
                     type='submit'
                     className='text-blue-600 hover:underline'
                   >
-                    Lưu
+                    Save
                   </button>
                   <button
                     type='button'
                     onClick={() => setEditingCommentId(null)}
                     className='text-gray-500 hover:underline'
                   >
-                    Hủy
+                    Cancel
                   </button>
                 </div>
               </form>
@@ -305,7 +305,7 @@ export default function CommentModal() {
                     type='submit'
                     className='text-blue-600 hover:underline'
                   >
-                    Gửi
+                    Send
                   </button>
                   <button
                     type='button'
@@ -315,7 +315,7 @@ export default function CommentModal() {
                     }}
                     className='text-gray-500 hover:underline'
                   >
-                    Hủy
+                    Cancel
                   </button>
                 </div>
               </div>
@@ -341,9 +341,7 @@ export default function CommentModal() {
         {/* Header */}
         <div className='relative border-b px-6 py-4 text-center'>
           <h3 className='text-lg font-bold'>
-            {authorData?.name
-              ? `Bài viết của ${authorData.name}`
-              : 'Chi tiết bài viết'}
+            {authorData?.name ? `${authorData.name}'s Post` : 'Post Detail'}
           </h3>
           <button
             onClick={handleClose}
@@ -379,32 +377,29 @@ export default function CommentModal() {
 
               <div className='mt-4 flex justify-around border-t pt-2'>
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
-                  <IoHappyOutline size={20} /> <span>Thích</span>
+                  <IoHappyOutline size={20} /> <span>React</span>
                 </button>
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg bg-blue-50/50 py-2 text-sm font-semibold text-blue-600'>
-                  <IoChatbubbleEllipsesOutline size={20} />{' '}
-                  <span>Bình luận</span>
+                  <IoChatbubbleEllipsesOutline size={20} /> <span>Comment</span>
                 </button>
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
-                  <IoShareSocialOutline size={20} /> <span>Chia sẻ</span>
+                  <IoShareSocialOutline size={20} /> <span>Share</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className='py-10 text-center text-sm text-gray-400'>
-              Không tìm thấy bài viết.
+              Post not found!
             </div>
           )}
 
           {/* Comments List */}
           <div className='space-y-1'>
             <h4 className='px-1 pt-2 text-[13px] font-semibold text-gray-500'>
-              Bình luận
+              Comment
             </h4>
             {loading && comments.length === 0 ? (
-              <div className='py-10 text-center text-sm italic'>
-                Đang tải bình luận...
-              </div>
+              <div className='py-10 text-center text-sm italic'>Loading...</div>
             ) : (
               comments.map(cmt => renderComment(cmt))
             )}
@@ -426,7 +421,7 @@ export default function CommentModal() {
             <div className='relative flex-1'>
               <input
                 className='w-full rounded-full bg-gray-100 px-5 py-2.5 pr-12 text-sm outline-none focus:ring-1 focus:ring-blue-500'
-                placeholder='Viết bình luận...'
+                placeholder='Write Comment...'
                 value={commentText}
                 onChange={e => setCommentText(e.target.value)}
                 disabled={isSubmitting}
