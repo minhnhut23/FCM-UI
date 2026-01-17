@@ -162,7 +162,7 @@ export default function AdminEventDetail() {
             <IoChatbubbles className='h-5 w-5' />
             <span>Attendance</span>
           </button>
-          {/* <button
+          <button
             onClick={() =>
               navigate(`/management/event/feedback-list/${event.id}`)
             }
@@ -170,7 +170,7 @@ export default function AdminEventDetail() {
           >
             <IoChatbubbles className='h-5 w-5' />
             <span>Feedbacks</span>
-          </button> */}
+          </button>
         </div>
       </div>
 
