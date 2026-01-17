@@ -21,7 +21,7 @@ export default function FundBankInfoEdit() {
   };
 
   const handleSave = () => {
-    // TODO: Gọi API fundService. updateBankInfo(clubId, formData)
+    // TODO: Call API fundService.updateBankInfo(clubId, formData)
     console.log('Saving bank info:', formData);
   };
 
@@ -36,63 +36,63 @@ export default function FundBankInfoEdit() {
 
       {/* Title */}
       <h1 className='mb-6 text-xl font-semibold text-gray-800'>
-        Thông tin chuyển khoản quỹ &lt;Tên CLB&gt;
+        Fund Transfer Information for &lt;Club Name&gt;
       </h1>
 
       {/* Main Content */}
       <div className='flex flex-col gap-8 lg:flex-row lg:items-start'>
         {/* Left: Form */}
         <div className='max-w-md flex-1 space-y-4'>
-          {/* Ngân hàng */}
+          {/* Bank Name */}
           <div>
             <label className='mb-1 block text-sm text-gray-600'>
-              Ngân hàng
+              Bank Name
             </label>
             <input
               type='text'
-              placeholder='Nhập tên ngân hàng'
+              placeholder='Enter bank name'
               value={formData.bankName}
               onChange={handleChange('bankName')}
               className='w-full rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-300'
             />
           </div>
 
-          {/* Số tài khoản thụ hưởng */}
+          {/* Account Number */}
           <div>
             <label className='mb-1 block text-sm text-gray-600'>
-              Số tài khoản thụ hưởng
+              Account Number
             </label>
             <input
               type='text'
-              placeholder='Nhập số tài khoản'
+              placeholder='Enter account number'
               value={formData.accountNumber}
               onChange={handleChange('accountNumber')}
               className='w-full rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-300'
             />
           </div>
 
-          {/* Tên chủ tài khoản */}
+          {/* Account Holder Name */}
           <div>
             <label className='mb-1 block text-sm text-gray-600'>
-              Tên chủ tài khoản
+              Account Holder Name
             </label>
             <input
               type='text'
-              placeholder='Nhập tên chủ tài khoản'
+              placeholder='Enter account holder name'
               value={formData.accountName}
               onChange={handleChange('accountName')}
               className='w-full rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-300'
             />
           </div>
 
-          {/* Số tiền chuyển khoản */}
+          {/* Transfer Amount */}
           <div>
             <label className='mb-1 block text-sm text-gray-600'>
-              Số tiền chuyển khoản
+              Transfer Amount
             </label>
             <input
               type='text'
-              placeholder='Nhập số tiền'
+              placeholder='Enter amount'
               value={formData.amount}
               onChange={handleChange('amount')}
               className='w-full rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-300'
@@ -105,7 +105,7 @@ export default function FundBankInfoEdit() {
               onClick={handleSave}
               className='rounded-full border border-gray-300 px-8 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50'
             >
-              Lưu
+              Save
             </button>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function FundBankInfoEdit() {
             <p className='text-center text-sm text-gray-400'>
               QR Code
               <br />
-              sẽ hiển thị ở đây
+              will be displayed here
             </p>
           </div>
         </div>
