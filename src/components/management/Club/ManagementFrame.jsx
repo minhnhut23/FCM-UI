@@ -1,3 +1,6 @@
+import { Plus } from 'lucide-react';
+import { Link } from 'react-router';
+
 export default function ManagementFrame({
   title,
   placeholder,
@@ -12,11 +15,13 @@ export default function ManagementFrame({
       {/* Title + Extra Button */}
       <div className='mb-3 flex items-center justify-between'>
         <h2 className='text-lg font-semibold'>{title}</h2>
-        {extraButton && (
-          <button className='rounded-lg bg-gray-200 px-3 py-1 text-sm'>
-            {extraButton}
-          </button>
-        )}
+        <Link
+          to={`/management/form/createevt`}
+          className='ml-2 inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg sm:mb-0'
+        >
+          <Plus className='mr-1 h-4 w-4' />
+          New Event
+        </Link>
       </div>
 
       {/* Search */}

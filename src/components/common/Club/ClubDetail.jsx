@@ -223,11 +223,16 @@ export default function ClubDetail({ club }) {
   // === 6. PHẦN RENDER JSX ĐÃ CẬP NHẬT TRẠNG THÁI LEAVE_PENDING ===
   return (
     <div className='mb-4 px-1'>
-      <img
-        src={backgroundUrl}
-        alt='Media'
-        className='h-60 w-full rounded-t-lg object-cover'
-      />
+      {backgroundUrl ? (
+        <img
+          src={backgroundUrl}
+          alt='Media'
+          className='h-60 w-full rounded-t-lg object-cover'
+        />
+      ) : (
+        <div className='mb-2 h-60 w-full rounded-t-lg bg-gray-200' />
+      )}
+
       <div className='relative rounded-b-lg px-6 py-3 shadow-md'>
         {/* Header */}
         <div className='absolute -top-8 left-6'>

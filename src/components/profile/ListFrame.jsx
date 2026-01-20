@@ -71,7 +71,7 @@ export default function ListFrame({ list, data = [], isLoading }) {
             })
           ) : (
             <p className='py-8 text-sm text-slate-400 italic'>
-              Không có dữ liệu trong danh sách này.
+              There is no data in this list.
             </p>
           )}
         </div>

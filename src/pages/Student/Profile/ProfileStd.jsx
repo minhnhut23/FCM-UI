@@ -69,7 +69,8 @@ export default function ProfileStd() {
         isOwnProfile={!id}
         onEditClick={!id ? handleEditClick : null}
       ></Profile>
-      {!id && <LandingList />}
+
+      <LandingList />
     </div>
   );
 }

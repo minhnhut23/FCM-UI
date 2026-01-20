@@ -7,7 +7,7 @@ export const useClubPermission = clubId => {
     isManager: false,
     loading: true,
   });
-
+  console.log('Checking permissions for clubId:', clubId);
   useEffect(() => {
     const fetchPermissions = async () => {
       if (!clubId) return;
