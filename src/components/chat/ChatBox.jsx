@@ -255,10 +255,13 @@ export default function ChatBox() {
                 messages={
                   activeMessages[id]?.map(m => ({
                     content: m.message || m.content,
+                    senderId: m.senderId,
                     isMe:
                       currentUser &&
                       String(m.senderId) === String(currentUser.id),
-                    senderName: userCache[m.senderId]?.name || '...',
+                    senderName:
+                      userCache[m.senderId]?.nickname ||
+                      userCache[m.senderId]?.name,
                     senderAvatar:
                       userCache[m.senderId]?.avatar ||
                       userCache[m.senderId]?.imageUrl,

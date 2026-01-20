@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoAttach, IoClose, IoPerson, IoRemove } from 'react-icons/io5';
+import { useNavigate } from 'react-router';
 import { chatService } from '../../services/conversationService';
+import Avatar from '../common/Frame/Avatar';
 import ChatImage from './ChatImage';
 
 export default function ChatDetail({
@@ -15,7 +17,8 @@ export default function ChatDetail({
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const isFirstLoad = useRef(true);
-
+  const navigate = useNavigate();
+  console.log(messages);
   useEffect(() => {
     // Cuộn xuống cuối
     if (messages.length > 0) {
@@ -106,14 +109,10 @@ export default function ChatDetail({
                   <div className='w-8 flex-shrink-0'>
                     {isFirstInGroup && (
                       <div className='flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white bg-gray-200 shadow-sm'>
-                        {msg.senderAvatar ? (
-                          <img
-                            src={msg.senderAvatar}
-                            className='h-full w-full object-cover'
-                          />
-                        ) : (
-                          <IoPerson className='mt-1 h-7 w-7 translate-y-1 text-gray-600' />
-                        )}
+                        <Avatar
+                          src={msg?.senderAvatar}
+                          onClick={() => navigate(`/profile/${msg?.senderId}`)}
+                        />
                       </div>
                     )}
                   </div>
