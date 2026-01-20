@@ -180,7 +180,10 @@ export default function CommentModal() {
         className={`flex ${isReply ? 'mt-3 ml-11' : 'mt-5'} items-start`}
       >
         <div className='flex-shrink-0'>
-          <Avatar src={cmt.user?.avatarURL} onClick={() => {}} />
+          <Avatar
+            src={cmt.user?.avatarURL}
+            onClick={() => navigate(`/profile/${cmt.user?.id}`)}
+          />
         </div>
 
         <div className='ml-3 min-w-0 flex-1'>
@@ -360,7 +363,10 @@ export default function CommentModal() {
           ) : postData ? (
             <div className='mb-2 border-b py-4'>
               <div className='mb-3 flex items-start space-x-3'>
-                <Avatar src={authorData?.avatarURL} onClick={() => {}} />
+                <Avatar
+                  src={authorData?.avatarURL}
+                  onClick={() => navigate(`/profile/${authorData.id}`)}
+                />
                 <div className='flex-1'>
                   <p className='text-sm font-bold text-gray-900'>
                     {authorData?.name || 'User'}
@@ -392,7 +398,6 @@ export default function CommentModal() {
               Post not found!
             </div>
           )}
-
           {/* Comments List */}
           <div className='space-y-1'>
             <h4 className='px-1 pt-2 text-[13px] font-semibold text-gray-500'>
