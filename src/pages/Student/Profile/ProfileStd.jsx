@@ -36,7 +36,7 @@ export default function ProfileStd() {
   }, [id]);
   useEffect(() => {
     fetchProfile();
-  }, []); // Chỉ chạy một lần khi component mount
+  }, [id, fetchProfile]); // Chỉ chạy một lần khi component mount
   // Hiển thị trạng thái tải hoặc lỗi
 
   if (isLoading) {
