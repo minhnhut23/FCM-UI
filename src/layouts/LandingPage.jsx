@@ -23,7 +23,7 @@ export default function LandingPage() {
           <LandingNavbar isScrolling={false} />
         </div>
         {/* Content + Sidebar phải */}
-        <div className='grid flex-1 grid-cols-[1fr_320px] gap-2'>
+        <div className='block flex-1 grid-cols-[1fr_320px] gap-2 xl:grid'>
           {/* Content chính (Main) */}
           {/* Nền trắng, border nhẹ, tạo khối rõ ràng */}
           <main className='rounded-xl'>
