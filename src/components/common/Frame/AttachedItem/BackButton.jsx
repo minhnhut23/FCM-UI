@@ -6,9 +6,9 @@ export default function BackButton() {
   return (
     <button
       onClick={() => navigate(-1)}
-      className='flex items-center text-base font-medium text-blue-600 hover:text-blue-800'
+      className='flex items-center gap-2 rounded-xl py-1 text-sm text-gray-700 transition-transform hover:scale-105'
     >
-      <IoChevronBack className='mr-1 h-5 w-5' />
+      <IoChevronBack className='h-4 w-4 text-gray-500' />
       Back
     </button>
   );

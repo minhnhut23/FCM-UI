@@ -76,10 +76,7 @@ export const fundService = {
   },
 
   // 8. Cập nhật thông tin ngân hàng của thủ quỹ
-  /**
-   * PUT /clubs/{clubId}/fund/bank-info
-   * @param {{bank: string, accountName: string, accountNumber: string, money: number}} bankData
-   */
+
   updateBankInfo: async (clubId, bankData) => {
     const response = await put(`/clubs/${clubId}/fund/bank-info`, bankData);
     return response.data;
