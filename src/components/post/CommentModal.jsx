@@ -359,13 +359,13 @@ export default function CommentModal() {
                             setActiveMenuId(null);
                           }}
                         >
-                          <IoPencilOutline className='mr-2' size={14} /> Sửa
+                          <IoPencilOutline className='mr-2' size={14} /> Edit
                         </button>
                         <button
                           className='flex w-full items-center rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50'
                           onClick={() => handleDeleteComment(cmt.commentId)}
                         >
-                          <IoTrashOutline className='mr-2' size={14} /> Xóa
+                          <IoTrashOutline className='mr-2' size={14} /> Delete
                         </button>
                       </div>
                     )}

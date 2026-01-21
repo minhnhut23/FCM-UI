@@ -45,7 +45,7 @@ export default function PostListRenderer() {
 
       if (isSubscribed) setCombinedData(mergedData);
     } catch (err) {
-      if (isSubscribed) setError('Không thể tải bài đăng.');
+      if (isSubscribed) setError('Can not load posts.');
     } finally {
       if (isSubscribed) setLoading(false);
     }
@@ -72,15 +72,28 @@ export default function PostListRenderer() {
   }, []);
   // Hàm xử lý khi tạo post thành công
   const handlePostCreated = newPostFromServer => {
-    // TẠO OBJECT POST HOÀN CHỈNH ĐỂ HIỂN THỊ NGAY
     const optimisticPost = {
       ...newPostFromServer,
-      author: currentUser, // Gắn chính bạn làm author
+      author: currentUser,
       createdAt: newPostFromServer.createdAt || new Date().toISOString(),
     };
-
-    // Đẩy lên đầu danh sách
+    // đưa lên đầu trang
     setCombinedData(prev => [optimisticPost, ...prev]);
+  };
+  // PostListRenderer.js
+  const handlePostUpdated = updatedPostFromServer => {
+    setCombinedData(prev =>
+      prev.map(post =>
+        post.postId === updatedPostFromServer.postId
+          ? { ...post, ...updatedPostFromServer, author: post.author }
+          : post
+      )
+    );
+  };
+  const handlePostDeleted = deletedPostId => {
+    setCombinedData(prev => {
+      return prev.filter(post => post.postId !== deletedPostId);
+    });
   };
   if (loading) return <div className='p-4 text-center'>Loading...</div>;
   if (error) return <div className='p-4 text-center text-red-500'>{error}</div>;
@@ -91,7 +104,13 @@ export default function PostListRenderer() {
       <QuickPostCreator onPostCreated={handlePostCreated} />
 
       {combinedData.map((item, index) => (
-        <LandingPosts key={item.id || index} post={item} author={item.author} />
+        <LandingPosts
+          key={item.postId || index}
+          post={item}
+          author={item.author}
+          onPostDeleted={handlePostDeleted} // Thêm callback này
+          onPostUpdated={handlePostUpdated}
+        />
       ))}
     </div>
   );
