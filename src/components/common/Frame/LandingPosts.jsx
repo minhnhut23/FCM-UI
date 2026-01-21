@@ -5,37 +5,54 @@ import {
   IoHappyOutline,
   IoShareSocialOutline,
 } from 'react-icons/io5';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../../hooks/useAuth';
 import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import { useEmojis } from '../../../providers/EmojiProvider';
 import { postService } from '../../../services/postService';
 import PostGallery from '../../gallery/PostGallery';
-// Xóa import CommentModal nếu không dùng ở đây nữa
-import { useNavigate } from 'react-router'; // Đảm bảo đã import navigate
 import Content from './AttachedItem/Content';
 import Avatar from './Avatar';
 
 export default function LandingPosts({ post, author }) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [userReaction, setUserReaction] = useState(null);
+  // Sử dụng dữ liệu reactions từ props post (do BE vừa cập nhật) làm state ban đầu
+  const [postInteractions, setPostInteractions] = useState(
+    post.reactions || []
+  );
+
   const { login } = useAuth();
   const navigate = useNavigate();
-
   const allEmojis = useEmojis();
-  const { isAuthenticated, user: currentUser } = useAuthGuard([], false);
+  const { isAuthenticated, user } = useAuthGuard([], false);
+  const currentUser = useSelector(state => state['auth']?.user);
 
+  // 1. Đồng bộ hóa userReaction khi currentUser hoặc danh sách tương tác thay đổi
   useEffect(() => {
-    if (post.interactions && currentUser && allEmojis.length > 0) {
-      const found = post.interactions.find(
-        inter => inter.userId === currentUser.id
-      );
+    console.log('Check currentUser in Landing:', currentUser);
+
+    if (currentUser && postInteractions.length > 0 && allEmojis.length > 0) {
+      const found = postInteractions.find(inter => {
+        // Ép kiểu về String và kiểm tra tồn tại của ID
+        const interId = String(inter.userId || inter.id).toLowerCase();
+        const currentId = String(
+          currentUser.id || currentUser.userId
+        ).toLowerCase();
+        return interId === currentId;
+      });
+
       if (found) {
         const detail = allEmojis.find(e => e.id === found.emojiId);
         setUserReaction(detail || null);
       }
     }
-  }, [post.interactions, currentUser, allEmojis]);
+  }, [postInteractions, currentUser, allEmojis]);
+
+  console.log('Current User ID:', currentUser?.id);
+  console.log('Interactions List:', postInteractions);
 
   const requireAuth = callback => {
     if (!isAuthenticated) {
@@ -55,27 +72,57 @@ export default function LandingPosts({ post, author }) {
   };
 
   const handleReact = async emoji => {
+    const previousReaction = userReaction;
+    const previousInteractions = postInteractions;
+
     requireAuth(async () => {
       try {
-        const isRemoving = userReaction?.id === emoji.id;
+        const isRemoving = previousReaction?.id === emoji.id;
+
+        // Optimistic UI: Cập nhật state local ngay lập tức
         setUserReaction(isRemoving ? null : emoji);
+
+        if (isRemoving) {
+          setPostInteractions(prev =>
+            prev.filter(i => String(i.userId) !== String(currentUser.id))
+          );
+        } else {
+          const newInteraction = { userId: currentUser.id, emojiId: emoji.id };
+          // Nếu đã có reaction cũ thì thay thế, chưa có thì thêm mới
+          setPostInteractions(prev => {
+            const filtered = prev.filter(
+              i => String(i.userId) !== String(currentUser.id)
+            );
+            return [...filtered, newInteraction];
+          });
+        }
+
         setShowEmojiPicker(false);
-        await postService.reactPost(post.id, { emojiId: emoji.id });
+
+        // Gọi API cập nhật lên server
+        await postService.updateReactPost(post.postId, { emojiId: emoji.id });
       } catch (error) {
         console.error('Reaction failed', error);
+        // Rollback nếu API lỗi
+        setUserReaction(previousReaction);
+        setPostInteractions(previousInteractions);
       }
     });
   };
 
-  // --- CẬP NHẬT HÀM MỞ COMMENT SANG NAVIGATE ---
   const handleOpenComment = () => {
     requireAuth(() => {
-      // Điều hướng đến Route modal và truyền dữ liệu qua state
-      navigate(`/post/${post.postId || post.id}`, {
+      navigate(`/post/${post.postId}`, {
         state: { post, author },
       });
     });
   };
+
+  // Tính toán icon hiển thị (Lấy ra 3 loại emoji khác nhau đầu tiên)
+  const uniqueEmojiIds = [...new Set(postInteractions.map(r => r.emojiId))];
+  const displayEmojis = allEmojis
+    .filter(e => uniqueEmojiIds.includes(e.id))
+    .slice(0, 3);
 
   return (
     <div className='relative mb-5 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
@@ -88,7 +135,7 @@ export default function LandingPosts({ post, author }) {
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
             <p
-              className='hover: cursor-pointer font-semibold'
+              className='cursor-pointer font-semibold hover:underline'
               onClick={() => navigate(`/profile/${post.userId}`)}
             >
               {author?.name || 'System User'}
@@ -111,9 +158,35 @@ export default function LandingPosts({ post, author }) {
         <PostGallery images={post.imagesUrl} />
       </div>
 
+      {/* HIỂN THỊ SỐ LƯỢNG */}
+      <div className='mt-4 flex items-center justify-between px-1 text-[13px] text-gray-500'>
+        <div className='flex h-5 items-center space-x-1.5'>
+          {postInteractions.length > 0 && (
+            <>
+              <div className='flex -space-x-1'>
+                {displayEmojis.map(emoji => (
+                  <img
+                    key={emoji.id}
+                    src={emoji.icon}
+                    className='h-4 w-4 rounded-full border border-white bg-white'
+                    alt=''
+                  />
+                ))}
+              </div>
+              <span className='font-medium'>
+                {userReaction
+                  ? postInteractions.length === 1
+                    ? 'You'
+                    : `You and ${postInteractions.length - 1} others`
+                  : postInteractions.length}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
       {/* Actions */}
-      <div className='relative mt-4 flex justify-around border-t pt-2'>
-        {/* REACTION BUTTON */}
+      <div className='relative mt-2 flex justify-around border-t pt-2'>
         <div
           className='relative flex flex-1'
           onMouseEnter={() => setShowEmojiPicker(true)}
@@ -123,13 +196,15 @@ export default function LandingPosts({ post, author }) {
             onClick={() =>
               !userReaction && allEmojis.length > 0 && handleReact(allEmojis[0])
             }
-            className={`flex w-full items-center justify-center space-x-2 rounded-lg py-2 transition hover:bg-gray-50 ${userReaction ? 'text-blue-600' : 'text-gray-600'}`}
+            className={`flex w-full items-center justify-center space-x-2 rounded-lg py-2 transition hover:bg-gray-50 ${
+              userReaction ? 'text-blue-600' : 'text-gray-600'
+            }`}
           >
             {userReaction ? (
               <img
                 src={userReaction.icon}
                 alt=''
-                className='h-6 w-6 object-contain'
+                className='animate-in zoom-in h-6 w-6 object-contain duration-200'
               />
             ) : (
               <IoHappyOutline size={20} />
@@ -158,7 +233,6 @@ export default function LandingPosts({ post, author }) {
           )}
         </div>
 
-        {/* Comment Button - ĐÃ CẬP NHẬT ONCLICK */}
         <button
           onClick={handleOpenComment}
           className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
@@ -167,7 +241,6 @@ export default function LandingPosts({ post, author }) {
           <span className='text-sm font-bold'>Comment</span>
         </button>
 
-        {/* Share Button */}
         <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'>
           <IoShareSocialOutline size={20} />
           <span className='text-sm font-bold'>Share</span>

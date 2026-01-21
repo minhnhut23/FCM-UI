@@ -13,6 +13,9 @@ import {
 } from 'react-icons/io5';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import Swal from 'sweetalert2';
+import { useAuthGuard } from '../../hooks/useAuthGuard';
+import { useEmojis } from '../../providers/EmojiProvider';
 import { postService } from '../../services/postService';
 import { userService } from '../../services/userService';
 import { formatTimeAgo } from '../../utils/formatTimeAgo';
@@ -46,6 +49,22 @@ export default function CommentModal() {
   const [postData, setPostData] = useState(location.state?.post || null);
   const [authorData, setAuthorData] = useState(location.state?.author || null);
   const [isFetchingPost, setIsFetchingPost] = useState(false);
+
+  // States cho reaction
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [userReaction, setUserReaction] = useState(null);
+  const allEmojis = useEmojis();
+  const { isAuthenticated, login } = useAuthGuard([], false);
+
+  const [reactions, setReactions] = useState([]);
+
+  const uniqueEmojiIds = [...new Set((reactions || []).map(r => r.emojiId))];
+  const displayEmojis = allEmojis
+    .filter(e => uniqueEmojiIds.includes(e.id))
+    .slice(0, 3);
+  const totalComments =
+    comments.length +
+    comments.reduce((acc, cmt) => acc + (cmt.replies?.length || 0), 0);
 
   // --- FETCH LOGIC ---
   const fetchPostDetails = useCallback(async () => {
@@ -109,6 +128,22 @@ export default function CommentModal() {
     };
   }, [postId, fetchPostDetails, fetchCommentsAndUsers]);
 
+  useEffect(() => {
+    if (postData?.interactions && currentUser && allEmojis.length > 0) {
+      // Tìm interaction của chính user hiện tại trong mảng interactions của post
+      const myInteraction = postData.interactions.find(
+        inter => String(inter.userId) === String(currentUser.id)
+      );
+
+      if (myInteraction) {
+        const emojiDetail = allEmojis.find(e => e.id === myInteraction.emojiId);
+        setUserReaction(emojiDetail || null);
+      } else {
+        setUserReaction(null);
+      }
+    }
+  }, [postData, currentUser, allEmojis]);
+
   // Đóng menu khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = () => setActiveMenuId(null);
@@ -168,6 +203,78 @@ export default function CommentModal() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const requireAuth = callback => {
+    if (!isAuthenticated) {
+      Swal.fire({
+        title: 'Login Required',
+        text: 'Please log in to interact with this post!',
+        icon: 'warning',
+        confirmButtonText: 'Login Now',
+        showCancelButton: true,
+        confirmButtonColor: '#3b82f6',
+      }).then(result => {
+        if (result.isConfirmed) login();
+      });
+      return;
+    }
+    callback();
+  };
+
+  const fetchInteractions = useCallback(async () => {
+    if (!postId) return;
+    try {
+      const data = await postService.getEmojiByPost(postId);
+      // data lúc này là PostReactResponse { postId, Total, reactions: [...] }
+      setReactions(data.reactions);
+
+      // Đồng bộ luôn icon user đã thả
+      if (currentUser && allEmojis.length > 0) {
+        const myInteraction = data.reactions.find(
+          inter => String(inter.userId) === String(currentUser.id)
+        );
+        if (myInteraction) {
+          const detail = allEmojis.find(e => e.id === myInteraction.emojiId);
+          setUserReaction(detail || null);
+        } else {
+          setUserReaction(null);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch interactions:', error);
+    }
+  }, [postId, currentUser, allEmojis]);
+
+  useEffect(() => {
+    fetchInteractions();
+  }, [fetchInteractions]);
+
+  //  Hàm xử lý React chính
+  const handleReact = async emoji => {
+    // 1. Lưu trạng thái cũ ngay đầu hàm để catch{} có thể truy cập
+    const previousReaction = userReaction;
+
+    requireAuth(async () => {
+      try {
+        // 2. Xác định hành động: Nếu click vào emoji đang có thì là xóa (null)
+        const isRemoving = previousReaction?.id === emoji.id;
+
+        // 3. Optimistic UI: Cập nhật giao diện trước khi gọi API
+        setUserReaction(isRemoving ? null : emoji);
+        setShowEmojiPicker(false);
+
+        // 4. Gọi API - Dùng postId từ useParams cho chắc chắn
+        await postService.updateReactPost(postId, { emojiId: emoji.id });
+
+        // 5. Cập nhật lại danh sách reactions tổng thể
+        fetchInteractions();
+      } catch (error) {
+        console.error('Reaction failed', error);
+        // Rollback nếu lỗi
+        setUserReaction(previousReaction);
+      }
+    });
   };
 
   // --- RENDER COMMENT COMPONENT ---
@@ -279,7 +386,7 @@ export default function CommentModal() {
                   }}
                   className='text-gray-600 hover:underline'
                 >
-                  Phản hồi
+                  Reply
                 </button>
               )}
               <span className='font-normal text-gray-400'>
@@ -380,14 +487,91 @@ export default function CommentModal() {
               <div className='mt-3'>
                 <PostGallery images={postData.imagesUrl || []} />
               </div>
+              <div className='mt-4 flex items-center justify-between px-2 pb-2 text-sm text-gray-500'>
+                <div className='flex items-center space-x-1.5'>
+                  {reactions.length > 0 && (
+                    <>
+                      <div className='flex -space-x-1'>
+                        {displayEmojis.map(emoji => (
+                          <img
+                            key={emoji.id}
+                            src={emoji.icon}
+                            alt=''
+                            className='h-4 w-4 rounded-full border border-white bg-white ring-1 ring-gray-100'
+                          />
+                        ))}
+                      </div>
+                      <span>
+                        {userReaction
+                          ? `You and ${reactions.length - 1} others`
+                          : reactions.length}
+                      </span>
+                    </>
+                  )}
+                </div>
 
+                <div className='flex space-x-3'>
+                  <span>
+                    {totalComments > 0 ? `${totalComments} Comments` : ''}
+                  </span>
+                </div>
+              </div>
               <div className='mt-4 flex justify-around border-t pt-2'>
-                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
-                  <IoHappyOutline size={20} /> <span>React</span>
-                </button>
+                {/* REACTION BUTTON TRONG MODAL */}
+                <div
+                  className='relative flex flex-1'
+                  onMouseEnter={() => setShowEmojiPicker(true)}
+                  onMouseLeave={() => setShowEmojiPicker(false)}
+                >
+                  <button
+                    onClick={() =>
+                      !userReaction &&
+                      allEmojis.length > 0 &&
+                      handleReact(allEmojis[0])
+                    }
+                    className={`flex w-full items-center justify-center space-x-2 rounded-lg py-2 transition hover:bg-gray-100 ${
+                      userReaction ? 'text-blue-600' : 'text-gray-600'
+                    }`}
+                  >
+                    {userReaction ? (
+                      <img
+                        src={userReaction.icon}
+                        alt=''
+                        className='h-5 w-5 object-contain'
+                      />
+                    ) : (
+                      <IoHappyOutline size={20} />
+                    )}
+                    <span className='text-sm font-semibold'>
+                      {userReaction ? userReaction.code : 'React'}
+                    </span>
+                  </button>
+
+                  {/* EMOJI PICKER POPUP */}
+                  {showEmojiPicker && (
+                    <div className='animate-in fade-in slide-in-from-bottom-2 absolute bottom-full left-0 z-[100000] mb-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
+                      {allEmojis.map(emoji => (
+                        <button
+                          key={emoji.id}
+                          onClick={() => handleReact(emoji)}
+                          className='p-1 transition-transform duration-200 hover:-translate-y-2 hover:scale-150'
+                        >
+                          <img
+                            src={emoji.icon}
+                            alt={emoji.code}
+                            className='h-8 w-8 min-w-[32px] object-contain'
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Nút Comment & Share giữ nguyên nhưng có thể chỉnh CSS cho đồng bộ */}
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg bg-blue-50/50 py-2 text-sm font-semibold text-blue-600'>
                   <IoChatbubbleEllipsesOutline size={20} /> <span>Comment</span>
                 </button>
+
                 <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
                   <IoShareSocialOutline size={20} /> <span>Share</span>
                 </button>
