@@ -7,35 +7,36 @@ export default function CreatePostModal({
   onClose,
   clubId,
   onSuccess,
-  initialData = null, // If provided, mode is "Edit"
+  initialData = null,
 }) {
   const [content, setContent] = useState('');
-  const [images, setImages] = useState([]); // New file uploads
-  const [imagePreviews, setImagePreviews] = useState([]); // Previews for new files
-  const [existingImages, setExistingImages] = useState([]); // 💡 Images already on server
+  const [newFiles, setNewFiles] = useState([]); // Storage for actual File objects
+  const [newPreviews, setNewPreviews] = useState([]); // Storage for local blob URLs
+  const [existingImages, setExistingImages] = useState([]); // Strings (URLs from server)
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fileInputRef = useRef(null);
   const isEditMode = !!initialData;
 
-  // 💡 Initialize data when editing
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
         setContent(initialData.content || '');
         setExistingImages(initialData.imagesUrl || []);
+        // Reset new uploads when editing starts
+        setNewFiles([]);
+        setNewPreviews([]);
       } else {
-        // Reset form for "Create" mode
         setContent('');
-        setImages([]);
-        setImagePreviews([]);
+        setNewFiles([]);
+        setNewPreviews([]);
         setExistingImages([]);
       }
     }
   }, [initialData, isOpen]);
 
   const handleClose = () => {
-    imagePreviews.forEach(url => URL.revokeObjectURL(url));
+    newPreviews.forEach(url => URL.revokeObjectURL(url));
     onClose();
   };
 
@@ -43,70 +44,65 @@ export default function CreatePostModal({
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    if (images.length + existingImages.length + files.length > 5) {
+    if (newFiles.length + existingImages.length + files.length > 5) {
       alert('Maximum 5 images allowed.');
       return;
     }
 
-    const newPreviews = files.map(file => URL.createObjectURL(file));
-    setImages(prev => [...prev, ...files]);
-    setImagePreviews(prev => [...prev, ...newPreviews]);
+    const localURLs = files.map(file => URL.createObjectURL(file));
+    setNewFiles(prev => [...prev, ...files]);
+    setNewPreviews(prev => [...prev, ...localURLs]);
   };
 
-  const handleRemoveNewImage = index => {
-    URL.revokeObjectURL(imagePreviews[index]);
-    setImages(prev => prev.filter((_, i) => i !== index));
-    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  const handleRemoveNew = index => {
+    URL.revokeObjectURL(newPreviews[index]);
+    setNewFiles(prev => prev.filter((_, i) => i !== index));
+    setNewPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
-  // 💡 Remove images that were already on the server
-  const handleRemoveExistingImage = index => {
+  const handleRemoveExisting = index => {
     setExistingImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
-    const safeContent = content?.trim() || '';
-    if (!safeContent && images.length === 0 && existingImages.length === 0) {
-      alert('Post cannot be empty!');
-      return;
-    }
-
     setIsSubmitting(true);
     const formData = new FormData();
-
-    // 1. Luôn gửi content (hoặc 'data' tùy theo tên field Backend nhận)
-    formData.append('content', safeContent);
-
-    // 2. CHỈ gửi những file ẢNH MỚI (binary)
-    // Nếu không có ảnh mới, images.length = 0, vòng lặp này sẽ không chạy
-    // Điều này giúp hàm Create vẫn đúng (vì lúc create images là mảng mới)
-    if (images.length > 0) {
-      images.forEach(file => {
-        formData.append('images', file);
-      });
-    }
-    // 3. XỬ LÝ ẢNH CŨ (Quan trọng):
-    // Nếu Backend của bạn không hỗ trợ nhận List<String> trong UpdatePostRequest
-    // mà chỉ có List<MultipartFile>, việc gửi string vào đó sẽ gây lỗi.
-    // GIẢI PHÁP: Nếu bạn nói "không cần gửi lại ảnh cũ", hãy thử XÓA dòng gửi existingImages đi.
-    // formData.append('existingImages', JSON.stringify(existingImages)); <--- BỎ DÒNG NÀY
+    formData.append('content', content.trim());
 
     try {
-      let response;
-      if (isEditMode) {
-        response = await postService.updatePost(initialData.postId, formData);
-      } else {
-        formData.append('clubId', clubId);
-        response = await postService.createPost(formData);
+      // 1. Process Existing Images (Convert URLs back to Files)
+      for (const url of existingImages) {
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const name = url.split('/').pop() || 'existing.jpg';
+          formData.append(
+            'images',
+            new File([blob], name, { type: blob.type })
+          );
+        } catch (err) {
+          console.error('Could not re-upload existing image:', url);
+        }
       }
 
-      if (onSuccess && response) {
-        onSuccess(response.data || response);
+      // 2. Process New Uploads
+      newFiles.forEach(file => formData.append('images', file));
+
+      let result;
+      if (isEditMode) {
+        result = await postService.updatePost(initialData.postId, formData);
+      } else {
+        formData.append('clubId', clubId);
+        result = await postService.createPost(formData);
       }
+
+      if (onSuccess) onSuccess(result.data || result);
       handleClose();
     } catch (error) {
-      console.error('Error:', error);
-      alert('Failed to save post.');
+      console.error('Submit Error:', error);
+      alert(
+        'Upload failed. Try using smaller images or checking your connection.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -115,95 +111,100 @@ export default function CreatePostModal({
   if (!isOpen) return null;
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center'>
-      <div className='absolute inset-0 bg-black/50' onClick={handleClose} />
+    <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
+      <div
+        className='absolute inset-0 bg-black/60 backdrop-blur-sm'
+        onClick={handleClose}
+      />
 
-      <div className='relative z-10 w-full max-w-lg rounded-xl bg-white shadow-xl'>
-        <div className='flex items-center justify-between border-b border-gray-200 px-4 py-3'>
-          <h2 className='text-lg font-semibold text-gray-800'>
-            {isEditMode ? 'Edit post' : 'Create new post'}
+      <div className='relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl'>
+        <div className='flex items-center justify-between border-b px-6 py-4'>
+          <h2 className='text-xl font-bold text-gray-800'>
+            {isEditMode ? 'Edit Post' : 'New Post'}
           </h2>
           <button
             onClick={handleClose}
-            className='rounded-full p-1 text-gray-500 hover:bg-gray-100'
+            className='rounded-full p-2 hover:bg-gray-100'
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className='p-4'>
+        <div className='max-h-[60vh] overflow-y-auto p-6'>
           <textarea
             value={content}
             onChange={e => setContent(e.target.value)}
-            placeholder='What is on your mind?'
-            rows={5}
-            className='w-full resize-none border-none bg-transparent text-sm text-gray-700 outline-none'
+            placeholder="What's on your mind?"
+            rows={4}
+            className='w-full resize-none border-none text-lg outline-none'
           />
 
-          {/* 💡 Combined Image Previews (Existing + New) */}
-          <div className='mt-3 grid grid-cols-3 gap-2'>
-            {/* Server images */}
-            {existingImages.map((url, index) => (
-              <div key={`old-${index}`} className='relative'>
+          <div className='mt-4 grid grid-cols-3 gap-3'>
+            {/* Displaying Existing Images from Server */}
+            {existingImages.map((url, idx) => (
+              <div key={`old-${idx}`} className='relative aspect-square'>
                 <img
                   src={url}
-                  className='h-24 w-full rounded-lg object-cover opacity-80'
-                  alt='Old'
+                  className='h-full w-full rounded-xl border object-cover'
+                  alt=''
                 />
                 <button
-                  onClick={() => handleRemoveExistingImage(index)}
-                  className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white'
+                  onClick={() => handleRemoveExisting(idx)}
+                  className='absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white shadow-lg'
                 >
-                  <X size={12} />
+                  <X size={14} />
                 </button>
               </div>
             ))}
-            {/* Locally selected images */}
-            {imagePreviews.map((preview, index) => (
-              <div key={`new-${index}`} className='relative'>
+
+            {/* Displaying Newly Selected Previews */}
+            {newPreviews.map((url, idx) => (
+              <div key={`new-${idx}`} className='relative aspect-square'>
                 <img
-                  src={preview}
-                  className='h-24 w-full rounded-lg border-2 border-blue-400 object-cover'
-                  alt='New'
+                  src={url}
+                  className='h-full w-full rounded-xl border-2 border-blue-500 object-cover'
+                  alt=''
                 />
+                <div className='absolute bottom-2 left-2 rounded-md bg-blue-600 px-2 py-0.5 text-[10px] font-bold text-white'>
+                  NEW
+                </div>
                 <button
-                  onClick={() => handleRemoveNewImage(index)}
-                  className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white'
+                  onClick={() => handleRemoveNew(idx)}
+                  className='absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white shadow-lg'
                 >
-                  <X size={12} />
+                  <X size={14} />
                 </button>
               </div>
             ))}
           </div>
         </div>
 
-        <div className='flex items-center justify-between border-t border-gray-200 px-4 py-3'>
-          <div className='flex items-center gap-3'>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className='rounded-full p-2 text-gray-500 hover:bg-gray-100'
-            >
-              <Image size={20} />
-            </button>
-            <input
-              ref={fileInputRef}
-              type='file'
-              accept='image/*'
-              multiple
-              onChange={handleImageSelect}
-              className='hidden'
-            />
-          </div>
+        <div className='flex items-center justify-between border-t bg-gray-50 px-6 py-4'>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className='flex items-center gap-2 font-semibold text-blue-600 hover:text-blue-700'
+          >
+            <Image size={24} />
+            <span>Photo</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type='file'
+            accept='image/*'
+            multiple
+            className='hidden'
+            onChange={handleImageSelect}
+          />
 
           <button
             onClick={handleSubmit}
             disabled={
               isSubmitting ||
               (!content.trim() &&
-                images.length === 0 &&
+                newFiles.length === 0 &&
                 existingImages.length === 0)
             }
-            className='rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50'
+            className='rounded-full bg-blue-600 px-10 py-2.5 font-bold text-white transition-all hover:bg-blue-700 disabled:opacity-50'
           >
             {isSubmitting ? 'Saving...' : isEditMode ? 'Update' : 'Post'}
           </button>

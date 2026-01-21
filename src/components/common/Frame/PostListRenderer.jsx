@@ -81,12 +81,11 @@ export default function PostListRenderer() {
     setCombinedData(prev => [optimisticPost, ...prev]);
   };
   // PostListRenderer.js
-  const handlePostUpdated = updatedPostFromServer => {
-    setCombinedData(prev =>
-      prev.map(post =>
-        post.postId === updatedPostFromServer.postId
-          ? { ...post, ...updatedPostFromServer, author: post.author }
-          : post
+  const handlePostUpdated = updatedPost => {
+    setCombinedData(prevData =>
+      prevData.map(post =>
+        // Tìm bài viết cũ dựa trên ID và thay thế hoàn toàn bằng bài viết mới từ server
+        post.postId === updatedPost.postId ? { ...post, ...updatedPost } : post
       )
     );
   };

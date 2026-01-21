@@ -25,7 +25,7 @@ export const postService = {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
-      timeout: 30000,
+      timeout: 60000,
     });
     return response.data;
   },
@@ -36,7 +36,9 @@ export const postService = {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      timeout: 60000,
     });
+
     return response.data;
   },
 
