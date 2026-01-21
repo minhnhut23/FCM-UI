@@ -1,29 +1,54 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IoChatbubbleEllipsesOutline,
   IoEllipsisHorizontal,
   IoHappyOutline,
+  IoPencilOutline,
   IoShareSocialOutline,
+  IoTrashOutline,
 } from 'react-icons/io5';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../../hooks/useAuth';
 import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import { useEmojis } from '../../../providers/EmojiProvider';
 import { postService } from '../../../services/postService';
 import PostGallery from '../../gallery/PostGallery';
-// Xóa import CommentModal nếu không dùng ở đây nữa
-import { useNavigate } from 'react-router'; // Đảm bảo đã import navigate
+import CreatePostModal from '../../post/CreatePostModal';
 import Content from './AttachedItem/Content';
 import Avatar from './Avatar';
 
-export default function LandingPosts({ post, author }) {
+export default function LandingPosts({
+  post,
+  author,
+  onPostDeleted,
+  onPostUpdated,
+}) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [userReaction, setUserReaction] = useState(null);
+  const menuRef = useRef(null);
+
   const { login } = useAuth();
   const navigate = useNavigate();
-
   const allEmojis = useEmojis();
   const { isAuthenticated, user: currentUser } = useAuthGuard([], false);
+
+  // Check if the current user owns this post
+  const isPostOwner = useSelector(state => state['auth']?.user);
+
+  // Close the action menu (Edit/Delete) when clicking outside
+  useEffect(() => {
+    const handleClickOutside = event => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowActionMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (post.interactions && currentUser && allEmojis.length > 0) {
@@ -67,12 +92,34 @@ export default function LandingPosts({ post, author }) {
     });
   };
 
-  // --- CẬP NHẬT HÀM MỞ COMMENT SANG NAVIGATE ---
+  // --- DELETE POST LOGIC ---
+  const handleDeletePost = async () => {
+    setShowActionMenu(false);
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      confirmButtonText: 'Yes, delete it!',
+    }).then(async result => {
+      if (result.isConfirmed) {
+        try {
+          await postService.deletePost(post.postId);
+          onPostDeleted(post.postId); // Immediate UI update
+          Swal.fire('Deleted!', 'Post has been removed.', 'success');
+        } catch (error) {
+          Swal.fire('Error', 'Failed to delete post.', 'error');
+        }
+      }
+    });
+  };
+
   const handleOpenComment = () => {
     requireAuth(() => {
-      // Điều hướng đến Route modal và truyền dữ liệu qua state
-      navigate(`/post/${post.postId || post.id}`, {
-        state: { post, author },
+      // Pass post, author, AND currentUser so the comment page knows who is logged in
+      navigate(`/post/${post.postId}`, {
+        state: { post, author, currentUser },
       });
     });
   };
@@ -87,18 +134,49 @@ export default function LandingPosts({ post, author }) {
         />
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
-            <p
-              className='hover: cursor-pointer font-semibold'
+            <div
+              className='cursor-pointer font-semibold'
               onClick={() => navigate(`/profile/${post.userId}`)}
             >
               {author?.name || 'System User'}
               <span className='ml-2 text-sm font-normal text-gray-500'>
                 • {author?.role || 'Member'}
               </span>
-            </p>
-            <button className='text-xl text-gray-400 transition hover:text-black'>
-              <IoEllipsisHorizontal />
-            </button>
+            </div>
+
+            {/* ONLY SHOW "..." MENU IF USER IS THE POST OWNER */}
+            {isPostOwner?.id === post.userId && (
+              <div className='relative' ref={menuRef}>
+                <button
+                  onClick={() => setShowActionMenu(!showActionMenu)}
+                  className='rounded-full p-1 text-xl text-gray-400 transition hover:bg-gray-100 hover:text-black'
+                >
+                  <IoEllipsisHorizontal />
+                </button>
+
+                {showActionMenu && (
+                  <div className='ring-opacity-5 absolute right-0 z-50 mt-2 w-32 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black'>
+                    <div className='py-1'>
+                      <button
+                        className='flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+                        onClick={() => {
+                          setIsEditModalOpen(true);
+                          setShowActionMenu(false);
+                        }}
+                      >
+                        <IoPencilOutline className='mr-2' /> Edit
+                      </button>
+                      <button
+                        onClick={handleDeletePost}
+                        className='flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50'
+                      >
+                        <IoTrashOutline className='mr-2' /> Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <p className='text-xs text-gray-400'>
             {new Date(post.createdAt).toLocaleDateString()}
@@ -158,7 +236,7 @@ export default function LandingPosts({ post, author }) {
           )}
         </div>
 
-        {/* Comment Button - ĐÃ CẬP NHẬT ONCLICK */}
+        {/* Comment Button */}
         <button
           onClick={handleOpenComment}
           className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
@@ -173,6 +251,15 @@ export default function LandingPosts({ post, author }) {
           <span className='text-sm font-bold'>Share</span>
         </button>
       </div>
+      <CreatePostModal
+        clubId={post.clubId}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        initialData={post} // 💡 Truyền dữ liệu bài viết cũ vào đây
+        onSuccess={updatedPost => {
+          onPostUpdated(updatedPost); // Callback để cập nhật list bài viết ở cha
+        }}
+      />
     </div>
   );
 }
