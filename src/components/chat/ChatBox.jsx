@@ -227,7 +227,7 @@ export default function ChatBox() {
                 message={
                   conv.lastMessage?.message ||
                   (conv.lastMessage?.files?.length > 0
-                    ? '[Hình ảnh]'
+                    ? '[Image]'
                     : 'Start chating...')
                 }
               />
@@ -263,7 +263,7 @@ export default function ChatBox() {
                       userCache[m.senderId]?.nickname ||
                       userCache[m.senderId]?.name,
                     senderAvatar:
-                      userCache[m.senderId]?.avatar ||
+                      userCache[m.senderId]?.avatarURL ||
                       userCache[m.senderId]?.imageUrl,
                     files: m.files || [],
                   })) || []
