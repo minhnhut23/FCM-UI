@@ -80,17 +80,17 @@ export default function LandingPosts({ post, author }) {
   return (
     <div className='relative mb-5 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
       {/* Header */}
-      <div
-        className='flex items-center space-x-3'
-        onClick={() => navigate(`/profile/${post.userId}`)}
-      >
+      <div className='flex items-center space-x-3'>
         <Avatar
           src={author?.avatarURL}
           onClick={() => navigate(`/profile/${post.userId}`)}
         />
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
-            <p className='font-semibold'>
+            <p
+              className='hover: cursor-pointer font-semibold'
+              onClick={() => navigate(`/profile/${post.userId}`)}
+            >
               {author?.name || 'System User'}
               <span className='ml-2 text-sm font-normal text-gray-500'>
                 • {author?.role || 'Member'}
