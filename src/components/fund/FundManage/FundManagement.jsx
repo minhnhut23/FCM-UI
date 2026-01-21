@@ -69,7 +69,11 @@ export default function FundManagement() {
 
   const handleContribution = () => {
     // Chuyển hướng đến trang danh sách đóng góp
-    window.location.href = `/club/fund/contributions/${clubId}`;
+    window.location.href = `/club/fund/contribute/${clubId}`;
+  };
+
+  const handleInformation = () => {
+    window.location.href = `/club/fund/QR/${clubId}`;
   };
 
   const reloadTransactions = async () => {
@@ -290,12 +294,23 @@ export default function FundManagement() {
           {/* Các nút bên phải */}
           <div className='flex gap-2'>
             <button
+              onClick={handleInformation}
+              disabled={editingId !== null} // nếu đang edit thì không cho add
+              className={`rounded-full px-4 py-2 text-white ${
+                editingId !== null
+                  ? 'cursor-not-allowed bg-gray-400'
+                  : 'bg-gray-400 hover:bg-gray-700'
+              }`}
+            >
+              Payment Information
+            </button>
+            <button
               onClick={handleContribution}
               disabled={editingId !== null} // nếu đang edit thì không cho add
               className={`rounded-full px-4 py-2 text-white ${
                 editingId !== null
                   ? 'cursor-not-allowed bg-gray-400'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-gray-500 hover:bg-gray-700'
               }`}
             >
               Contribution List
