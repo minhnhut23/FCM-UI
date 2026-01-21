@@ -8,8 +8,8 @@ export default function StatisticFrame() {
   const [totalPages, setTotalPages] = useState(1);
 
   // Quản lý ngày và trang tại đây để đồng bộ
-  const [startDate, setStartDate] = useState('2026-01-01');
-  const [endDate, setEndDate] = useState('2026-01-12');
+  const [startDate, setStartDate] = useState();
+  const [endDate, setEndDate] = useState();
   const [page, setPage] = useState(1);
 
   useEffect(() => {

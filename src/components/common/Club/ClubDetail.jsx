@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { AiOutlineUsergroupAdd } from 'react-icons/ai';
 import {
   IoAddCircleOutline,
+  IoCameraOutline,
   IoCloseCircleOutline,
   IoExitOutline,
 } from 'react-icons/io5';
+import { useClubPermission } from '../../../hooks/useClubPermission';
 import { clubService } from '../../../services/clubService';
 import DropdownMenu from '../../club/DropdownMenu';
 import ReasonPopup from '../../club/ReasonPopup';
@@ -31,7 +33,7 @@ export default function ClubDetail({ club }) {
     if (joinedStatus === 'PENDING') {
       return 'PENDING';
     }
-    // 💡 BỔ SUNG: Xử lý trạng thái LEAVE_PENDING khi reload
+    //  Xử lý trạng thái LEAVE_PENDING khi reload
     if (joinedStatus === 'LEAVE_PENDING') {
       return 'LEAVE_PENDING';
     }
@@ -44,12 +46,15 @@ export default function ClubDetail({ club }) {
 
   // 💡 Dùng để quản lý trạng thái đang gửi yêu cầu Rời/Hủy Rời nhóm
   const [isLeaveProcessing, setIsLeaveProcessing] = useState(false);
-  const [leaveRequestId, setLeaveRequestId] = useState(null);
   // === 2. STATE QUẢN LÝ UI VÀ DROPDOWN ===
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
-
+  // 1. Kiểm tra quyền từ Hook
+  const { isPresident, loading: permissionLoading } = useClubPermission(clubId);
+  const bgInputRef = useRef(null);
+  const [currentBg, setCurrentBg] = useState(backgroundUrl);
+  const [isUpdatingBg, setIsUpdatingBg] = useState(false);
   // === 3. EFFECTS ĐỒNG BỘ UI ===
   useEffect(() => {
     if (joinStatus === 'ACTIVE') {
@@ -116,14 +121,14 @@ export default function ClubDetail({ club }) {
     const { id: clubId, name } = club;
 
     try {
-      // 💡 GỌI API RỜI NHÓM
+      // GỌI API RỜI NHÓM
       await clubService.requestLeave(clubId, reason);
 
       console.log(
         `You have successfully sent a leave request for club ${name}. Reason: ${reason}`
       );
 
-      // 💡 Cập nhật trạng thái UI thành CHỜ DUYỆT RỜI NHÓM
+      // Cập nhật trạng thái UI thành CHỜ DUYỆT RỜI NHÓM
       setJoinStatus('LEAVE_PENDING');
     } catch (error) {
       const message =
@@ -136,7 +141,7 @@ export default function ClubDetail({ club }) {
     }
   };
 
-  // 💡 HÀM MỚI: Hủy yêu cầu Rời nhóm
+  // Hủy yêu cầu Rời nhóm
   const handleCancelLeave = async () => {
     if (!window.confirm('Are you sure you want to cancel the leave request?'))
       return;
@@ -144,7 +149,7 @@ export default function ClubDetail({ club }) {
     setIsLeaveProcessing(true);
 
     try {
-      // 💡 GỌI API HỦY YÊU CẦU RỜI NHÓM
+      // GỌI API HỦY YÊU CẦU RỜI NHÓM
       await clubService.cancelLeaveRequest(clubId);
 
       console.log('Leave request cancelled successfully.');
@@ -172,7 +177,7 @@ export default function ClubDetail({ club }) {
   };
 
   const handleUnfollow = async () => {
-    // 💡 Chặn Unfollow khi đang ACTIVE hoặc LEAVE_PENDING
+    // Chặn Unfollow khi đang ACTIVE hoặc LEAVE_PENDING
     if (joinStatus === 'ACTIVE' || joinStatus === 'LEAVE_PENDING') {
       console.log(
         'Cannot unfollow while being an active member or having a pending leave request.'
@@ -202,16 +207,6 @@ export default function ClubDetail({ club }) {
 
   // === 5. CẤU HÌNH UI CHO DROPDOWN ===
   const joinedMenuItems = [
-    // {
-    //   text: 'Manage notifications',
-    //   icon: IoNotificationsOutline,
-    //   onClick: () => handleAction('Manage Notifications'),
-    // },
-    // {
-    //   text: 'Unfollow club',
-    //   icon: IoCloseCircleOutline,
-    //   onClick: () => handleAction('Unfollow'),
-    // },
     {
       text: 'Leave club',
       icon: IoExitOutline,
@@ -219,15 +214,76 @@ export default function ClubDetail({ club }) {
       className: 'text-red-500 hover:bg-red-50',
     },
   ];
+  // Hàm xử lý thay đổi ảnh cho president
+  const handleBackgroundChange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
 
+    const formData = new FormData();
+    formData.append('background', file);
+
+    setIsUpdatingBg(true);
+    try {
+      // Gọi service update background
+      await clubService.updateBackground(clubId, formData);
+
+      // Cập nhật giao diện tạm thời
+      const previewUrl = URL.createObjectURL(file);
+      setCurrentBg(previewUrl);
+      alert('Update successful!');
+    } catch (error) {
+      console.error('Lỗi khi cập nhật ảnh bìa:', error);
+      alert('Update failed.');
+    } finally {
+      setIsUpdatingBg(false);
+    }
+  };
   // === 6. PHẦN RENDER JSX ĐÃ CẬP NHẬT TRẠNG THÁI LEAVE_PENDING ===
   return (
     <div className='mb-4 px-1'>
-      <img
-        src={backgroundUrl}
-        alt='Media'
-        className='h-60 w-full rounded-t-lg object-cover'
-      />
+      {/* PHẦN ẢNH BÌA (BACKGROUND) */}
+      <div
+        className={`group relative h-60 w-full overflow-hidden rounded-t-lg bg-gray-200 ${isPresident ? 'cursor-pointer' : ''}`}
+        onClick={() =>
+          isPresident && !isUpdatingBg && bgInputRef.current.click()
+        }
+      >
+        {currentBg ? (
+          <img
+            src={currentBg}
+            alt='Media'
+            className={`h-full w-full object-cover transition duration-300 ${isPresident ? 'group-hover:brightness-75' : ''}`}
+          />
+        ) : (
+          <div className='h-full w-full bg-gray-200' />
+        )}
+
+        {/* Lớp phủ Camera chỉ hiện khi là President và Hover */}
+        {isPresident && !permissionLoading && (
+          <div className='absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition group-hover:opacity-100'>
+            <div className='flex flex-col items-center text-white'>
+              <IoCameraOutline size={32} />
+              <p className='text-sm font-medium'>Thay đổi ảnh bìa</p>
+            </div>
+          </div>
+        )}
+
+        {/* Loading khi đang upload */}
+        {isUpdatingBg && (
+          <div className='absolute inset-0 flex items-center justify-center bg-black/40 text-white'>
+            <div className='h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
+          </div>
+        )}
+
+        {/* Input file ẩn */}
+        <input
+          type='file'
+          ref={bgInputRef}
+          className='hidden'
+          accept='image/*'
+          onChange={handleBackgroundChange}
+        />
+      </div>
       <div className='relative rounded-b-lg px-6 py-3 shadow-md'>
         {/* Header */}
         <div className='absolute -top-8 left-6'>

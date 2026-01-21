@@ -18,23 +18,25 @@ export default function StudentList({
         <div className='h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-600'></div>
       </div>
     );
+
   const handlePageChange = value => {
     setPage(value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
   return (
     <div className='w-full rounded-lg border border-slate-200 bg-white shadow-sm'>
-      {/* Bảng điều khiển công cụ nhanh */}
+      {/* Quick Control Panel */}
       <div className='flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4'>
         <div>
           <h3 className='text-base font-semibold text-slate-800'>
-            Báo cáo tổng hợp hoạt động
+            Activity Summary Report
           </h3>
         </div>
         <div className='flex items-center gap-4'>
           <div className='flex flex-col'>
             <span className='text-[10px] font-bold text-slate-400 uppercase'>
-              Từ ngày
+              From Date
             </span>
             <input
               type='date'
@@ -48,7 +50,7 @@ export default function StudentList({
           </div>
           <div className='flex flex-col'>
             <span className='text-[10px] font-bold text-slate-400 uppercase'>
-              Đến ngày
+              To Date
             </span>
             <input
               type='date'
@@ -91,7 +93,7 @@ export default function StudentList({
                 key={student.id}
                 className='transition-colors hover:bg-slate-50/80'
               >
-                {/* Cột 1: Thông tin sinh viên */}
+                {/* Column 1: Student Info */}
                 <td className='px-6 py-4 whitespace-nowrap'>
                   <div className='flex flex-col'>
                     <span className='text-sm font-semibold text-slate-700'>
@@ -103,7 +105,7 @@ export default function StudentList({
                   </div>
                 </td>
 
-                {/* Cột 2: Danh sách CLB */}
+                {/* Column 2: Club List */}
                 <td className='border-l border-slate-50 px-6 py-4'>
                   <div className='flex flex-wrap gap-1.5'>
                     {student.clubs.length > 0 ? (
@@ -121,7 +123,7 @@ export default function StudentList({
                   </div>
                 </td>
 
-                {/* Cột 3: Danh sách Sự kiện */}
+                {/* Column 3: Event List */}
                 <td className='border-l border-slate-50 px-6 py-4'>
                   <div className='flex flex-wrap gap-1.5'>
                     {student.events.length > 0 ? (
@@ -135,13 +137,13 @@ export default function StudentList({
                       ))
                     ) : (
                       <span className='text-xs text-slate-300 italic'>
-                        Chưa có dữ liệu
+                        No data available
                       </span>
                     )}
                   </div>
                 </td>
 
-                {/* Cột Action nhỏ */}
+                {/* Small Action Column */}
                 <td className='border-l border-slate-50 px-4 py-4 text-center'>
                   <button className='text-slate-400 hover:text-slate-600'>
                     <MoreHorizontal size={16} />

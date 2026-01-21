@@ -53,9 +53,9 @@ const mockComments = [
 
 // Action buttons config
 const ACTION_BUTTONS = [
-  { key: 'react', label: 'Cảm xúc' },
-  { key: 'comment', label: 'Bình luận' },
-  { key: 'share', label: 'Chia sẻ' },
+  { key: 'react', label: 'React' },
+  { key: 'comment', label: 'Comment' },
+  { key: 'share', label: 'Share' },
 ];
 
 export default function PostDetail() {
@@ -72,7 +72,7 @@ export default function PostDetail() {
 
     const newComment = {
       id: Date.now(),
-      author: 'Bạn',
+      author: 'You',
       date: new Date().toLocaleDateString('vi-VN'),
       content: commentText,
       avatar: null,

@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PaginationComponent from '../../../components/common/Frame/AttachedItem/PaginationComponent';
 import MemberPlate from '../../../components/management/Club/MemberList/MemberPlate';
-import { useClubPermission } from '../../../hooks/useClubPermission'; // Sử dụng Hook của bạn
+import { useClubPermission } from '../../../hooks/useClubPermission';
 import { clubService } from '../../../services/clubService';
+import { userService } from '../../../services/userService'; // Thêm userService
 
 export default function ClubMember() {
   const { id } = useParams();
@@ -15,15 +16,20 @@ export default function ClubMember() {
   const [query, setQuery] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState(null); // State lưu user hiện tại
 
   const itemsPerPage = 6;
 
-  // --- ỨNG DỤNG HOOK PHÂN QUYỀN ---
   const {
     isPresident,
     isManager,
     loading: permLoading,
   } = useClubPermission(id);
+
+  // 1. Lấy thông tin User hiện tại khi component mount
+  useEffect(() => {
+    userService.getCurrentUser().then(setCurrentUser);
+  }, []);
 
   const fetchAllData = useCallback(async () => {
     if (!id) return;
@@ -34,7 +40,7 @@ export default function ClubMember() {
 
       const mappedMembers = (data || []).map(m => ({
         id: m.id,
-        userId: m.userId,
+        userId: m.userId, // Lưu userId để so sánh
         name: m.name || 'Unknown',
         code: m.code || 'N/A',
         role: m.clubRole?.toLowerCase() || 'member',
@@ -54,14 +60,7 @@ export default function ClubMember() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // Logic: President bấm đổi role sẽ chuyển sang trang gửi Form cho Admin
-  const handleRequestChangeRole = member => {
-    navigate(`/club/${id}/members/${member.id}/request-role-change`, {
-      state: { student: member },
-    });
-  };
-
-  // --- SEARCH & PAGINATION (GIỮ NGUYÊN) ---
+  // --- LOGIC XỬ LÝ SEARCH & PHÂN TRANG GIỮ NGUYÊN ---
   const filteredMembers = useMemo(() => {
     const lowerQuery = query.toLowerCase().trim();
     return allMembers.filter(
@@ -78,35 +77,27 @@ export default function ClubMember() {
 
   const totalPages = Math.ceil(filteredMembers.length / itemsPerPage) || 1;
 
-  const handleActionSuccess = msg => {
-    setSuccessMessage(msg);
-    fetchAllData();
-    setTimeout(() => setSuccessMessage(''), 4000);
+  // --- CÁC HÀM ACTION GIỮ NGUYÊN ---
+  const handleRequestChangeRole = member => {
+    navigate(`/club/${id}/members/${member.id}/request-role-change`, {
+      state: { student: member },
+    });
   };
-  // Logic: President bấm kick member
+
   const handleKickMember = async (memberId, reason) => {
     try {
-      // Gọi thẳng service, không bọc lót dư thừa
       await clubService.kickMember(memberId, id, reason);
-      handleActionSuccess('Member has been kicked!');
+      setSuccessMessage('Member has been kicked!');
+      fetchAllData();
+      setTimeout(() => setSuccessMessage(''), 4000);
     } catch (error) {
-      // Chỉ bắt lỗi ở đây để hiện thông báo Backend trả về
       const serverMessage =
-        error.response?.data?.error ||
-        error.response?.data?.message ||
-        'Something went wrong';
-
-      Swal.fire({
-        title: 'Action Failed',
-        text: serverMessage,
-        icon: 'error',
-        confirmButtonColor: '#ef4444',
-      });
-
-      // Re-throw để MemberPlate tắt trạng thái 'isSubmitting'
+        error.response?.data?.message || 'Something went wrong';
+      Swal.fire({ title: 'Action Failed', text: serverMessage, icon: 'error' });
       throw error;
     }
   };
+
   if (permLoading)
     return (
       <div className='p-20 text-center text-sm text-gray-400 italic'>
@@ -116,7 +107,7 @@ export default function ClubMember() {
 
   return (
     <div className='mx-auto max-w-7xl p-4'>
-      {/* Search Input - TRẢ VỀ MÀU CAM */}
+      {/* Search Input */}
       <div className='mb-6'>
         <input
           type='text'
@@ -134,8 +125,6 @@ export default function ClubMember() {
         <h2 className='text-sm font-bold tracking-widest text-gray-500 uppercase'>
           Members ({filteredMembers.length})
         </h2>
-
-        {/* LOGIC: isManager thì mới xem được nút View Requests */}
         {isManager && (
           <Link
             to={`/club/${id}/member/requests`}
@@ -149,21 +138,31 @@ export default function ClubMember() {
       <div
         className={`grid grid-cols-1 gap-6 transition-opacity md:grid-cols-2 ${isLoading ? 'opacity-50' : 'opacity-100'}`}
       >
-        {displayMembers.map(student => (
-          <MemberPlate
-            key={student.id}
-            student={student}
-            // LOGIC: Chỉ President mới có quyền thực hiện
-            onChangePosition={
-              isPresident ? () => handleRequestChangeRole(student) : null
-            }
-            onKickOut={
-              isPresident
-                ? reason => handleKickMember(student.id, reason)
-                : null
-            }
-          />
-        ))}
+        {displayMembers.map(member => {
+          // 2. Kiểm tra xem thành viên này có phải là tôi không
+          const isMe = member.userId === currentUser?.id;
+
+          return (
+            <MemberPlate
+              key={member.id}
+              // Truyền thêm prop hoặc xử lý trực tiếp name
+              student={{
+                ...member,
+                name: isMe ? `${member.name} (Me)` : member.name,
+              }}
+              onChangePosition={
+                isPresident && !isMe
+                  ? () => handleRequestChangeRole(member)
+                  : null
+              }
+              onKickOut={
+                isPresident && !isMe
+                  ? reason => handleKickMember(member.id, reason)
+                  : null
+              }
+            />
+          );
+        })}
       </div>
 
       <div className='mt-10'>

@@ -39,8 +39,8 @@ export default function TabRenderContent({ activeTab, data }) {
       return (
         <div className='space-y-4'>
           <Link
-            to='/form/createevt'
-            className='mb-10 ml-2 inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg sm:mb-0'
+            to={`/form/createevt/${data?.id}`}
+            className='ml-2 inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg sm:mb-0'
           >
             <Plus className='mr-1 h-4 w-4' />
             New Event

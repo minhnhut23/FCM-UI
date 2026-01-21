@@ -227,7 +227,7 @@ export default function ChatBox() {
                 message={
                   conv.lastMessage?.message ||
                   (conv.lastMessage?.files?.length > 0
-                    ? '[Hình ảnh]'
+                    ? '[Image]'
                     : 'Start chating...')
                 }
               />
@@ -255,12 +255,15 @@ export default function ChatBox() {
                 messages={
                   activeMessages[id]?.map(m => ({
                     content: m.message || m.content,
+                    senderId: m.senderId,
                     isMe:
                       currentUser &&
                       String(m.senderId) === String(currentUser.id),
-                    senderName: userCache[m.senderId]?.name || '...',
+                    senderName:
+                      userCache[m.senderId]?.nickname ||
+                      userCache[m.senderId]?.name,
                     senderAvatar:
-                      userCache[m.senderId]?.avatar ||
+                      userCache[m.senderId]?.avatarURL ||
                       userCache[m.senderId]?.imageUrl,
                     files: m.files || [],
                   })) || []

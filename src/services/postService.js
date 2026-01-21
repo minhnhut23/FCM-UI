@@ -31,16 +31,7 @@ export const postService = {
   },
 
   // Update an existing post
-  updatePost: async (postId, data, images) => {
-    const formData = new FormData();
-    formData.append('data', JSON.stringify(data));
-
-    if (images && images.length > 0) {
-      images.forEach((image, index) => {
-        formData.append(`images[${index}]`, image);
-      });
-    }
-
+  updatePost: async (postId, formData) => {
     const response = await put(`/posts/${postId}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
@@ -50,7 +41,7 @@ export const postService = {
   },
 
   // Delete a post by postId
-  deletePostById: async postId => {
+  deletePost: async postId => {
     const response = await del(`/posts/${postId}`);
     return response.data;
   },

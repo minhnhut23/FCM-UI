@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
 import CommentModal from '../components/post/CommentModal';
 import LandingPage from '../layouts/LandingPage';
-import CreateEvent from '../pages/Student/Event/CreateEvent';
 import Event from '../pages/Student/Event/Event';
 import ExploreStd from '../pages/Student/Explore/ExploreListClub';
 import Home from '../pages/Student/Home';
@@ -42,7 +41,6 @@ export const router = createBrowserRouter([
       { path: 'event', element: <Event /> },
 
       { path: 'explore/clbpage/:id', element: <ExploreClb /> },
-      { path: 'form/createevt', element: <CreateEvent /> },
 
       { path: 'event/participants/:id', element: <ListParticipants /> },
       { path: 'event/detail/:id', element: <EventDetail /> },

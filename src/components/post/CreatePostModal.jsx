@@ -1,159 +1,187 @@
-import { Image, Smile, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Image, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { postService } from '../../services/postService';
 
-export default function CreatePostModal({ isOpen, onClose, clubId }) {
+export default function CreatePostModal({
+  isOpen,
+  onClose,
+  clubId,
+  onSuccess,
+  initialData = null, // If provided, mode is "Edit"
+}) {
   const [content, setContent] = useState('');
-  const [images, setImages] = useState([]); // File images
-  const [imagePreviews, setImagePreviews] = useState([]); // Preview URLs
+  const [images, setImages] = useState([]); // New file uploads
+  const [imagePreviews, setImagePreviews] = useState([]); // Previews for new files
+  const [existingImages, setExistingImages] = useState([]); // 💡 Images already on server
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fileInputRef = useRef(null);
+  const isEditMode = !!initialData;
 
-  // Đóng modal và reset form
+  // 💡 Initialize data when editing
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setContent(initialData.content || '');
+        setExistingImages(initialData.imagesUrl || []);
+      } else {
+        // Reset form for "Create" mode
+        setContent('');
+        setImages([]);
+        setImagePreviews([]);
+        setExistingImages([]);
+      }
+    }
+  }, [initialData, isOpen]);
+
   const handleClose = () => {
-    // Thu hồi các URL tạm thời để giải phóng bộ nhớ (quan trọng!)
     imagePreviews.forEach(url => URL.revokeObjectURL(url));
-
-    setContent('');
-    setImages([]);
-    setImagePreviews([]);
     onClose();
   };
 
-  // Xử lý chọn ảnh
   const handleImageSelect = e => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    const newFiles = Array.from(files);
-    // Giới hạn số lượng ảnh (ví dụ: 5 ảnh)
-    const totalImages = images.length + newFiles.length;
-    if (totalImages > 5) {
-      alert('Can only upload up to 5 images.');
+    if (images.length + existingImages.length + files.length > 5) {
+      alert('Maximum 5 images allowed.');
       return;
     }
 
-    const newPreviews = newFiles.map(file => URL.createObjectURL(file));
-
-    setImages(prev => [...prev, ...newFiles]);
+    const newPreviews = files.map(file => URL.createObjectURL(file));
+    setImages(prev => [...prev, ...files]);
     setImagePreviews(prev => [...prev, ...newPreviews]);
   };
 
-  // Xóa ảnh đã chọn
-  const handleRemoveImage = index => {
-    // Thu hồi URL của ảnh bị xóa
+  const handleRemoveNewImage = index => {
     URL.revokeObjectURL(imagePreviews[index]);
-
     setImages(prev => prev.filter((_, i) => i !== index));
     setImagePreviews(prev => prev.filter((_, i) => i !== index));
   };
 
-  // Submit bài đăng
+  // 💡 Remove images that were already on the server
+  const handleRemoveExistingImage = index => {
+    setExistingImages(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async () => {
-    const safeContent = content ? content.trim() : '';
-
-    if (!clubId) {
-      alert('Error: Club ID not found. Please reload the page.');
-      return;
-    }
-
-    if (!safeContent && images.length === 0) {
-      alert('Please enter content or add images!');
+    const safeContent = content?.trim() || '';
+    if (!safeContent && images.length === 0 && existingImages.length === 0) {
+      alert('Post cannot be empty!');
       return;
     }
 
     setIsSubmitting(true);
-
-    // --- BƯỚC KHẮC PHỤC: Gửi clubId và content trực tiếp (FormData Phẳng) ---
     const formData = new FormData();
 
-    // 1. Gửi dữ liệu text dưới dạng trường độc lập (khớp với DTO CreatePostRequest)
-    // Backend đang tìm kiếm 2 trường này trực tiếp, chúng ta cung cấp chúng.
-    formData.append('clubId', clubId); // UUID string hợp lệ
-    formData.append('content', safeContent); // Chuỗi nội dung an toàn
+    // 1. Luôn gửi content (hoặc 'data' tùy theo tên field Backend nhận)
+    formData.append('content', safeContent);
 
-    // 2. Thêm các file ảnh dưới tên trường 'images'
-    images.forEach(file => {
-      formData.append('images', file);
-    });
-    // -------------------------------------------------------------
+    // 2. CHỈ gửi những file ẢNH MỚI (binary)
+    // Nếu không có ảnh mới, images.length = 0, vòng lặp này sẽ không chạy
+    // Điều này giúp hàm Create vẫn đúng (vì lúc create images là mảng mới)
+    if (images.length > 0) {
+      images.forEach(file => {
+        formData.append('images', file);
+      });
+    }
+    // 3. XỬ LÝ ẢNH CŨ (Quan trọng):
+    // Nếu Backend của bạn không hỗ trợ nhận List<String> trong UpdatePostRequest
+    // mà chỉ có List<MultipartFile>, việc gửi string vào đó sẽ gây lỗi.
+    // GIẢI PHÁP: Nếu bạn nói "không cần gửi lại ảnh cũ", hãy thử XÓA dòng gửi existingImages đi.
+    // formData.append('existingImages', JSON.stringify(existingImages)); <--- BỎ DÒNG NÀY
 
     try {
-      await postService.createPost(formData);
-      alert('Post created successfully!');
+      let response;
+      if (isEditMode) {
+        response = await postService.updatePost(initialData.postId, formData);
+      } else {
+        formData.append('clubId', clubId);
+        response = await postService.createPost(formData);
+      }
+
+      if (onSuccess && response) {
+        onSuccess(response.data || response);
+      }
       handleClose();
     } catch (error) {
-      console.error('Error uploading post:', error);
-      alert('An error occurred. Please try again!');
+      console.error('Error:', error);
+      alert('Failed to save post.');
     } finally {
       setIsSubmitting(false);
     }
   };
-  // Không render nếu modal đóng
+
   if (!isOpen) return null;
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center'>
-      {/* Overlay */}
       <div className='absolute inset-0 bg-black/50' onClick={handleClose} />
 
-      {/* Modal Content */}
       <div className='relative z-10 w-full max-w-lg rounded-xl bg-white shadow-xl'>
-        {/* Header */}
         <div className='flex items-center justify-between border-b border-gray-200 px-4 py-3'>
           <h2 className='text-lg font-semibold text-gray-800'>
-            Create new post
+            {isEditMode ? 'Edit post' : 'Create new post'}
           </h2>
           <button
             onClick={handleClose}
-            className='rounded-full p-1 text-gray-500 transition-colors hover:bg-gray-100'
+            className='rounded-full p-1 text-gray-500 hover:bg-gray-100'
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Body */}
         <div className='p-4'>
-          {/* Textarea */}
           <textarea
             value={content}
             onChange={e => setContent(e.target.value)}
-            placeholder='What do you want to share?'
+            placeholder='What is on your mind?'
             rows={5}
-            className='w-full resize-none border-none bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none'
+            className='w-full resize-none border-none bg-transparent text-sm text-gray-700 outline-none'
           />
 
-          {/* Image Previews */}
-          {imagePreviews.length > 0 && (
-            <div className='mt-3 grid grid-cols-3 gap-2'>
-              {imagePreviews.map((preview, index) => (
-                <div key={index} className='relative'>
-                  <img
-                    src={preview}
-                    alt={`Preview ${index + 1}`}
-                    className='h-24 w-full rounded-lg object-cover'
-                  />
-                  <button
-                    onClick={() => handleRemoveImage(index)}
-                    className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white shadow-md hover:bg-red-600'
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* 💡 Combined Image Previews (Existing + New) */}
+          <div className='mt-3 grid grid-cols-3 gap-2'>
+            {/* Server images */}
+            {existingImages.map((url, index) => (
+              <div key={`old-${index}`} className='relative'>
+                <img
+                  src={url}
+                  className='h-24 w-full rounded-lg object-cover opacity-80'
+                  alt='Old'
+                />
+                <button
+                  onClick={() => handleRemoveExistingImage(index)}
+                  className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white'
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+            {/* Locally selected images */}
+            {imagePreviews.map((preview, index) => (
+              <div key={`new-${index}`} className='relative'>
+                <img
+                  src={preview}
+                  className='h-24 w-full rounded-lg border-2 border-blue-400 object-cover'
+                  alt='New'
+                />
+                <button
+                  onClick={() => handleRemoveNewImage(index)}
+                  className='absolute -top-1 -right-1 rounded-full bg-red-500 p-1 text-white'
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Footer */}
         <div className='flex items-center justify-between border-t border-gray-200 px-4 py-3'>
-          {/* Action Icons */}
           <div className='flex items-center gap-3'>
-            {/* Image Upload */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              className='rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100'
+              className='rounded-full p-2 text-gray-500 hover:bg-gray-100'
             >
               <Image size={20} />
             </button>
@@ -165,20 +193,19 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
               onChange={handleImageSelect}
               className='hidden'
             />
-
-            {/* Emoji (placeholder) */}
-            <button className='rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100'>
-              <Smile size={20} />
-            </button>
           </div>
 
-          {/* Submit Button */}
           <button
             onClick={handleSubmit}
-            disabled={isSubmitting || (!content.trim() && images.length === 0)}
-            className='rounded-full border border-gray-300 px-6 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50'
+            disabled={
+              isSubmitting ||
+              (!content.trim() &&
+                images.length === 0 &&
+                existingImages.length === 0)
+            }
+            className='rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50'
           >
-            {isSubmitting ? 'Posting...' : 'Post'}
+            {isSubmitting ? 'Saving...' : isEditMode ? 'Update' : 'Post'}
           </button>
         </div>
       </div>

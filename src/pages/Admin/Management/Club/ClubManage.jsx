@@ -92,7 +92,7 @@ export default function ClubManage() {
     <ManagementFrame
       title='Club Management'
       placeholder='Search for a club...'
-      extraButton='+ New Club'
+      extraButton=''
       tabs={['Active', 'Pending', 'Update']}
       activeTab={activeTab}
       onTabChange={setActiveTab}
