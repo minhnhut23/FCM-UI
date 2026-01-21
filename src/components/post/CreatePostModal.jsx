@@ -2,7 +2,12 @@ import { Image, Smile, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { postService } from '../../services/postService';
 
-export default function CreatePostModal({ isOpen, onClose, clubId }) {
+export default function CreatePostModal({
+  isOpen,
+  onClose,
+  clubId,
+  onSuccess,
+}) {
   const [content, setContent] = useState('');
   const [images, setImages] = useState([]); // File images
   const [imagePreviews, setImagePreviews] = useState([]); // Preview URLs
@@ -54,7 +59,7 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
     const safeContent = content ? content.trim() : '';
 
     if (!clubId) {
-      alert('Error: Club ID not found. Please reload the page.');
+      alert('Error: Club ID not found.');
       return;
     }
 
@@ -65,23 +70,23 @@ export default function CreatePostModal({ isOpen, onClose, clubId }) {
 
     setIsSubmitting(true);
 
-    // --- BƯỚC KHẮC PHỤC: Gửi clubId và content trực tiếp (FormData Phẳng) ---
     const formData = new FormData();
-
-    // 1. Gửi dữ liệu text dưới dạng trường độc lập (khớp với DTO CreatePostRequest)
-    // Backend đang tìm kiếm 2 trường này trực tiếp, chúng ta cung cấp chúng.
-    formData.append('clubId', clubId); // UUID string hợp lệ
-    formData.append('content', safeContent); // Chuỗi nội dung an toàn
-
-    // 2. Thêm các file ảnh dưới tên trường 'images'
+    formData.append('clubId', clubId);
+    formData.append('content', safeContent);
     images.forEach(file => {
       formData.append('images', file);
     });
-    // -------------------------------------------------------------
 
     try {
-      await postService.createPost(formData);
-      alert('Post created successfully!');
+      // 1. Giả sử API trả về object bài đăng vừa tạo (bao gồm id, content, imageUrls, userId, createdAt...)
+      const response = await postService.createPost(formData);
+
+      // 2. Gọi callback để cập nhật UI ngay lập tức
+      if (onSuccess && response) {
+        // response thường là data từ backend trả về
+        onSuccess(response.data || response);
+      }
+
       handleClose();
     } catch (error) {
       console.error('Error uploading post:', error);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { useAuth } from '../../../hooks/useAuth'; // Import hook useAuth của bạn
 import PaginationComponent from './AttachedItem/PaginationComponent';
 
 export default function EventsData({ fetchApiFunction, ItemComponent }) {
@@ -10,6 +11,9 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
   const { id } = useParams();
   const size = 10;
 
+  // Lấy thông tin role từ useAuth
+  const { isAdmin } = useAuth();
+
   const handlePageChange = newPage => {
     setPage(newPage - 1);
   };
@@ -19,15 +23,20 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
 
     setIsLoading(true);
     try {
-      // Dùng hàm truyền từ props thay vì gọi cứng service
       const response = await fetchApiFunction({
         id: id,
         page: page,
         size: size,
       });
 
-      // Kiểm tra dữ liệu trả về theo cấu trúc Spring Pageable
-      const content = response?.content || [];
+      let content = response?.content || [];
+
+      // LOGIC KIỂM TRA ROLE:
+      // Nếu không phải Admin, chỉ giữ lại các sự kiện có trạng thái PENDING
+      if (!isAdmin) {
+        content = content.filter(event => event.status === 'ACTIVE');
+      }
+
       setDataList(content);
       setTotalPages(response?.totalPages || 1);
     } catch (error) {
@@ -36,7 +45,7 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
     } finally {
       setIsLoading(false);
     }
-  }, [fetchApiFunction, page, size, id]);
+  }, [fetchApiFunction, page, size, id, isAdmin]); // Thêm isAdmin vào dependency
 
   useEffect(() => {
     fetchData();
@@ -62,7 +71,8 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
             ))}
           </div>
 
-          {totalPages > 1 && (
+          {/* Chỉ hiện phân trang nếu có nhiều trang và không bị lọc hết dữ liệu */}
+          {totalPages > 1 && dataList.length > 0 && (
             <PaginationComponent
               page={page + 1}
               totalPages={totalPages}
