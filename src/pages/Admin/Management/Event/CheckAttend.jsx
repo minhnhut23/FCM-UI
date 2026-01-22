@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
@@ -23,6 +23,7 @@ export default function CheckAttend() {
   const [loadingParticipants, setLoadingParticipants] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [eventDetail, setEventDetail] = useState(null);
+  const navigate = useNavigate();
 
   const { isAdmin, isStudent } = useAuth();
 
@@ -216,7 +217,10 @@ export default function CheckAttend() {
                 } ${isMe ? 'bg-blue-50' : ''} `}
               >
                 <div className='flex items-center gap-3'>
-                  <Avatar src={p.user?.avatarUrl} onClick={() => {}} />
+                  <Avatar
+                    src={p.user?.avatarURL}
+                    onClick={() => navigate(`/profile/${p.user?.id}`)}
+                  />
                   <div>
                     <p className='font-semibold'>
                       {p.user?.name}
