@@ -1,44 +1,77 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
+import { useParams } from 'react-router';
+import { fundService } from '../../../services/fundService';
 import PaginationComponent from '../../common/Frame/AttachedItem/PaginationComponent';
 import RollbackButton from '../../common/Frame/AttachedItem/RollbackButton';
 
 export default function ContributeManage() {
-  // Mock data để test UI
-  const mockContributions = Array.from({ length: 20 }, (_, i) => ({
-    id: i + 1,
-    name: `Member ${i + 1}`,
-    memberId: `M${i + 1}`,
-    amount: Math.floor(Math.random() * 1000000),
-    status: i % 2 === 0 ? 'PAID' : 'UNPAID',
-    paidAt: new Date().toISOString(),
-  }));
+  const { id } = useParams();
+  console.log('Club ID for ContributeManage:', id);
+  const handleNotify = async () => {
+    try {
+      await fundService.notifyFund(id);
+      alert('Đã gửi thông báo đóng quỹ đến các thành viên!');
+    } catch (error) {
+      console.error(error);
+      alert('Gửi thông báo thất bại!');
+    }
+  };
 
+  const [contributions, setContributions] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState('ALL');
   const [page, setPage] = useState(1);
-
-  // 👇 chỉ 6 dòng mỗi trang
   const pageSize = 6;
-  const totalPages = Math.ceil(mockContributions.length / pageSize);
 
-  // Filter + search
-  const filteredContributions = mockContributions.filter(item => {
+  // state cho popup
+  const [selectedMember, setSelectedMember] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await fundService.fetchMemberFundStatus(
+          id,
+          page - 1,
+          pageSize
+        );
+        setContributions(data.content || []);
+      } catch (err) {
+        console.error('API error:', err);
+      }
+    };
+    fetchData();
+  }, [id, page]);
+
+  const filteredContributions = contributions.filter(item => {
     const matchSearch =
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.memberId.toLowerCase().includes(searchTerm.toLowerCase());
+      (item.userName &&
+        item.userName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (item.code && item.code.toLowerCase().includes(searchTerm.toLowerCase()));
 
     if (filter === 'ALL') return matchSearch;
-    if (filter === 'PAID') return item.status === 'PAID' && matchSearch;
-    if (filter === 'UNPAID') return item.status !== 'PAID' && matchSearch;
+    if (filter === 'PAID') return item.isConfirm && matchSearch;
+    if (filter === 'UNPAID') return !item.isConfirm && matchSearch;
     return matchSearch;
   });
 
-  // Pagination slice
+  const totalPages = Math.ceil(filteredContributions.length / pageSize) || 1;
   const paginatedContributions = filteredContributions.slice(
     (page - 1) * pageSize,
     page * pageSize
   );
+
+  // xử lý approve
+  const handleApprove = async () => {
+    try {
+      await fundService.confirmFund(id, selectedMember.id); // 👈 gọi API approve
+      alert(`Đã approve thành viên ${selectedMember.userName}`);
+      setSelectedMember(null); // đóng popup
+    } catch (err) {
+      console.error(err);
+      alert('Approve thất bại!');
+    }
+  };
 
   return (
     <div className='space-y-6 px-2'>
@@ -50,7 +83,10 @@ export default function ContributeManage() {
         <h1 className='text-2xl font-bold text-gray-800'>
           Fund Contribution Management
         </h1>
-        <button className='rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'>
+        <button
+          onClick={handleNotify}
+          className='rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
+        >
           Notify
         </button>
       </div>
@@ -83,7 +119,6 @@ export default function ContributeManage() {
           ))}
         </div>
       </div>
-
       {/* Bảng danh sách */}
       <div className='rounded-t-md border border-gray-300'>
         <table className='w-full table-fixed'>
@@ -100,39 +135,38 @@ export default function ContributeManage() {
                 <td className='px-4 py-2'>
                   <div className='flex flex-col items-start'>
                     <p className='font-medium break-words text-gray-800'>
-                      {item.name}
+                      {item.userName}
                     </p>
                     <span className='mt-1 text-xs text-gray-500 italic'>
-                      {item.memberId}
+                      {item.code}
                     </span>
                   </div>
                 </td>
                 <td
-                  className={`px-4 py-2 font-semibold ${
-                    item.status === 'PAID' ? 'text-green-600' : 'text-black'
-                  }`}
+                  className={`px-4 py-2 font-semibold ${item.isConfirm ? 'text-green-600' : 'text-black'}`}
                 >
-                  {item.status === 'PAID'
-                    ? `+${item.amount.toLocaleString('vi-VN')}₫`
-                    : `${item.amount.toLocaleString('vi-VN')}₫`}
+                  {item.amount}₫
                 </td>
                 <td className='px-4 py-2'>
-                  {item.status === 'PAID' ? (
+                  {item.isConfirm ? (
                     <div className='flex flex-col items-center text-xs font-semibold text-green-700'>
                       <span>Paid</span>
                       <span>
                         (
-                        {new Date(item.paidAt).toLocaleDateString('vi-VN', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric',
-                        })}
+                        {new Date(item.confirmDate).toLocaleDateString(
+                          'vi-VN',
+                          {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                          }
+                        )}
                         )
                       </span>
                     </div>
                   ) : (
                     <button
-                      onClick={() => alert(`Approve member ${item.id}`)}
+                      onClick={() => setSelectedMember(item)}
                       className='rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700'
                     >
                       Approve
@@ -144,12 +178,44 @@ export default function ContributeManage() {
           </tbody>
         </table>
       </div>
-
       <PaginationComponent
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
+      {/* ✅ Popup Approve */}
+      {selectedMember && (
+        <div className='bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center'>
+          <div className='w-96 rounded-lg bg-white p-6 shadow-lg'>
+            <h2 className='mb-4 text-lg font-bold text-gray-800'>
+              Xác nhận Approve
+            </h2>
+            <p className='mb-6 text-gray-700'>
+              Bạn có chắc muốn approve thành viên{' '}
+              <span className='font-semibold'>{selectedMember.userName}</span>{' '}
+              (Mã: {selectedMember.code}) với số tiền{' '}
+              <span className='font-semibold text-blue-600'>
+                {selectedMember.amount}₫
+              </span>
+              ?
+            </p>
+            <div className='flex justify-end gap-3'>
+              <button
+                onClick={() => setSelectedMember(null)}
+                className='rounded-full bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleApprove}
+                className='rounded-full bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700'
+              >
+                Approve
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

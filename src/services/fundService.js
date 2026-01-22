@@ -95,9 +95,11 @@ export const fundService = {
   /**
    * PUT /clubs/{clubId}/fund/confirm
    */
-  confirmFund: async clubId => {
-    const response = await put(`/clubs/${clubId}/fund/confirm`);
-    return response.data; // Trả về { fundMemberId: "..." }
+  confirmFund: async (clubId, fundMemberId) => {
+    const response = await put(`/clubs/${clubId}/fund/confirm`, {
+      fundMemberId: fundMemberId,
+    });
+    return response.data;
   },
 
   // 11. Thủ quỹ xem trạng thái đóng quỹ của các thành viên
