@@ -172,20 +172,21 @@ export default function CommentModal() {
       setReplyText('');
       setReplyingToId(null);
     } catch (error) {
-      alert('Gửi bình luận thất bại!');
+      alert('Failed to post comment!');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteComment = async commentId => {
-    if (!window.confirm('Bạn có chắc muốn xóa bình luận này?')) return;
+    if (!window.confirm('Are you sure you want to delete this comment?'))
+      return;
     try {
       await postService.deleteComment(commentId);
       await fetchCommentsAndUsers();
       setActiveMenuId(null);
     } catch (error) {
-      alert('Xóa thất bại!');
+      alert('Delete failed!');
     }
   };
 
@@ -199,7 +200,7 @@ export default function CommentModal() {
       setEditingCommentId(null);
       setEditValue('');
     } catch (error) {
-      alert('Cập nhật thất bại!');
+      alert('Update fail!');
     } finally {
       setIsSubmitting(false);
     }
