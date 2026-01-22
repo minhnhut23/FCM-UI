@@ -1,47 +1,75 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FaInfoCircle } from 'react-icons/fa';
 import { IoSearchOutline } from 'react-icons/io5';
 import { useParams } from 'react-router';
 import { fundService } from '../../../services/fundService';
 import PaginationComponent from '../../common/Frame/AttachedItem/PaginationComponent';
 import RollbackButton from '../../common/Frame/AttachedItem/RollbackButton';
 
+const getCurrentSemester = () => {
+  const month = new Date().getMonth() + 1;
+  if (month >= 1 && month <= 4) return 'Spring';
+  if (month <= 8) return 'Summer';
+  return 'Fall';
+};
+
+const SEMESTERS = ['Spring', 'Summer', 'Fall'];
+
 export default function ContributeManage() {
   const { id } = useParams();
-  console.log('Club ID for ContributeManage:', id);
-  const handleNotify = async () => {
-    try {
-      await fundService.notifyFund(id);
-      alert('Đã gửi thông báo đóng quỹ đến các thành viên!');
-    } catch (error) {
-      console.error(error);
-      alert('Gửi thông báo thất bại!');
-    }
-  };
-
   const [contributions, setContributions] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   const pageSize = 6;
 
-  // state cho popup
+  const currentYear = new Date().getFullYear();
+  const yearOptions = useMemo(() => {
+    return Array.from({ length: 5 }, (_, i) => currentYear - 3 + i);
+  }, [currentYear]);
+
+  const [semester, setSemester] = useState(getCurrentSemester());
+  const [year, setYear] = useState(currentYear);
+  const [error, setError] = useState(null);
   const [selectedMember, setSelectedMember] = useState(null);
 
+  const fetchData = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await fundService.fetchMemberFundStatus(
+        id,
+        page - 1,
+        pageSize,
+        semester,
+        year
+      );
+      setContributions(data.content || []);
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message ||
+        'Current semester fund has not been announced.';
+      setError(errorMessage);
+      setContributions([]);
+    }
+  }, [id, page, semester, year]);
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await fundService.fetchMemberFundStatus(
-          id,
-          page - 1,
-          pageSize
-        );
-        setContributions(data.content || []);
-      } catch (err) {
-        console.error('API error:', err);
-      }
-    };
     fetchData();
-  }, [id, page]);
+  }, [fetchData]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [semester, year, filter, searchTerm]);
+
+  const handleNotify = async () => {
+    try {
+      await fundService.notifyFund(id);
+      alert('Notification sent successfully!');
+      fetchData();
+    } catch (error) {
+      alert('Sending notification failed!');
+    }
+  };
 
   const filteredContributions = contributions.filter(item => {
     const matchSearch =
@@ -61,15 +89,13 @@ export default function ContributeManage() {
     page * pageSize
   );
 
-  // xử lý approve
   const handleApprove = async () => {
     try {
-      await fundService.confirmFund(id, selectedMember.id); // 👈 gọi API approve
-      alert(`Đã approve thành viên ${selectedMember.userName}`);
-      setSelectedMember(null); // đóng popup
+      await fundService.confirmFund(id, selectedMember.id);
+      setSelectedMember(null);
+      fetchData();
     } catch (err) {
-      console.error(err);
-      alert('Approve thất bại!');
+      alert('Approval failed!');
     }
   };
 
@@ -79,138 +105,225 @@ export default function ContributeManage() {
         onClick={() => window.history.back()}
         label='Back to club'
       />
+
       <div className='flex items-center justify-between'>
-        <h1 className='text-2xl font-bold text-gray-800'>
+        <h1 className='text-2xl font-bold tracking-tight text-gray-800'>
           Fund Contribution Management
         </h1>
         <button
           onClick={handleNotify}
-          className='rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
+          className='rounded-full bg-blue-600 px-6 py-2 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 active:scale-95'
         >
-          Notify
+          Notify Members
         </button>
       </div>
-      {/* Thanh tìm kiếm + Bộ lọc */}
-      <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-        <div className='relative w-full md:w-1/2'>
-          <input
-            type='text'
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder='Search for members...'
-            className='w-full rounded-full border border-gray-300 bg-white py-2 pr-10 pl-4 focus:ring-2 focus:ring-blue-500 focus:outline-none'
-          />
-          <IoSearchOutline className='absolute top-2.5 right-3 h-5 w-5 text-gray-500' />
-        </div>
 
-        <div className='flex gap-2'>
-          {['ALL', 'PAID', 'UNPAID'].map(type => (
-            <button
-              key={type}
-              onClick={() => setFilter(type)}
-              className={`rounded-full px-4 py-2 text-sm font-medium ${
-                filter === type
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+      {/* Main Filter Toolbar */}
+      <div className='rounded-2xl border border-gray-200 bg-white p-4 shadow-sm'>
+        <div className='flex flex-wrap items-center gap-4'>
+          {/* Semester Selector */}
+          <div className='flex flex-col gap-1'>
+            <label className='ml-1 text-[10px] font-black text-gray-400 uppercase'>
+              Semester
+            </label>
+            <select
+              value={semester}
+              onChange={e => setSemester(e.target.value)}
+              className='min-w-[120px] rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500'
             >
-              {type === 'ALL' ? 'All' : type === 'PAID' ? 'Paid' : 'Unpaid'}
-            </button>
-          ))}
+              {SEMESTERS.map(s => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Year Selector */}
+          <div className='flex flex-col gap-1'>
+            <label className='ml-1 text-[10px] font-black text-gray-400 uppercase'>
+              Year
+            </label>
+            <select
+              value={year}
+              onChange={e => setYear(Number(e.target.value))}
+              className='min-w-[100px] rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500'
+            >
+              {yearOptions.map(y => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Search bar & Status Tabs container */}
+          <div className='flex min-w-[500px] flex-1 items-end gap-3'>
+            {/* Search Input */}
+            <div className='flex flex-1 flex-col gap-1'>
+              <label className='ml-1 text-[10px] font-black text-gray-400 uppercase'>
+                Search
+              </label>
+              <div className='relative'>
+                <input
+                  type='text'
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  placeholder='Search name or student code...'
+                  className='w-full rounded-xl border border-gray-300 py-2.5 pr-10 pl-4 text-sm transition-all outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
+                />
+                <IoSearchOutline className='absolute top-3 right-3 h-5 w-5 text-gray-400' />
+              </div>
+            </div>
+
+            {/* Status Tabs (To the right of Search) */}
+            <div className='flex flex-col gap-1'>
+              <label className='ml-1 text-[10px] font-black text-gray-400 uppercase'>
+                Status
+              </label>
+              <div className='flex rounded-xl border border-gray-200 bg-gray-100 p-1'>
+                {['ALL', 'PAID', 'UNPAID'].map(type => (
+                  <button
+                    key={type}
+                    onClick={() => setFilter(type)}
+                    className={`rounded-lg px-4 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
+                      filter === type
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    {type === 'ALL'
+                      ? 'All'
+                      : type === 'PAID'
+                        ? 'Paid'
+                        : 'Unpaid'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      {/* Bảng danh sách */}
-      <div className='rounded-t-md border border-gray-300'>
-        <table className='w-full table-fixed'>
-          <thead>
-            <tr className='bg-gray-300 text-center text-sm font-semibold'>
-              <th className='w-2/5 px-4 py-2'>Members</th>
-              <th className='w-1/5 px-4 py-2'>Contribution amount</th>
-              <th className='w-1/5 px-4 py-2'>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedContributions.map(item => (
-              <tr key={item.id} className='text-center text-sm'>
-                <td className='px-4 py-2'>
-                  <div className='flex flex-col items-start'>
-                    <p className='font-medium break-words text-gray-800'>
-                      {item.userName}
-                    </p>
-                    <span className='mt-1 text-xs text-gray-500 italic'>
-                      {item.code}
-                    </span>
-                  </div>
-                </td>
-                <td
-                  className={`px-4 py-2 font-semibold ${item.isConfirm ? 'text-green-600' : 'text-black'}`}
-                >
-                  {item.amount}₫
-                </td>
-                <td className='px-4 py-2'>
-                  {item.isConfirm ? (
-                    <div className='flex flex-col items-center text-xs font-semibold text-green-700'>
-                      <span>Paid</span>
-                      <span>
-                        (
-                        {new Date(item.confirmDate).toLocaleDateString(
-                          'vi-VN',
-                          {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                          }
-                        )}
-                        )
-                      </span>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setSelectedMember(item)}
-                      className='rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700'
-                    >
-                      Approve
-                    </button>
-                  )}
-                </td>
+
+      {/* Table Section */}
+      {error ? (
+        <div className='flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 py-24'>
+          <FaInfoCircle size={32} className='mb-4 text-orange-400' />
+          <p className='text-lg font-medium text-gray-600'>{error}</p>
+        </div>
+      ) : (
+        <div className='overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm'>
+          <table className='w-full table-fixed'>
+            <thead className='border-b border-gray-200 bg-gray-50'>
+              <tr className='text-[11px] font-black tracking-widest text-gray-400 uppercase'>
+                <th className='w-2/5 px-6 py-4 text-left font-black'>
+                  Member Information
+                </th>
+                <th className='w-1/5 px-6 py-4 text-center font-black'>
+                  Amount
+                </th>
+                <th className='w-1/5 px-6 py-4 text-center font-black'>
+                  Status
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className='divide-y divide-gray-100'>
+              {paginatedContributions.length > 0 ? (
+                paginatedContributions.map(item => (
+                  <tr
+                    key={item.id}
+                    className='group transition-colors hover:bg-blue-50/40'
+                  >
+                    <td className='px-6 py-4'>
+                      <div className='flex flex-col'>
+                        <span className='font-bold text-gray-800'>
+                          {item.userName}
+                        </span>
+                        <span className='font-mono text-[10px] tracking-tighter text-gray-400 uppercase'>
+                          {item.code}
+                        </span>
+                      </div>
+                    </td>
+                    <td className='px-6 py-4 text-center'>
+                      <span
+                        className={`text-sm font-bold ${item.isConfirm ? 'text-green-600' : 'text-gray-700'}`}
+                      >
+                        {item.amount.toLocaleString()}₫
+                      </span>
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='flex justify-center'>
+                        {item.isConfirm ? (
+                          <div className='inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-[10px] font-bold text-green-700 shadow-sm'>
+                            Paid (
+                            {new Date(item.confirmDate).toLocaleDateString(
+                              'en-GB'
+                            )}
+                            )
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setSelectedMember(item)}
+                            className='rounded-lg bg-red-500 px-5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-red-600 active:scale-95'
+                          >
+                            Approve
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={3}
+                    className='py-20 text-center text-sm text-gray-400 italic'
+                  >
+                    No records found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       <PaginationComponent
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
-      {/* ✅ Popup Approve */}
+
+      {/* Confirm Approval Modal */}
       {selectedMember && (
-        <div className='bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center'>
-          <div className='w-96 rounded-lg bg-white p-6 shadow-lg'>
-            <h2 className='mb-4 text-lg font-bold text-gray-800'>
-              Xác nhận Approve
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm'>
+          <div className='animate-in fade-in zoom-in w-[400px] rounded-3xl bg-white p-8 shadow-2xl duration-200'>
+            <h2 className='mb-2 text-xl font-black text-gray-800'>
+              Approval Required
             </h2>
-            <p className='mb-6 text-gray-700'>
-              Bạn có chắc muốn approve thành viên{' '}
-              <span className='font-semibold'>{selectedMember.userName}</span>{' '}
-              (Mã: {selectedMember.code}) với số tiền{' '}
-              <span className='font-semibold text-blue-600'>
-                {selectedMember.amount}₫
+            <p className='mb-8 text-sm leading-relaxed text-gray-500'>
+              Are you sure you want to approve payment for{' '}
+              <span className='font-bold text-gray-800'>
+                {selectedMember.userName}
               </span>
-              ?
+              ? This will add{' '}
+              <span className='font-bold text-blue-600'>
+                {selectedMember.amount.toLocaleString()}₫
+              </span>{' '}
+              to the fund.
             </p>
-            <div className='flex justify-end gap-3'>
+            <div className='flex gap-3'>
               <button
                 onClick={() => setSelectedMember(null)}
-                className='rounded-full bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-400 hover:text-white'
+                className='flex-1 rounded-xl bg-gray-100 py-3 text-sm font-bold text-gray-600 transition-all hover:bg-gray-200'
               >
                 Cancel
               </button>
               <button
                 onClick={handleApprove}
-                className='rounded-full bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700'
+                className='flex-1 rounded-xl bg-green-600 py-3 text-sm font-bold text-white shadow-lg shadow-green-100 transition-all hover:bg-green-700'
               >
-                Approve
+                Confirm
               </button>
             </div>
           </div>
