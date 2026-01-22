@@ -12,7 +12,7 @@ export default function Home() {
 
   const { isLoading: isAuthLoading } = useAuthGuard([], false);
 
-  const { posts, loading: isPostsLoading } = useFetchPosts();
+  const { posts, loading: isPostsLoading, setPosts } = useFetchPosts();
   const parentRef = useRef(null);
 
   const rowVirtualizer = useVirtualizer({
@@ -34,7 +34,19 @@ export default function Home() {
         Loading...
       </div>
     );
-
+  const handlePostUpdated = updatedPost => {
+    setPosts(prevData =>
+      prevData.map(post =>
+        // Tìm bài viết cũ dựa trên ID và thay thế hoàn toàn bằng bài viết mới từ server
+        post.postId === updatedPost.postId ? { ...post, ...updatedPost } : post
+      )
+    );
+  };
+  const handlePostDeleted = deletedPostId => {
+    setPosts(prev => {
+      return prev.filter(post => post.postId !== deletedPostId);
+    });
+  };
   return (
     <div ref={parentRef}>
       <div
@@ -59,7 +71,12 @@ export default function Home() {
               className='flex flex-col'
               data-index={vItem.index}
             >
-              <LandingPosts post={post} author={post.author} />
+              <LandingPosts
+                post={post}
+                author={post.author}
+                onPostDeleted={handlePostDeleted}
+                onPostUpdated={handlePostUpdated}
+              />
             </div>
           );
         })}

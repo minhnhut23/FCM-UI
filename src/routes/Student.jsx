@@ -5,16 +5,17 @@ import RequestMemberUpdate from '../pages/Student/Manager/RequestMemberUpdate';
 const PostDetail = lazy(() => import('../pages/Student/Post/PostDetail'));
 const ClubPage = lazy(() => import('../pages/Student/Club/ClubPage'));
 const ClubFeedback = lazy(
-  () => import('../pages/Student/Feedback/FeedbackClub/ClubFeedback')
+  () => import('../pages/Student/Feedback/FeedbackClub/ListFeedbackClub')
 );
 
 import CreateEvent from '../pages/Student/Event/CreateEvent';
+
 const UpdateClub = lazy(() => import('../pages/Student/Club/UpdateClub'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
 );
-const FeedbackManage = lazy(
-  () => import('../pages/Student/Feedback/FeedbackEvent/FeedbackManage')
+const ListFeedbackEvent = lazy(
+  () => import('../pages/Student/Feedback/FeedbackEvent/ListFeedbackEvent')
 );
 
 const MemberRequests = lazy(
@@ -58,7 +59,7 @@ export const studentRoutes = {
     { path: 'form/createclub', element: <CreateClub /> },
     { path: 'stdclb', element: <StdClubsState /> },
     { path: 'form/createevt/:id', element: <CreateEvent /> },
-    { path: 'event/feedback-list/:id', element: <FeedbackManage /> },
+    { path: 'event/feedback-list/:id', element: <ListFeedbackEvent /> },
     { path: 'event/feedback/:id', element: <DetailFeedbackManage /> },
     { path: 'event/feedback/create', element: <FormFeedback /> },
     { path: 'club/fund/:id', element: <FundManagement /> },

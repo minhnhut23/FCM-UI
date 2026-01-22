@@ -1,8 +1,13 @@
 import { IoPerson } from 'react-icons/io5';
+import { useNavigate } from 'react-router';
 
 export default function StudentManageTable({ student }) {
+  const navigate = useNavigate();
   return (
-    <div className='flex w-54 items-center gap-3 rounded-lg border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md'>
+    <div
+      className='flex w-54 items-center gap-3 rounded-lg border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md'
+      onClick={() => navigate(`/profile/${student.id}`)}
+    >
       {student?.avatarURL ? (
         <img
           src={student.avatarURL}
