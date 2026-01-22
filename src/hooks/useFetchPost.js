@@ -42,5 +42,5 @@ export function useFetchPosts(clubId = null) {
     };
   }, [clubId]);
 
-  return { posts, loading };
+  return { posts, loading, setPosts };
 }

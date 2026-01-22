@@ -12,6 +12,7 @@ import { useNavigate, useParams } from 'react-router';
 import Swal from 'sweetalert2';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import ImageCarousel from '../../../components/gallery/ImageCarousel';
+import { useAuth } from '../../../hooks/useAuth';
 import { eventService } from '../../../services/eventService';
 
 // Initial state
@@ -82,7 +83,7 @@ export default function EventDetail() {
   const [event, setEvent] = useState(initialEventState);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-
+  const { isAdmin, isStudent } = useAuth();
   // Participation State
   const [isJoined, setIsJoined] = useState(false);
   const [isParticipationLoading, setIsParticipationLoading] = useState(false);
@@ -282,31 +283,32 @@ export default function EventDetail() {
           <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
             {event.name}
           </h1>
-          {event.status === 'ACTIVE' && (
-            <button
-              onClick={isJoined ? handleCancelJoin : handleJoinEvent}
-              disabled={isParticipationLoading}
-              className={`flex min-w-[150px] items-center justify-center space-x-1 rounded-full px-4 py-2 font-semibold transition ${
-                isJoined
-                  ? 'bg-red-500 text-white hover:bg-red-600'
-                  : 'bg-green-500 text-white hover:bg-green-600'
-              } disabled:opacity-50`}
-            >
-              {isParticipationLoading ? (
-                <span>Processing...</span>
-              ) : isJoined ? (
-                <>
-                  <IoCloseCircleOutline className='h-5 w-5' />
-                  <span>Cancel Join</span>
-                </>
-              ) : (
-                <>
-                  <IoAddCircleOutline className='h-5 w-5' />
-                  <span>Join Event</span>
-                </>
-              )}
-            </button>
-          )}
+          {isAdmin ||
+            (isStudent && event.status === 'ACTIVE' && (
+              <button
+                onClick={isJoined ? handleCancelJoin : handleJoinEvent}
+                disabled={isParticipationLoading}
+                className={`flex min-w-[150px] items-center justify-center space-x-1 rounded-full px-4 py-2 font-semibold transition ${
+                  isJoined
+                    ? 'bg-red-500 text-white hover:bg-red-600'
+                    : 'bg-green-500 text-white hover:bg-green-600'
+                } disabled:opacity-50`}
+              >
+                {isParticipationLoading ? (
+                  <span>Processing...</span>
+                ) : isJoined ? (
+                  <>
+                    <IoCloseCircleOutline className='h-5 w-5' />
+                    <span>Cancel Join</span>
+                  </>
+                ) : (
+                  <>
+                    <IoAddCircleOutline className='h-5 w-5' />
+                    <span>Join Event</span>
+                  </>
+                )}
+              </button>
+            ))}
         </div>
 
         {/* Status Chip */}

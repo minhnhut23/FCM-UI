@@ -100,10 +100,10 @@ export default function FormFeedback() {
     );
 
   return (
-    <div className='min-h-screen bg-white p-6 font-sans antialiased'>
+    <div className='min-h-screen bg-white p-4 antialiased'>
       <BackButton />
       <div className='mx-auto max-w-4xl px-6 py-10'>
-        <h1 className='text-3xl font-bold tracking-tight text-orange-600'>
+        <h1 className='text-2xl font-bold tracking-tight text-orange-600'>
           {form.title}
         </h1>
         <p className='mt-3 text-base text-gray-500'>{form.description}</p>
@@ -139,7 +139,7 @@ export default function FormFeedback() {
                       checked={answers[q.id] === opt}
                       onChange={() => handleChange(q.id, opt)}
                     />
-                    <span className='text-md font-medium'>{opt}</span>
+                    <span className='text-base font-medium'>{opt}</span>
                   </label>
                 ))}
 
@@ -156,7 +156,7 @@ export default function FormFeedback() {
                       checked={(answers[q.id] || []).includes(opt)}
                       onChange={() => handleCheckboxChange(q.id, opt)}
                     />
-                    <span className='text-md font-medium'>{opt}</span>
+                    <span className='text-base font-medium'>{opt}</span>
                   </label>
                 ))}
 
@@ -173,7 +173,7 @@ export default function FormFeedback() {
           </div>
         ))}
 
-        <div className='flex flex-col items-start gap-6 border-t pt-10'>
+        <div className='flex flex-col items-start gap-6 pt-10'>
           {error && (
             <p className='text-sm font-bold text-red-500 uppercase'>{error}</p>
           )}
@@ -182,7 +182,7 @@ export default function FormFeedback() {
             disabled={isSubmitting}
             className='min-w-[200px] rounded-full bg-orange-600 px-8 py-4 font-bold text-white shadow-xl shadow-orange-200 transition-all hover:bg-orange-700 active:scale-95 disabled:bg-gray-400'
           >
-            {isSubmitting ? 'Sending...' : 'Complete & Send '}
+            {isSubmitting ? 'Sending...' : 'Send'}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import useGallery from '../../hooks/useGallery';
 import ImageModal from './ImageModal';
 
@@ -77,15 +78,17 @@ const PostGallery = ({ images }) => {
       )}
 
       {/* Modal hiển thị ảnh to chi tiết */}
-      {selectedIndex !== null && (
-        <ImageModal
-          images={imageUrls}
-          currentIndex={selectedIndex}
-          onClose={closeModal}
-          onNext={nextImg}
-          onPrev={prevImg}
-        />
-      )}
+      {selectedIndex !== null &&
+        createPortal(
+          <ImageModal
+            images={imageUrls}
+            currentIndex={selectedIndex}
+            onClose={closeModal}
+            onNext={nextImg}
+            onPrev={prevImg}
+          />,
+          document.getElementById('modal')
+        )}
     </>
   );
 };

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   IoChatbubbleEllipsesOutline,
   IoEllipsisHorizontal,
@@ -329,15 +330,18 @@ export default function LandingPosts({
         </button>
       </div>
 
-      <CreatePostModal
-        clubId={post.clubId}
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        initialData={post}
-        onSuccess={updatedPost => {
-          onPostUpdated(updatedPost);
-        }}
-      />
+      {createPortal(
+        <CreatePostModal
+          clubId={post.clubId}
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          initialData={post}
+          onSuccess={updatedPost => {
+            onPostUpdated(updatedPost);
+          }}
+        />,
+        document.getElementById('modal')
+      )}
     </div>
   );
 }

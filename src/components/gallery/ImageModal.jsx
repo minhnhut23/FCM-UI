@@ -10,7 +10,7 @@ export default function ImageModal({
   if (currentIndex === null) return null;
 
   return (
-    <div className='fixed inset-0 z-[100000] flex items-center justify-center bg-black/90 backdrop-blur-sm'>
+    <div className='fixed inset-0 top-0 left-0 z-[100000] flex h-dvh w-dvw items-center justify-center bg-black/90 backdrop-blur-sm'>
       {/* Nút đóng */}
       <button
         onClick={onClose}

@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoCaretDown } from 'react-icons/io5';
 import { RiVipCrownFill } from 'react-icons/ri';
+import { userService } from '../../../../services/userService';
 import ReasonPopup from '../../../club/ReasonPopup';
 import Avatar from '../../../common/Frame/Avatar';
 
+// Assuming your API service is imported like this:
+// import { getUserById } from '../../../services/userService';
+
 export default function MemberPlate({ student, onChangePosition, onKickOut }) {
+  const [studentInfo, setStudent] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showKickPopup, setShowKickPopup] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -12,21 +18,24 @@ export default function MemberPlate({ student, onChangePosition, onKickOut }) {
   const menuRef = useRef(null);
   const btnRef = useRef(null);
 
-  const roleColors = {
-    president: 'text-red-600',
-    'vice president': 'text-blue-600',
-    treasurer: 'text-green-600',
-    member: 'text-gray-500',
-  };
+  // 1. Fetch User Data on Mount
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        setLoading(true);
+        const data = await userService.getUserById(student.userId);
+        setStudent(data);
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const roleLabels = {
-    president: 'President',
-    'vice president': 'Vice President',
-    treasurer: 'Treasurer',
-    member: 'Member',
-  };
+    if (student) fetchUserData();
+  }, [student]);
 
-  // Logic đóng menu khi click ngoài
+  // Logic to close menu when clicking outside
   useEffect(() => {
     const onDocClick = e => {
       if (!menuOpen) return;
@@ -43,28 +52,41 @@ export default function MemberPlate({ student, onChangePosition, onKickOut }) {
     return () => document.removeEventListener('mousedown', onDocClick);
   }, [menuOpen]);
 
-  // Hàm xử lý Kick thông qua API
+  const roleColors = {
+    president: 'text-red-600',
+    'vice president': 'text-blue-600',
+    treasurer: 'text-green-600',
+    member: 'text-gray-500',
+  };
+
+  const roleLabels = {
+    president: 'President',
+    'vice president': 'Vice President',
+    treasurer: 'Treasurer',
+    member: 'Member',
+  };
+
   const handleConfirmKick = async reason => {
     setIsSubmitting(true);
     try {
-      // Gọi prop onKickOut được truyền từ cha
-      // Ở trang cha ta đã định nghĩa onKickOut là: (reason) => handleKickMember(id, reason)
       await onKickOut(reason);
-
-      setShowKickPopup(false); // Đóng popup nếu thành công
+      setShowKickPopup(false);
     } catch (error) {
-      // Nếu API lỗi, popup vẫn mở để người dùng biết
-      console.error('Kick failed in component:', error);
+      console.error('Kick failed:', error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (loading)
+    return <div className='h-24 animate-pulse rounded-xl bg-gray-50 p-5'></div>;
+  if (!student) return null;
+
   return (
     <div className='relative flex w-full items-center justify-between gap-3 rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:shadow-md'>
       <div className='flex min-w-0 items-center gap-4'>
         <div className='h-12 w-12 flex-shrink-0'>
-          <Avatar src={student.avatar} onClick={() => {}} />
+          <Avatar src={studentInfo.avatarURL} onClick={() => {}} />
         </div>
         <div className='flex min-w-0 flex-col'>
           <h3 className='text-md truncate font-bold text-gray-900'>
