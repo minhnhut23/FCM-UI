@@ -7,9 +7,9 @@ export default function FundFeeQR() {
   const [bankInfo, setBankInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { clubId } = useParams();
+  const { id } = useParams();
   useEffect(() => {
-    if (!clubId) {
+    if (!id) {
       setError('Không tìm thấy Club ID.');
       setLoading(false);
       return;
@@ -18,7 +18,7 @@ export default function FundFeeQR() {
     const loadBankInfo = async () => {
       try {
         setLoading(true);
-        const data = await fundService.fetchBankInfo(clubId);
+        const data = await fundService.fetchBankInfo(id);
         setBankInfo(data);
       } catch (err) {
         console.error('Lỗi khi lấy thông tin ngân hàng:', err);
@@ -29,7 +29,7 @@ export default function FundFeeQR() {
     };
 
     loadBankInfo();
-  }, []); // [] đảm bảo API chỉ được gọi 1 lần sau khi render đầu tiên
+  }, [id]); // [] đảm bảo API chỉ được gọi 1 lần sau khi render đầu tiên
 
   if (loading) {
     return <div> Loading...</div>;

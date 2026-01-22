@@ -44,6 +44,7 @@ export const adminRoutes = {
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'form/createevt', element: <CreateEvent /> },
+
     { path: 'event/:id/checkattend', element: <CheckAttend /> },
 
     { path: 'student', element: <StudentManage /> },

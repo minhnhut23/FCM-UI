@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import { useParams } from 'react-router';
 import BackButton from '../common/Frame/AttachedItem/BackButton';
 import DetailRow from './DetailRow';
 
 export default function PayFundFeeQR({ paymentData }) {
+  const { id } = useParams();
+  console.log('Payment Data:', id, paymentData);
   const [isConfirmed, setIsConfirmed] = useState(false);
   // 1. Lấy mã ngân hàng (Giả định bạn có paymentData.bankCode)
-  const bankCode = paymentData.accountNumber || '970418'; // Dùng mã mặc định nếu không có
+  const bankCode = paymentData.bankCode || '970418';
+  // Dùng mã mặc định nếu không có
 
   // 2. Định dạng số tiền (Loại bỏ dấu phân cách)
   const amount = paymentData.money
@@ -18,14 +22,23 @@ export default function PayFundFeeQR({ paymentData }) {
     : '';
 
   // --- BƯỚC 2: DỰNG URL MỚI ---
-
   const qrCodeUrl = `https://qr.sepay.vn/img?acc=${paymentData.accountNumber}&bank=${bankCode}&amount=${amount}&des=${description}&template=compact&download=false`;
+
   const handleConfirm = () => {
     // Logic xác nhận thanh toán giả định
     setIsConfirmed(true);
     // Trong ứng dụng thực tế, sẽ có logic gọi API thanh toán ở đây
     console.log('Payment confirmed!');
     alert('Confirmation successful. Please proceed with the bank transfer.');
+  };
+
+  const [isEdited, setIsEdited] = useState(false);
+  const handleEdit = () => {
+    // Logic chỉnh sửa thanh toán giả định
+    setIsEdited(true);
+    // Trong ứng dụng thực tế, sẽ có logic chỉnh sửa ở đây
+    console.log('Payment edit requested!');
+    window.location.href = `/club/fund/QR/edit/${id}`;
   };
 
   return (
@@ -57,8 +70,8 @@ export default function PayFundFeeQR({ paymentData }) {
               <DetailRow
                 label='Amount to transfer'
                 value={
-                  <span className='text-lg font-bold text-red-600'>
-                    {paymentData.money} ₫
+                  <span className='text-lg font-bold text-green-600'>
+                    {paymentData.money}₫
                   </span>
                 }
               />
@@ -92,16 +105,22 @@ export default function PayFundFeeQR({ paymentData }) {
       </div>
 
       {/* Confirmation Button */}
-      <div className='mx-auto mt-8 flex max-w-4xl justify-center'>
+      <div className='mx-auto mt-8 flex max-w-4xl justify-start gap-4'>
+        <button
+          onClick={handleEdit}
+          disabled={isEdited}
+          className='w-full rounded-full bg-gray-200 text-lg font-semibold text-gray-800 shadow-md transition-all duration-200 hover:bg-gray-300 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-32'
+        >
+          {isEdited ? 'Edited' : 'Edit'}
+        </button>
         <button
           onClick={handleConfirm}
           disabled={isConfirmed}
-          className='w-full rounded-lg bg-gray-300 px-6 py-3 text-lg font-semibold text-gray-800 shadow-md transition-all duration-200 hover:bg-gray-400 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-64'
+          className='w-full rounded-full bg-gray-300 px-2 py-2 text-lg font-semibold text-gray-800 shadow-md transition-all duration-200 hover:bg-gray-500 hover:text-gray-200 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-64'
         >
           {isConfirmed ? 'Confirmed' : 'Confirm'}
         </button>
       </div>
-
       {/* Footer Space */}
       <div className='h-12'></div>
     </div>

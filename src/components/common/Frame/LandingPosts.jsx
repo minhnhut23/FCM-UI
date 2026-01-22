@@ -1,41 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IoChatbubbleEllipsesOutline,
   IoEllipsisHorizontal,
   IoHappyOutline,
+  IoPencilOutline,
   IoShareSocialOutline,
+  IoTrashOutline,
 } from 'react-icons/io5';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../../hooks/useAuth';
 import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import { useEmojis } from '../../../providers/EmojiProvider';
 import { postService } from '../../../services/postService';
 import PostGallery from '../../gallery/PostGallery';
-// Xóa import CommentModal nếu không dùng ở đây nữa
-import { useNavigate } from 'react-router'; // Đảm bảo đã import navigate
+import CreatePostModal from '../../post/CreatePostModal';
 import Content from './AttachedItem/Content';
 import Avatar from './Avatar';
 
-export default function LandingPosts({ post, author }) {
+export default function LandingPosts({
+  post,
+  author,
+  onPostDeleted,
+  onPostUpdated,
+}) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [userReaction, setUserReaction] = useState(null);
+
+  // Quản lý danh sách interaction local để cập nhật UI nhanh
+  const [postInteractions, setPostInteractions] = useState(
+    post.reactions || []
+  );
+
+  const menuRef = useRef(null);
   const { login } = useAuth();
   const navigate = useNavigate();
-
   const allEmojis = useEmojis();
-  const { isAuthenticated, user: currentUser } = useAuthGuard([], false);
+  const { isAuthenticated } = useAuthGuard([], false);
 
+  // Lấy currentUser từ Redux để đảm bảo ID luôn chính xác
+  const currentUser = useSelector(state => state['auth']?.user);
+
+  // Đóng menu khi click ra ngoài
   useEffect(() => {
-    if (post.interactions && currentUser && allEmojis.length > 0) {
-      const found = post.interactions.find(
-        inter => inter.userId === currentUser.id
+    const handleClickOutside = event => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowActionMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Đồng bộ hóa userReaction khi currentUser hoặc danh sách tương tác thay đổi
+  useEffect(() => {
+    if (currentUser && allEmojis.length > 0) {
+      const currentId = String(
+        currentUser.id || currentUser.userId
+      ).toLowerCase();
+      const found = postInteractions.find(
+        inter => String(inter.userId || inter.id).toLowerCase() === currentId
       );
+
       if (found) {
         const detail = allEmojis.find(e => e.id === found.emojiId);
         setUserReaction(detail || null);
+      } else {
+        setUserReaction(null);
       }
     }
-  }, [post.interactions, currentUser, allEmojis]);
+  }, [postInteractions, currentUser, allEmojis]);
 
   const requireAuth = callback => {
     if (!isAuthenticated) {
@@ -55,50 +92,144 @@ export default function LandingPosts({ post, author }) {
   };
 
   const handleReact = async emoji => {
+    const previousReaction = userReaction;
+    const previousInteractions = postInteractions;
+
     requireAuth(async () => {
       try {
-        const isRemoving = userReaction?.id === emoji.id;
+        const isRemoving = previousReaction?.id === emoji.id;
+        const currentUserId = currentUser.id || currentUser.userId;
+
+        // 1. Optimistic UI: Cập nhật ngay lập tức
         setUserReaction(isRemoving ? null : emoji);
+
+        if (isRemoving) {
+          setPostInteractions(prev =>
+            prev.filter(
+              i =>
+                String(i.userId || i.id).toLowerCase() !==
+                String(currentUserId).toLowerCase()
+            )
+          );
+        } else {
+          const newInteraction = { userId: currentUserId, emojiId: emoji.id };
+          setPostInteractions(prev => {
+            const filtered = prev.filter(
+              i =>
+                String(i.userId || i.id).toLowerCase() !==
+                String(currentUserId).toLowerCase()
+            );
+            return [...filtered, newInteraction];
+          });
+        }
+
         setShowEmojiPicker(false);
-        await postService.reactPost(post.id, { emojiId: emoji.id });
+
+        // 2. Gọi API (Dùng endpoint updateReactPost đã thống nhất ở bước BE)
+        await postService.updateReactPost(post.postId, { emojiId: emoji.id });
       } catch (error) {
         console.error('Reaction failed', error);
+        // Rollback nếu lỗi
+        setUserReaction(previousReaction);
+        setPostInteractions(previousInteractions);
       }
     });
   };
 
-  // --- CẬP NHẬT HÀM MỞ COMMENT SANG NAVIGATE ---
+  const handleDeletePost = async () => {
+    setShowActionMenu(false);
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      confirmButtonText: 'Yes, delete it!',
+    }).then(async result => {
+      if (result.isConfirmed) {
+        try {
+          await postService.deletePost(post.postId);
+          onPostDeleted(post.postId);
+          Swal.fire('Deleted!', 'Post has been removed.', 'success');
+        } catch (error) {
+          Swal.fire('Error', 'Failed to delete post.', 'error');
+        }
+      }
+    });
+  };
+
   const handleOpenComment = () => {
     requireAuth(() => {
-      // Điều hướng đến Route modal và truyền dữ liệu qua state
-      navigate(`/post/${post.postId || post.id}`, {
-        state: { post, author },
+      navigate(`/post/${post.postId}`, {
+        state: {
+          post: { ...post, reactions: postInteractions }, // Truyền data interaction mới nhất sang modal
+          author,
+          currentUser,
+        },
       });
     });
   };
 
+  // Tính toán icon emoji hiển thị (tối đa 3 icon)
+  const uniqueEmojiIds = [...new Set(postInteractions.map(r => r.emojiId))];
+  const displayEmojis = allEmojis
+    .filter(e => uniqueEmojiIds.includes(e.id))
+    .slice(0, 3);
+
   return (
     <div className='relative mb-5 rounded-lg border border-gray-100 bg-white p-6 shadow-md'>
       {/* Header */}
-      <div
-        className='flex items-center space-x-3'
-        onClick={() => navigate(`/profile/${post.userId}`)}
-      >
+      <div className='flex items-center space-x-3'>
         <Avatar
           src={author?.avatarURL}
           onClick={() => navigate(`/profile/${post.userId}`)}
         />
         <div className='flex-1'>
           <div className='flex items-center justify-between'>
-            <p className='font-semibold'>
+            <div
+              className='cursor-pointer font-semibold'
+              onClick={() => navigate(`/profile/${post.userId}`)}
+            >
               {author?.name || 'System User'}
               <span className='ml-2 text-sm font-normal text-gray-500'>
+                {' '}
                 • {author?.role || 'Member'}
               </span>
-            </p>
-            <button className='text-xl text-gray-400 transition hover:text-black'>
-              <IoEllipsisHorizontal />
-            </button>
+            </div>
+
+            {/* Menu Sửa/Xóa cho chủ bài viết */}
+            {String(currentUser?.id || currentUser?.userId).toLowerCase() ===
+              String(post.userId).toLowerCase() && (
+              <div className='relative' ref={menuRef}>
+                <button
+                  onClick={() => setShowActionMenu(!showActionMenu)}
+                  className='rounded-full p-1 text-xl text-gray-400 transition hover:bg-gray-100 hover:text-black'
+                >
+                  <IoEllipsisHorizontal />
+                </button>
+                {showActionMenu && (
+                  <div className='ring-opacity-5 absolute right-0 z-50 mt-2 w-32 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black'>
+                    <div className='py-1'>
+                      <button
+                        className='flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+                        onClick={() => {
+                          setIsEditModalOpen(true);
+                          setShowActionMenu(false);
+                        }}
+                      >
+                        <IoPencilOutline className='mr-2' /> Edit
+                      </button>
+                      <button
+                        onClick={handleDeletePost}
+                        className='flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50'
+                      >
+                        <IoTrashOutline className='mr-2' /> Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <p className='text-xs text-gray-400'>
             {new Date(post.createdAt).toLocaleDateString()}
@@ -111,9 +242,35 @@ export default function LandingPosts({ post, author }) {
         <PostGallery images={post.imagesUrl} />
       </div>
 
+      {/* HIỂN THỊ SỐ LƯỢNG REACTION */}
+      <div className='mt-4 flex items-center justify-between px-1 text-[13px] text-gray-500'>
+        <div className='flex h-5 items-center space-x-1.5'>
+          {postInteractions.length > 0 && (
+            <>
+              <div className='flex -space-x-1'>
+                {displayEmojis.map(emoji => (
+                  <img
+                    key={emoji.id}
+                    src={emoji.icon}
+                    className='h-4 w-4 rounded-full border border-white bg-white'
+                    alt=''
+                  />
+                ))}
+              </div>
+              <span className='font-medium'>
+                {userReaction
+                  ? postInteractions.length === 1
+                    ? 'You'
+                    : `You and ${postInteractions.length - 1} others`
+                  : postInteractions.length}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
       {/* Actions */}
-      <div className='relative mt-4 flex justify-around border-t pt-2'>
-        {/* REACTION BUTTON */}
+      <div className='relative mt-2 flex justify-around border-t pt-2'>
         <div
           className='relative flex flex-1'
           onMouseEnter={() => setShowEmojiPicker(true)}
@@ -129,7 +286,7 @@ export default function LandingPosts({ post, author }) {
               <img
                 src={userReaction.icon}
                 alt=''
-                className='h-6 w-6 object-contain'
+                className='animate-in zoom-in h-6 w-6 object-contain duration-200'
               />
             ) : (
               <IoHappyOutline size={20} />
@@ -158,7 +315,6 @@ export default function LandingPosts({ post, author }) {
           )}
         </div>
 
-        {/* Comment Button - ĐÃ CẬP NHẬT ONCLICK */}
         <button
           onClick={handleOpenComment}
           className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
@@ -167,12 +323,21 @@ export default function LandingPosts({ post, author }) {
           <span className='text-sm font-bold'>Comment</span>
         </button>
 
-        {/* Share Button */}
         <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'>
           <IoShareSocialOutline size={20} />
           <span className='text-sm font-bold'>Share</span>
         </button>
       </div>
+
+      <CreatePostModal
+        clubId={post.clubId}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        initialData={post}
+        onSuccess={updatedPost => {
+          onPostUpdated(updatedPost);
+        }}
+      />
     </div>
   );
 }

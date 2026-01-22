@@ -20,10 +20,10 @@ export default function LandingPage() {
       {/* Khu vực Nội dung chính (Navbar + Content + Sidebar phải) */}
       <div className='flex max-w-7xl flex-1 flex-col'>
         <div className='sticky top-4 z-20 mb-4 items-center rounded-xl'>
-          <LandingNavbar isScrolling={false} />
+          <LandingNavbar />
         </div>
         {/* Content + Sidebar phải */}
-        <div className='grid flex-1 grid-cols-[1fr_320px] gap-2'>
+        <div className='block flex-1 grid-cols-[1fr_320px] gap-2 xl:grid'>
           {/* Content chính (Main) */}
           {/* Nền trắng, border nhẹ, tạo khối rõ ràng */}
           <main className='rounded-xl'>

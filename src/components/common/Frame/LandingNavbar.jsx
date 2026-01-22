@@ -9,7 +9,7 @@ import ProfileButton from '../../profile/ProfileButton';
 import NotificationDropdown from '../Notification/NotificationDropdown';
 import SearchBar from './AttachedItem/SearchBar';
 
-export default function LandingNavbar({ isScrolling }) {
+export default function LandingNavbar() {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -44,7 +44,7 @@ export default function LandingNavbar({ isScrolling }) {
             <div className='relative px-6' ref={dropdownRef}>
               {user?.avatarURL ? (
                 <img
-                  src={user.avatarURL}
+                  src={`${user.avatarURL}?t=${Date.now()}`}
                   alt='Avatar'
                   className='h-10 w-10 cursor-pointer rounded-full border border-black'
                   onClick={toggleDropdown}

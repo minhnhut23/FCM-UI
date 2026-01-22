@@ -4,9 +4,10 @@ import { useParams } from 'react-router';
 
 import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import PaginationComponent from '../../../../components/common/Frame/AttachedItem/PaginationComponent';
-
 import Avatar from '../../../../components/common/Frame/Avatar';
+
 import { useAuth } from '../../../../hooks/useAuth';
+import { useClubPermission } from '../../../../hooks/useClubPermission'; // Hook phân quyền CLB
 import { useUsersByIds } from '../../../../hooks/useUsersByIds';
 import { eventService } from '../../../../services/eventService';
 import { userService } from '../../../../services/userService';
@@ -15,14 +16,41 @@ const ITEMS_PER_PAGE = 20;
 
 export default function CheckAttend() {
   const { id } = useParams();
-
   const [participants, setParticipants] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loadingParticipants, setLoadingParticipants] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [eventDetail, setEventDetail] = useState(null);
+
   const { isAdmin, isStudent } = useAuth();
+
+  // Lấy thông tin Event để có clubId check quyền Manager
+  useEffect(() => {
+    if (id) {
+      eventService.getEventDetail(id).then(setEventDetail);
+    }
+  }, [id]);
+  const mainClubId = useMemo(() => {
+    if (!eventDetail?.organizers) return null;
+    const mainOrganizer = eventDetail.organizers.find(
+      org => org.organizerType === 'MAIN'
+    );
+    return mainOrganizer ? mainOrganizer.clubId : null;
+  }, [eventDetail]);
+
+  // 3. Truyền mainClubId vào Hook để check quyền
+  const {
+    isPresident,
+    isManager,
+    loading: loadingPerm,
+  } = useClubPermission(mainClubId);
+  // Logic: Admin hệ thống HOẶC Manager/President của CLB đều có quyền duyệt
+  const canCheckAttendance = useMemo(() => {
+    if (isAdmin) return true;
+    return isPresident || isManager;
+  }, [isAdmin, isPresident, isManager]);
 
   const attendanceStartTime = '2026-01-15T16:00:00Z';
   const isAttendanceOpen = new Date() >= new Date(attendanceStartTime);
@@ -31,12 +59,9 @@ export default function CheckAttend() {
     userService.getCurrentUser().then(setCurrentUser);
   }, []);
 
-  // --- LOGIC FETCH SONG SONG ĐỂ KHÔNG MẤT LIST ---
   const fetchParticipants = useCallback(async () => {
     try {
       setLoadingParticipants(true);
-
-      // Gọi cả 2 trạng thái vì Backend bắt buộc lọc status
       const [resJoined, resAttended] = await Promise.all([
         eventService.getParticipants(id, {
           page: page - 1,
@@ -52,11 +77,7 @@ export default function CheckAttend() {
 
       const joinedList = resJoined?.content ?? [];
       const attendedList = resAttended?.content ?? [];
-
-      // Gộp lại để hiển thị đầy đủ
       setParticipants([...joinedList, ...attendedList]);
-
-      // Lấy totalPages lớn nhất
       setTotalPages(
         Math.max(resJoined?.totalPages ?? 0, resAttended?.totalPages ?? 0)
       );
@@ -75,7 +96,6 @@ export default function CheckAttend() {
     () => participants.map(p => p.userId),
     [participants]
   );
-
   const { usersMap, loading: loadingUsers } = useUsersByIds(userIds);
 
   const mergedParticipants = useMemo(() => {
@@ -87,7 +107,6 @@ export default function CheckAttend() {
 
   const filteredParticipants = useMemo(() => {
     if (!searchKeyword) return mergedParticipants;
-
     const keyword = searchKeyword.toLowerCase();
     return mergedParticipants.filter(
       p =>
@@ -98,7 +117,6 @@ export default function CheckAttend() {
 
   const sortedParticipants = useMemo(() => {
     if (!currentUser) return filteredParticipants;
-
     return [...filteredParticipants].sort((a, b) => {
       if (a.userId === currentUser.id) return -1;
       if (b.userId === currentUser.id) return 1;
@@ -107,11 +125,11 @@ export default function CheckAttend() {
   }, [filteredParticipants, currentUser]);
 
   const handleToggleAttendance = async participant => {
-    if (!isAdmin || !isAttendanceOpen) return;
+    // Sử dụng canCheckAttendance thay vì isAdmin
+    if (!canCheckAttendance || !isAttendanceOpen) return;
 
     const isCurrentlyAttended = participant.status === 'ATTENDED';
 
-    // Optimistic UI: Cập nhật status tại chỗ
     setParticipants(prev =>
       prev.map(p =>
         p.id === participant.id
@@ -126,16 +144,13 @@ export default function CheckAttend() {
 
     try {
       await eventService.markAttendance(id, participant.id);
-      // Không cần fetch lại ngay lập tức nếu muốn mượt,
-      // hoặc fetch lại để đồng bộ chính xác với Backend
-      // fetchParticipants();
     } catch (err) {
       console.error('Update attendance failed:', err);
-      fetchParticipants(); // Rollback bằng cách fetch lại data chuẩn
+      fetchParticipants();
     }
   };
 
-  const loading = loadingParticipants || loadingUsers;
+  const loading = loadingParticipants || loadingUsers || loadingPerm;
 
   return (
     <div className='bg-white p-4'>
@@ -144,9 +159,10 @@ export default function CheckAttend() {
         <h1 className='text-xl font-bold'>Attendance Check</h1>
       </div>
 
-      {isStudent && (
+      {/* Hiển thị thông báo nếu là sinh viên thường (không có quyền Manager) */}
+      {isStudent && !canCheckAttendance && (
         <div className='mb-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-700'>
-          Attendance is managed by the event administrator.
+          Attendance is managed by the event administrator or club managers.
         </div>
       )}
 
@@ -186,7 +202,7 @@ export default function CheckAttend() {
       ) : (
         <div className='space-y-3'>
           {sortedParticipants.map(p => {
-            const isPresent = p.status === 'ATTENDED'; // Check dựa trên status mới
+            const isPresent = p.status === 'ATTENDED';
             const isMe = p.userId === currentUser?.id;
 
             return (
@@ -194,7 +210,7 @@ export default function CheckAttend() {
                 key={p.id}
                 onClick={() => handleToggleAttendance(p)}
                 className={`flex items-center justify-between rounded-lg p-3 ${
-                  isAdmin && isAttendanceOpen
+                  canCheckAttendance && isAttendanceOpen
                     ? 'cursor-pointer hover:bg-gray-50'
                     : 'cursor-default'
                 } ${isMe ? 'bg-blue-50' : ''} `}
@@ -233,7 +249,8 @@ export default function CheckAttend() {
                         : 'Absent'}
                   </span>
 
-                  {isAdmin && isAttendanceOpen && (
+                  {/* UI Checkbox chỉ cho phép tương tác nếu canCheckAttendance = true */}
+                  {canCheckAttendance && isAttendanceOpen && (
                     <div
                       className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
                         isPresent

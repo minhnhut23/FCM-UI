@@ -3,9 +3,11 @@ import {
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
-  IoCloseCircleOutline, // 💡 Đã thêm lại icon Edit
+  IoCloseCircleOutline,
+  IoLocationOutline,
   IoPeople,
-  IoTimeOutline,
+  IoTimeOutline, // Thêm icon location
+  IoWalletOutline, // Thêm icon budget
 } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router';
 import ReasonPopup from '../../../../components/club/ReasonPopup';
@@ -26,8 +28,15 @@ const initialEventState = {
   reason: '',
   plan: '',
   images: [],
+  // Bổ sung các trường mới
+  location: '',
+  budget: null,
+  eventType: null,
+  note: '',
+  signatureUrl: '',
 };
 
+// Giữ nguyên các hàm helper của bạn
 const formatDateTime = (date, time) => {
   if (!date || !time) return 'Not set';
   const parts = date.split('-');
@@ -92,6 +101,12 @@ export default function AdminEventDetail() {
         content: response.content || 'No detailed content.',
         reason: response.reason || 'No goals/reasons.',
         plan: response.plan || 'No activity plan.',
+        // Map các trường mới từ JSON
+        location: response.location || 'Not set',
+        budget: response.budget || 0,
+        eventType: response.eventType || 'N/A',
+        note: response.note || '',
+        signatureUrl: response.signatureUrl || '',
       });
     } catch (err) {
       console.error(err);
@@ -120,9 +135,7 @@ export default function AdminEventDetail() {
   const handleRejectConfirm = async reasonText => {
     setIsActionLoading(true);
     try {
-      const payload = {
-        reason: reasonText,
-      };
+      const payload = { reason: reasonText };
       await eventService.rejectEvent(event.id, payload);
       setEvent(prev => ({ ...prev, status: 'REJECTED' }));
       setShowRejectPopup(false);
@@ -142,7 +155,7 @@ export default function AdminEventDetail() {
 
   return (
     <div className='bg-white p-6'>
-      {/* Header và Cụm nút chức năng quản lý */}
+      {/* Header và Cụm nút chức năng quản lý - GIỮ NGUYÊN */}
       <div className='mb-8 flex items-center justify-between pb-4'>
         <BackButton />
         <div className='flex space-x-2 text-sm'>
@@ -155,18 +168,9 @@ export default function AdminEventDetail() {
           </button>
           <button
             onClick={() =>
-              navigate(`/management/event/${event.id}/checkattend`)
-            }
-            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200'
-          >
-            <IoChatbubbles className='h-5 w-5' />
-            <span>Attendance</span>
-          </button>
-          <button
-            onClick={() =>
               navigate(`/management/event/feedback-list/${event.id}`)
             }
-            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200'
+            className='flex items-center space-x-1 rounded-full bg-orange-100 px-4 py-2 font-medium text-orange-700 transition hover:bg-orange-200'
           >
             <IoChatbubbles className='h-5 w-5' />
             <span>Feedbacks</span>
@@ -174,7 +178,7 @@ export default function AdminEventDetail() {
         </div>
       </div>
 
-      {/* Tiêu đề và Nút Duyệt/Từ chối */}
+      {/* Tiêu đề và Nút Duyệt/Từ chối - GIỮ NGUYÊN */}
       <div className='mb-8'>
         <div className='flex items-center justify-between'>
           <h1 className='text-2xl leading-tight font-extrabold text-gray-900'>
@@ -209,7 +213,7 @@ export default function AdminEventDetail() {
           {statusDisplay.icon} {statusDisplay.text}
         </div>
 
-        {/* Thời gian */}
+        {/* Thời gian & Bổ sung Location/Budget/Type - GIỮ CẤU TRÚC GRID */}
         <div className='mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
           <div className='flex items-center space-x-2 text-gray-700'>
             <IoCalendarOutline className='h-5 w-5 text-gray-500' />
@@ -221,10 +225,21 @@ export default function AdminEventDetail() {
             <span className='font-medium'>End:</span>
             <span>{formatDateTime(event.endDate, event.endTime)}</span>
           </div>
+          {/* TRƯỜNG MỚI */}
+          <div className='flex items-center space-x-2 text-gray-700'>
+            <IoLocationOutline className='h-5 w-5 text-gray-500' />
+            <span className='font-medium'>Location:</span>
+            <span>{event.location}</span>
+          </div>
+          <div className='flex items-center space-x-2 text-gray-700'>
+            <IoWalletOutline className='h-5 w-5 text-gray-500' />
+            <span className='font-medium'>Budget:</span>
+            <span>{event.budget?.toLocaleString()} VND</span>
+          </div>
         </div>
       </div>
 
-      {/* Gallery */}
+      {/* Gallery - GIỮ NGUYÊN */}
       <div className='mb-8'>
         <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
           Event Gallery
@@ -234,8 +249,24 @@ export default function AdminEventDetail() {
         </div>
       </div>
 
-      {/* Nội dung chi tiết xếp chồng */}
+      {/* Nội dung chi tiết xếp chồng - GIỮ NGUYÊN VÀ THÊM CÁC PHẦN MỚI */}
       <div className='space-y-10'>
+        {/* Trường mới: Signature */}
+        {event.signatureUrl && (
+          <div>
+            <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
+              Signature Proof
+            </h3>
+            <div className='max-w-xs overflow-hidden rounded-lg border'>
+              <img
+                src={event.signatureUrl}
+                alt='Signature'
+                className='w-full'
+              />
+            </div>
+          </div>
+        )}
+
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Introduction
@@ -244,6 +275,7 @@ export default function AdminEventDetail() {
             {event.introduction}
           </p>
         </div>
+
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Detailed Content
@@ -252,6 +284,7 @@ export default function AdminEventDetail() {
             {event.content}
           </p>
         </div>
+
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Goals & Reasons
@@ -260,6 +293,7 @@ export default function AdminEventDetail() {
             {event.reason}
           </p>
         </div>
+
         <div>
           <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>
             Activity Plan
@@ -268,6 +302,16 @@ export default function AdminEventDetail() {
             {event.plan}
           </p>
         </div>
+
+        {/* Trường mới: Note */}
+        {event.note && (
+          <div>
+            <h3 className='mb-3 pb-1 text-xl font-bold text-gray-800'>Note</h3>
+            <div className='rounded-lg border border-orange-200 bg-orange-50 p-4 text-orange-800'>
+              {event.note}
+            </div>
+          </div>
+        )}
       </div>
 
       <ReasonPopup

@@ -38,7 +38,10 @@ const DEFAULT_PROFILE = {
   avatarURL: '',
 };
 
-export default function EditProfileDetail({ initialProfileData }) {
+export default function EditProfileDetail({
+  initialProfileData,
+  onUpdateSuccess,
+}) {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const { isAdmin, isStudent } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
@@ -46,7 +49,7 @@ export default function EditProfileDetail({ initialProfileData }) {
   const [statusMessage, setStatusMessage] = useState(null);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
-
+  const { refetchUser } = useAuth();
   useEffect(() => {
     if (initialProfileData) {
       setProfile({
@@ -94,6 +97,10 @@ export default function EditProfileDetail({ initialProfileData }) {
     try {
       await userService.updateCurrentUser(form);
       setIsSaving(false);
+      await refetchUser();
+      if (onUpdateSuccess) {
+        onUpdateSuccess();
+      }
       navigate('/profile');
     } catch (err) {
       setIsSaving(false);

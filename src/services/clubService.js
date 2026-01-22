@@ -171,6 +171,16 @@ export const clubService = {
     });
     return response.data; // UpdateClubResponse
   },
+  updateBackground: async (clubId, formData) => {
+    // POST /clubs/update/{clubId}
+    const response = await put(`/clubs/${clubId}/background`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000,
+    });
+    return response.data; // UpdateClubResponse
+  },
 
   // Admin: get all update requests (paging + filter)
   fetchAllUpdateClubRequests: async (options = {}) => {

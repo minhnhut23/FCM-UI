@@ -37,7 +37,7 @@ const DetailFeedbackManage = lazy(
 const FundManagement = lazy(
   () => import('../components/fund/FundManage/FundManagement')
 );
-const ContributionManage = lazy(
+const ContributeManage = lazy(
   () => import('../components/fund/Contribute/ContributeManage')
 );
 
@@ -49,8 +49,8 @@ export const studentRoutes = {
     { path: 'club/:id', element: <ClubPage /> },
     { path: 'club/update/:id', element: <UpdateClub /> },
     { path: 'club/feedback/:id', element: <ClubFeedback /> },
-    { path: 'fund/QR/:clubId', element: <PayFundFeeQR /> },
-    { path: 'fund/edit/QR', element: <FundBankInfoEdit /> },
+    { path: 'club/fund/QR/:id', element: <PayFundFeeQR /> },
+    { path: 'club/fund/QR/edit/:id', element: <FundBankInfoEdit /> },
     { path: 'club/:id/member/requests', element: <MemberRequests /> },
     { path: 'profile', element: <ProfileStd /> }, // Cho chính mình
     { path: 'profile/:id', element: <ProfileStd /> },
@@ -62,7 +62,7 @@ export const studentRoutes = {
     { path: 'event/feedback/:id', element: <DetailFeedbackManage /> },
     { path: 'event/feedback/create', element: <FormFeedback /> },
     { path: 'club/fund/:id', element: <FundManagement /> },
-    { path: 'club/fund/contributions/:id', element: <ContributionManage /> },
+    { path: 'club/fund/contribute/:id', element: <ContributeManage /> },
     {
       path: 'club/:id/members/:memberId/request-role-change',
       element: <RequestMemberUpdate />,

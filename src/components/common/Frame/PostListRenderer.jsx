@@ -10,73 +10,106 @@ export default function PostListRenderer() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { id } = useParams();
+  const [currentUser, setCurrentUser] = useState(null); // Lưu thông tin người đăng
+
+  // Đưa hàm fetch ra ngoài để dùng lại
+  const fetchPostsAndUsers = async isSubscribed => {
+    try {
+      const postResponse = id
+        ? await postService.getPostsByClubId(id)
+        : await postService.getAllPost();
+
+      if (!isSubscribed) return;
+
+      const postsArray = postResponse.content || postResponse || [];
+      const uniqueUserIds = [
+        ...new Set(postsArray.map(p => p.userId).filter(uid => uid)),
+      ];
+
+      const userMap = {};
+      if (uniqueUserIds.length > 0) {
+        const usersResponses = await Promise.all(
+          uniqueUserIds.map(uid =>
+            userService.getUserById(uid).catch(() => null)
+          )
+        );
+        usersResponses.forEach(user => {
+          if (user) userMap[user.id] = user;
+        });
+      }
+
+      const mergedData = postsArray.map(post => ({
+        ...post,
+        author: userMap[post.userId] || null,
+      }));
+
+      if (isSubscribed) setCombinedData(mergedData);
+    } catch (err) {
+      if (isSubscribed) setError('Can not load posts.');
+    } finally {
+      if (isSubscribed) setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let isApiSubscribed = true;
-
-    const fetchPostsAndUsers = async () => {
-      setLoading(true);
-      try {
-        const postResponse = id
-          ? await postService.getPostsByClubId(id)
-          : await postService.getAllPost();
-
-        // Nếu component đã bị unmount hoặc có effect mới chạy, dừng xử lý data
-        if (!isApiSubscribed) return;
-
-        const postsArray = postResponse.content || postResponse || [];
-        console.log('Fetched posts:', postsArray);
-
-        // Lấy User (bỏ qua id null)
-        const uniqueUserIds = [
-          ...new Set(postsArray.map(p => p.userId).filter(id => id)),
-        ];
-
-        const userMap = {};
-        if (uniqueUserIds.length > 0) {
-          const usersResponses = await Promise.all(
-            uniqueUserIds.map(id =>
-              userService.getUserById(id).catch(() => null)
-            )
-          );
-          usersResponses.forEach(user => {
-            if (user) userMap[user.id] = user;
-          });
-        }
-
-        const mergedData = postsArray.map(post => ({
-          ...post,
-          author: userMap[post.userId] || null,
-        }));
-
-        // Chỉ set state nếu effect này vẫn còn hiệu lực
-        if (isApiSubscribed) {
-          setCombinedData(mergedData);
-        }
-      } catch (err) {
-        if (isApiSubscribed) setError('Không thể tải bài đăng.');
-      } finally {
-        if (isApiSubscribed) setLoading(false);
-      }
-    };
-
-    fetchPostsAndUsers();
-
-    // 2. CLEANUP FUNCTION: Sẽ chạy khi component unmount hoặc clubId đổi
+    setLoading(true);
+    fetchPostsAndUsers(isApiSubscribed);
     return () => {
       isApiSubscribed = false;
     };
-  }, [id]); // Chỉ phụ thuộc vào clubId
-
-  // --- RENDER ---
+  }, [id]);
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        const me = await userService.getCurrentUser();
+        setCurrentUser(me);
+      } catch (err) {
+        console.error('Can not load your profile', err);
+      }
+    };
+    fetchMe();
+  }, []);
+  // Hàm xử lý khi tạo post thành công
+  const handlePostCreated = newPostFromServer => {
+    const optimisticPost = {
+      ...newPostFromServer,
+      author: currentUser,
+      createdAt: newPostFromServer.createdAt || new Date().toISOString(),
+    };
+    // đưa lên đầu trang
+    setCombinedData(prev => [optimisticPost, ...prev]);
+  };
+  // PostListRenderer.js
+  const handlePostUpdated = updatedPost => {
+    setCombinedData(prevData =>
+      prevData.map(post =>
+        // Tìm bài viết cũ dựa trên ID và thay thế hoàn toàn bằng bài viết mới từ server
+        post.postId === updatedPost.postId ? { ...post, ...updatedPost } : post
+      )
+    );
+  };
+  const handlePostDeleted = deletedPostId => {
+    setCombinedData(prev => {
+      return prev.filter(post => post.postId !== deletedPostId);
+    });
+  };
   if (loading) return <div className='p-4 text-center'>Loading...</div>;
   if (error) return <div className='p-4 text-center text-red-500'>{error}</div>;
 
   return (
     <div className='space-y-4'>
-      <QuickPostCreator />
+      {/* Truyền callback xuống con */}
+      <QuickPostCreator onPostCreated={handlePostCreated} />
+
       {combinedData.map((item, index) => (
-        <LandingPosts key={item.id || index} post={item} author={item.author} />
+        <LandingPosts
+          key={item.postId || index}
+          post={item}
+          author={item.author}
+          onPostDeleted={handlePostDeleted} // Thêm callback này
+          onPostUpdated={handlePostUpdated}
+        />
       ))}
     </div>
   );

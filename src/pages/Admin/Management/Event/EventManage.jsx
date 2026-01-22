@@ -115,7 +115,7 @@ export default function EventManage() {
     <ManagementFrame
       title='Event Management'
       placeholder='Search events'
-      extraButton=''
+      extraButton='+ Create Event'
       tabs={TABS}
       activeTab={activeTab}
       onTabChange={setActiveTab}

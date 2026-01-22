@@ -268,7 +268,7 @@ export default function EventDetail() {
           <button
             onClick={handleFeedbackClick}
             disabled={!event.id}
-            className='flex items-center space-x-1 rounded-full bg-purple-100 px-4 py-2 font-medium text-orange-700 transition hover:bg-orange-200 disabled:opacity-50'
+            className='flex items-center space-x-1 rounded-full bg-orange-100 px-4 py-2 font-medium text-orange-700 transition hover:bg-orange-200 disabled:opacity-50'
           >
             <IoChatbubbles className='h-5 w-5' />
             <span>Feedback List</span>

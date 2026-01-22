@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { userService } from '../../../services/userService';
 import CreatePostModal from '../../post/CreatePostModal';
 
-export default function QuickPostCreator() {
+export default function QuickPostCreator({ onPostCreated }) {
   const [userAvatar, setUserAvatar] = useState(null);
   const [userName, setUserName] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,6 +64,10 @@ export default function QuickPostCreator() {
           isOpen={isModalOpen} // ✅ State kiểm soát hiển thị
           onClose={handleCloseModal} // ✅ Hàm đóng modal
           clubId={id}
+          onSuccess={newPostFromServer => {
+            handleCloseModal();
+            if (onPostCreated) onPostCreated(newPostFromServer);
+          }}
         />
       </div>
     </div>
