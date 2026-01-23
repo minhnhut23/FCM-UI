@@ -8,8 +8,13 @@ const ClubFeedback = lazy(
   () => import('../pages/Student/Feedback/FeedbackClub/ListFeedbackClub')
 );
 
-import CreateEvent from '../pages/Student/Event/CreateEvent';
+import Application from '../pages/Student/Application/Application';
 
+import CreateApplication from '../pages/Student/Application/CreateApplication';
+import CreateEvent from '../pages/Student/Event/CreateEvent';
+const ListApplication = lazy(
+  () => import('../pages/Student/Application/ListApplication')
+);
 const UpdateClub = lazy(() => import('../pages/Student/Club/UpdateClub'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
@@ -54,6 +59,7 @@ export const studentRoutes = {
     { path: 'club/create/:id', element: <StudentRequestDetail /> },
     { path: 'club/update/:id', element: <UpdateClub /> },
     { path: 'club/feedback/:id', element: <ClubFeedback /> },
+    { path: 'club/application/:id', element: <Application /> },
     { path: 'club/fund/QR/:id', element: <PayFundFeeQR /> },
     { path: 'club/fund/QR/edit/:id', element: <FundBankInfoEdit /> },
     { path: 'club/:id/member/requests', element: <MemberRequests /> },
@@ -63,7 +69,12 @@ export const studentRoutes = {
     { path: 'form/createclub', element: <CreateClub /> },
     { path: 'stdclb', element: <StdClubsState /> },
     { path: 'form/createevt/:id', element: <CreateEvent /> },
+    { path: 'club/list/application/:id', element: <ListApplication /> },
     { path: 'event/feedback-list/:id', element: <ListFeedbackEvent /> },
+    {
+      path: 'club/list/application/create/:id',
+      element: <CreateApplication />,
+    },
     {
       path: 'event/feedback-detail/:event/:id/:user',
       element: <DetailFeedbackManage />,

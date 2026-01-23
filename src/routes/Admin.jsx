@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { AdminRoutes } from '../components/auth/AdminRoute';
+import ClubReportDetail from '../pages/Admin/Application/ClubReportDetail';
+import ListApplication from '../pages/Admin/Application/ListApplication';
 import CreateEvent from '../pages/Student/Event/CreateEvent';
 
 const Statistic = lazy(() => import('../pages/Admin/Statistic/Statistic'));
@@ -44,7 +46,8 @@ export const adminRoutes = {
     { path: 'event', element: <EventManage /> },
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'form/createevt', element: <CreateEvent /> },
-
+    { path: 'club/list/application', element: <ListApplication /> },
+    { path: 'application/detail/:id/:user', element: <ClubReportDetail /> },
     { path: 'event/:id/checkattend', element: <CheckAttend /> },
 
     { path: 'student', element: <StudentManage /> },

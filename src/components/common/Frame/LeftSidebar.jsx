@@ -10,7 +10,6 @@ import {
   IoEarthOutline,
   IoPeopleOutline,
   IoSettingsOutline,
-  IoWarningOutline,
 } from 'react-icons/io5';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../../hooks/useAuth';
@@ -231,16 +230,16 @@ export default function LeftSidebar({ isOpen, onClose, isMobile = false }) {
                   description='Statistic'
                 />
               </div>
-              <div onClick={handleLinkClick}>
+              {/* <div onClick={handleLinkClick}>
                 <LinkSidebar
                   to='/report'
                   icon={<IoWarningOutline />}
                   description='Report'
                 />
-              </div>
+              </div> */}
               <div onClick={handleLinkClick}>
                 <LinkSidebar
-                  to='/application'
+                  to='/management/club/list/application'
                   icon={<IoDocumentTextOutline />}
                   description='Application'
                 />
