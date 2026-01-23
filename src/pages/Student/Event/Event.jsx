@@ -12,7 +12,9 @@ export default function Event() {
     if (!isAdmin && response?.content) {
       return {
         ...response,
-        content: response.content.filter(event => event.status === 'UPCOMING'),
+        content: response.content.filter(
+          event => event.status === 'UPCOMING' || event.status === 'ONGOING'
+        ),
       };
     }
 

@@ -18,8 +18,8 @@ export default function LinkSidebar({ to, icon, description }) {
           {/* Active indicator */}
           {isActive && (
             <motion.div
-              className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-orange-500"
-              layoutId="activeIndicator"
+              className='absolute top-1/2 left-0 h-6 w-1 -translate-y-1/2 rounded-r-full bg-orange-500'
+              layoutId='activeIndicator'
               initial={{ opacity: 0, scaleY: 0 }}
               animate={{ opacity: 1, scaleY: 1 }}
               transition={{
@@ -32,7 +32,7 @@ export default function LinkSidebar({ to, icon, description }) {
 
           {/* Icon với animation */}
           <motion.span
-            className="text-xl transition-transform duration-200 group-hover:scale-110"
+            className='text-xl transition-transform duration-200 group-hover:scale-110'
             whileHover={{ rotate: [0, -10, 10, 0] }}
             transition={{ duration: 0.3 }}
           >
@@ -40,13 +40,13 @@ export default function LinkSidebar({ to, icon, description }) {
           </motion.span>
 
           {/* Text */}
-          <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+          <span className='transition-transform duration-200 group-hover:translate-x-0.5'>
             {description}
           </span>
 
           {/* Hover effect background */}
           <motion.div
-            className="absolute inset-0 -z-10 rounded-xl bg-orange-100 opacity-0 transition-opacity duration-200 group-hover:opacity-50"
+            className='absolute inset-0 -z-10 rounded-xl bg-orange-100 opacity-0 transition-opacity duration-200 group-hover:opacity-50'
             initial={false}
           />
         </>

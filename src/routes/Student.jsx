@@ -64,8 +64,12 @@ export const studentRoutes = {
     { path: 'stdclb', element: <StdClubsState /> },
     { path: 'form/createevt/:id', element: <CreateEvent /> },
     { path: 'event/feedback-list/:id', element: <ListFeedbackEvent /> },
-    { path: 'event/feedback/:id', element: <DetailFeedbackManage /> },
-    { path: 'event/feedback/create', element: <FormFeedback /> },
+    {
+      path: 'event/feedback-detail/:event/:id/:user',
+      element: <DetailFeedbackManage />,
+    },
+    { path: 'event/feedback/create/:id', element: <FormFeedback /> },
+    { path: 'event/feedback/edit/:id', element: <FormFeedback /> },
     { path: 'club/fund/:id', element: <FundManagement /> },
     { path: 'club/fund/contribute/:id', element: <ContributeManage /> },
     {

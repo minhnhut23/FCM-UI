@@ -1,4 +1,4 @@
-import { get, post } from '../utils/api';
+import { get, post, put } from '../utils/api';
 
 export const feedbackService = {
   // Get feedback list, supports pagination if backend supports
@@ -7,8 +7,8 @@ export const feedbackService = {
     return response.data;
   },
   // Get feedback detail
-  getFeedbackDetail: async feedbackId => {
-    const response = await get(`/feedbacks/${feedbackId}`);
+  getFeedbackDetail: async (formId, userId) => {
+    const response = await get(`/forms/${formId}/answers/user/${userId}`);
     return response.data;
   },
   // Create new feedback (if needed)
@@ -25,31 +25,29 @@ export const feedbackService = {
     const response = await get('/forms/templates/event-feedback');
     return response.data;
   },
-  // Submit feedback answers
+
   submitFeedbackAnswers: async (formId, payload) => {
-    const token = localStorage.getItem('access_token'); // nếu bạn lưu token ở localStorage
-
-    const response = await fetch(`/forms/${formId}/answers`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to submit feedback');
-    }
-
-    return await response.json();
-  },
-  createFeedbackForm: async eventId => {
-    const response = await post(`/forms/events/${eventId}/feedback`);
+    const response = await post(`/forms/${formId}/answers`, payload);
     return response.data;
   },
   getEventFeedbackForm: async eventId => {
     const response = await get(`/forms/events/${eventId}/feedback`);
+    return response.data;
+  },
+  getEventFeedbackList: async eventId => {
+    const response = await get(`/forms/events/${eventId}/feedback/all`);
+    return response.data; // Should return List<FormAnswerRecordResponse>
+  },
+  getUserAnswersForEvent: async eventId => {
+    const response = await get(`/forms/events/${eventId}/feedbacks/my`);
+    return response.data; // Should return List<FormAnswerRecordResponse>
+  },
+  hasSubmittedEventFeedback: async eventId => {
+    const response = await get(`/forms/events/${eventId}/feedbacks/check`);
+    return response.data; // Should return List<FormAnswerRecordResponse>
+  },
+  updateFeedbackAnswers: async (formId, payload) => {
+    const response = await put(`/forms/${formId}/answers`, payload);
     return response.data;
   },
 };
