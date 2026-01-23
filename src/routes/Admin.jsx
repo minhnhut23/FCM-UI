@@ -47,7 +47,10 @@ export const adminRoutes = {
     { path: 'event/detail/:id', element: <EventDetail /> },
     { path: 'form/createevt', element: <CreateEvent /> },
     { path: 'club/list/application', element: <ListApplication /> },
-    { path: 'application/detail/:id/:user', element: <ClubReportDetail /> },
+    {
+      path: 'application/detail/:formId/:userId',
+      element: <ClubReportDetail />,
+    },
     { path: 'event/:id/checkattend', element: <CheckAttend /> },
 
     { path: 'student', element: <StudentManage /> },

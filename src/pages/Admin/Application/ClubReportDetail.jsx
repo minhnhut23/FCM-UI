@@ -1,215 +1,145 @@
-import { ArrowLeft, Calendar, FileText, Loader2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
-import Swal from 'sweetalert2';
-import { formService } from '../../../services/formService';
+import BackButton from '@/components/common/Frame/AttachedItem/BackButton';
+import { clubService } from '@/services/clubService';
+import { formService } from '@/services/formService';
+import { userService } from '@/services/userService';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
-const ClubReportDetail = () => {
-  const { id: formId, user: userId } = useParams();
+export default function ApplicationDetail() {
+  const { formId } = useParams();
   const navigate = useNavigate();
 
-  const [template, setTemplate] = useState(null);
-  const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState([]);
 
-  // =========================
-  // FETCH DATA
-  // =========================
-  const fetchDetail = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [templates, answerRecord] = await Promise.all([
-        formService.getClubReportTemplates(),
-        formService.getAnswerByFormAndUser(formId, userId),
-      ]);
-
-      // Tìm đúng template ứng với record
-      const matchedTemplate = templates.find(t =>
-        t.questions.some(q =>
-          answerRecord.answers.some(a => a.questionId === q.id)
-        )
-      );
-
-      setTemplate(matchedTemplate);
-      setRecord(answerRecord);
-    } catch (e) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Failed to load report detail.',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [formId, userId]);
+  const [submittedUser, setSubmittedUser] = useState(null);
+  const [club, setClub] = useState(null);
 
   useEffect(() => {
-    if (formId && userId) fetchDetail();
-  }, [fetchDetail]);
+    if (!formId) return;
 
-  // =========================
-  // MAP ANSWERS
-  // =========================
-  const answersMap = useMemo(() => {
-    if (!record?.answers) return {};
-    return Object.fromEntries(record.answers.map(a => [a.questionId, a.value]));
-  }, [record]);
+    const fetchData = async () => {
+      try {
+        // 1️⃣ FORM
+        const formRes = await formService.getFormById(formId);
+        setForm(formRes);
 
-  // =========================
-  // MERGE QUESTIONS + ANSWERS
-  // =========================
-  const mergedQuestions = useMemo(() => {
-    if (!template) return [];
-    return [...template.questions]
-      .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map(q => ({
-        ...q,
-        value: answersMap[q.id] ?? '-',
-      }));
-  }, [template, answersMap]);
+        setQuestions(
+          (formRes.questions || []).sort(
+            (a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)
+          )
+        );
 
-  // =========================
-  // GROUP SECTIONS (by orderIndex)
-  // =========================
-  const sections = useMemo(() => {
-    return {
-      GENERAL: mergedQuestions.filter(q => q.orderIndex <= 10),
-      FINANCIAL: mergedQuestions.filter(
-        q => q.orderIndex > 10 && q.orderIndex <= 17
-      ),
-      ISSUE: mergedQuestions.filter(q => q.orderIndex > 17),
+        // 2️⃣ USER NỘP FORM (createdBy)
+        const userId = formRes.createdBy;
+        if (userId) {
+          const user = await userService.getUserById(userId);
+          setSubmittedUser(user);
+
+          // 3️⃣ ANSWERS
+          const answerRes = await formService.getAnswerByFormAndUser(
+            formId,
+            userId
+          );
+          setAnswers(answerRes?.answers || []);
+        }
+
+        // 4️⃣ CLUB
+        if (formRes.clubId) {
+          const clubRes = await clubService.fetchClubDetails(formRes.clubId);
+          setClub(clubRes);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
     };
-  }, [mergedQuestions]);
 
-  const renderValue = q => {
-    if (Array.isArray(q.value)) return q.value.join(', ');
-    return q.value ?? '-';
+    fetchData();
+  }, [formId]);
+
+  const getAnswer = questionId => {
+    const a = answers.find(x => x.questionId === questionId);
+    if (!a || a.value == null) return '';
+    return Array.isArray(a.value) ? a.value.join(', ') : a.value;
   };
 
-  // =========================
-  // LOADING
-  // =========================
-  if (loading)
-    return (
-      <div className='flex h-screen items-center justify-center bg-white'>
-        <Loader2 className='animate-spin text-orange-600' size={32} />
-      </div>
-    );
+  const handleApprove = async () => {
+    await formService.approveReport(formId);
+    navigate(-1);
+  };
 
-  if (!template)
-    return (
-      <div className='p-10 text-center text-sm text-slate-500'>
-        No matching template found.
-      </div>
-    );
+  const handleReject = async () => {
+    await formService.rejectReport(formId);
+    navigate(-1);
+  };
 
-  // =========================
-  // RENDER
-  // =========================
+  if (loading) {
+    return <div className='p-10 text-center'>Loading...</div>;
+  }
+
   return (
-    <div className='min-h-screen bg-slate-50 px-4 py-10'>
-      <div className='mx-auto max-w-3xl'>
-        {/* TOP BAR */}
-        <div className='mb-6 flex items-center justify-between border-slate-200 pb-4'>
-          <button
-            onClick={() => navigate(-1)}
-            className='flex items-center text-sm font-semibold text-slate-500 hover:text-orange-600'
-          >
-            <ArrowLeft size={16} className='mr-1' /> Back
-          </button>
-        </div>
+    <div className='mx-auto max-w-3xl p-6'>
+      <BackButton />
 
-        {/* DOCUMENT */}
-        <div className='rounded-sm border border-slate-200 bg-white p-8 shadow-sm md:p-12'>
-          {/* HEADER */}
-          <div className='mb-10 border-b border-slate-100 pb-8'>
-            <h1 className='text-2xl font-bold text-slate-900 uppercase'>
-              {template.title}
-            </h1>
+      <h1 className='mb-6 text-2xl font-bold text-orange-600'>
+        Application Detail
+      </h1>
 
-            <div className='mt-3 flex items-center gap-4 text-sm text-slate-500'>
-              <span className='flex items-center gap-1'>
-                <FileText size={14} />
-                ID: {formId.slice(0, 8)}
-              </span>
-              <span className='flex items-center gap-1'>
-                <Calendar size={14} />
-                {new Date().toLocaleDateString()}
-              </span>
+      {/* ===== META ===== */}
+      <div className='mb-6 rounded-xl border bg-white p-5 text-sm'>
+        <div className='flex items-start justify-between'>
+          {/* LEFT */}
+          <div className='space-y-1'>
+            <div>
+              <b>Club:</b> {club?.name}
+            </div>
+
+            <div>
+              <b>Submitted by:</b> {submittedUser?.name}
+            </div>
+
+            <div>
+              <b>Status:</b> {form?.status}
             </div>
           </div>
 
-          {/* CONTENT */}
-          <div className='space-y-12'>
-            {/* GENERAL */}
-            <section>
-              <h3 className='mb-6 text-xs font-bold tracking-widest text-slate-400 uppercase'>
-                01. General Information
-              </h3>
-
-              <div className='space-y-4 border-l-2 border-slate-100 pl-6'>
-                {sections.GENERAL.map(q => (
-                  <div key={q.id}>
-                    <p className='text-xs font-medium text-slate-400'>
-                      {q.question}
-                    </p>
-                    <p className='text-sm font-semibold text-slate-800'>
-                      {renderValue(q)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* FINANCIAL */}
-            <section>
-              <h3 className='mb-6 text-xs font-bold tracking-widest text-slate-400 uppercase'>
-                02. Financial & Member Summary
-              </h3>
-
-              <div className='overflow-hidden rounded border border-slate-100'>
-                <table className='w-full text-sm'>
-                  <tbody className='divide-y divide-slate-100'>
-                    {sections.FINANCIAL.map(q => (
-                      <tr key={q.id}>
-                        <td className='px-4 py-3 text-slate-600'>
-                          {q.question}
-                        </td>
-                        <td className='px-4 py-3 text-right font-medium text-slate-800'>
-                          {renderValue(q)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            {/* ISSUES */}
-            <section>
-              <h3 className='mb-6 text-xs font-bold tracking-widest text-slate-400 uppercase'>
-                03. Issues & Evaluation
-              </h3>
-
-              <div className='space-y-4 border-l-2 border-orange-100 pl-6'>
-                {sections.ISSUE.map(q => (
-                  <div
-                    key={q.id}
-                    className='rounded-md border border-slate-100 bg-white p-4'
-                  >
-                    <p className='mb-2 text-xs font-bold text-orange-500 uppercase'>
-                      {q.question}
-                    </p>
-                    <p className='text-sm text-slate-600'>{renderValue(q)}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
+          {/* RIGHT */}
+          {form?.status === 'PENDING' && (
+            <div className='flex gap-2'>
+              <button
+                onClick={handleApprove}
+                className='rounded bg-green-600 px-4 py-2 text-white'
+              >
+                Approve
+              </button>
+              <button
+                onClick={handleReject}
+                className='rounded bg-red-600 px-4 py-2 text-white'
+              >
+                Reject
+              </button>
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* ===== Q&A ===== */}
+      <div className='rounded-xl border bg-white px-6 py-4'>
+        {questions.map((q, i) => (
+          <div key={q.id} className='py-4'>
+            <div className='text-sm font-medium text-gray-600'>
+              {q.question}
+            </div>
+            <div className='text-base font-semibold text-gray-900'>
+              {getAnswer(q.id)}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
-};
-
-export default ClubReportDetail;
+}

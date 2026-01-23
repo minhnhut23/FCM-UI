@@ -46,8 +46,7 @@ export default function CreateApplication() {
       // Chuyển đổi dữ liệu từ state formData sang cấu trúc mảng answers
       const answers = Object.entries(formData).map(([questionId, value]) => ({
         questionId: questionId,
-        // Nếu là mảng (từ checkbox), nối lại bằng dấu phẩy, nếu không thì để chuỗi
-        answer: Array.isArray(value) ? value.join(', ') : String(value),
+        value: Array.isArray(value) ? value.join(', ') : String(value),
       }));
 
       const answerRequest = {

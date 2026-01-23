@@ -154,10 +154,8 @@ export const clubService = {
     );
     return response.data;
   },
-  cancelLeaveRequest: async (clubId, requestId) => {
-    const response = await post(
-      `/clubs/${clubId}/members/leave-clubs/${requestId}`
-    );
+  cancelLeaveRequest: async clubId => {
+    const response = await del(`/clubs/${clubId}/members/requests/cancel`);
     return response.data;
   },
   // ================= UPDATE CLUB REQUEST =================

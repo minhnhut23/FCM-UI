@@ -133,7 +133,9 @@ export default function ClubDetail({ club }) {
     } catch (error) {
       const message =
         error.response?.data?.message ||
+        error.response?.data?.error ||
         'Leaving CLB failed. Please try again.';
+
       alert(message);
     } finally {
       setShowLeaveModal(false);

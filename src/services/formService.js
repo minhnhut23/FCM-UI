@@ -55,4 +55,14 @@ export const formService = {
     const response = await get(`/forms/${formId}/answers/user/${userId}`);
     return response.data;
   },
+  // services/formService.js
+  approveReport: async formId => {
+    const response = await post(`/forms/${formId}/approve`);
+    return response.data;
+  },
+
+  rejectReport: async formId => {
+    const response = await post(`/forms/${formId}/reject`);
+    return response.data;
+  },
 };

@@ -1,4 +1,4 @@
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
@@ -10,7 +10,7 @@ import { userService } from '../../../services/userService';
 export default function UpdateClub() {
   const { id } = useParams();
   const signaturePadRef = useRef(null);
-  const fileInputRef = useRef(null); // Ref dùng cho InputAvatar
+  const fileInputRef = useRef(null);
 
   const [clubForm, setClubForm] = useState({
     name: '',
@@ -21,11 +21,16 @@ export default function UpdateClub() {
   });
 
   const [uploading, setUploading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
-  // 1. FETCH DATA
+  // ===== TOAST STATE =====
+  const [toast, setToast] = useState({
+    message: '',
+    type: '', // success | error
+  });
+
+  // ===== FETCH DATA =====
   useEffect(() => {
     async function fetchData() {
       try {
@@ -44,7 +49,7 @@ export default function UpdateClub() {
           avatarFile: null,
         });
       } catch (error) {
-        console.error('Failed to fetch:', error);
+        showToast('Failed to load club data.', 'error');
       } finally {
         setUploading(false);
       }
@@ -52,11 +57,15 @@ export default function UpdateClub() {
     if (id) fetchData();
   }, [id]);
 
-  // 2. XỬ LÝ CLICK MỞ FILE (Sửa lỗi handleClick)
+  // ===== TOAST HELPER =====
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast({ message: '', type: '' }), 5000);
+  }, []);
+
+  // ===== AVATAR =====
   const handleOpenFileInput = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
+    fileInputRef.current?.click();
   };
 
   const handleAvatarSelect = e => {
@@ -74,6 +83,7 @@ export default function UpdateClub() {
     setClubForm(prev => ({ ...prev, [name]: value }));
   };
 
+  // ===== SIGNATURE =====
   const dataURLtoFile = (dataurl, filename) => {
     const arr = dataurl.split(',');
     const mime = arr[0].match(/:(.*?);/)[1];
@@ -84,13 +94,13 @@ export default function UpdateClub() {
     return new File([u8arr], filename, { type: mime });
   };
 
-  // 3. SUBMIT FORM (Khớp UpdateClubRequestDTO)
+  // ===== SUBMIT =====
   const handleSubmit = async e => {
     e.preventDefault();
     setUploading(true);
 
     if (!signatureAvailable || !signaturePadRef.current) {
-      showTemporaryMessage('President signature is required!');
+      showToast('President signature is required!', 'error');
       setUploading(false);
       return;
     }
@@ -111,21 +121,14 @@ export default function UpdateClub() {
         formData.append('avatarFile', clubForm.avatarFile);
       }
 
-      const response = await clubService.updateClub(id, formData);
-      if (response) {
-        showTemporaryMessage('Club updated successfully!');
-      }
+      await clubService.updateClub(id, formData);
+      showToast('Club updated successfully!', 'success');
     } catch (err) {
-      showTemporaryMessage(err.response?.data?.message || 'Update failed.');
+      showToast(err.response?.data?.error || 'Update failed.', 'error');
     } finally {
       setUploading(false);
     }
   };
-
-  const showTemporaryMessage = useCallback(message => {
-    setSuccessMessage(message);
-    setTimeout(() => setSuccessMessage(''), 5000);
-  }, []);
 
   return (
     <div className='flex min-h-screen justify-center'>
@@ -140,9 +143,8 @@ export default function UpdateClub() {
         </h1>
 
         <div className='mb-8 flex items-center gap-6 rounded-lg p-4'>
-          {/* TRUYỀN HÀM MỞ FILE ĐÃ SỬA */}
           <InputAvatar
-            label={'Avatar'}
+            label='Avatar'
             currentUrl={clubForm.avatarUrl}
             inputRef={fileInputRef}
             onFileSelect={handleAvatarSelect}
@@ -151,83 +153,71 @@ export default function UpdateClub() {
           />
           <div>
             <h2 className='text-lg font-semibold text-gray-700'>
-              {currentUser?.name || 'Loading President...'}
+              {currentUser?.name}
               <span className='font-light text-blue-600'> • President</span>
             </h2>
-            <p className='text-sm text-gray-500'>
-              Code: {currentUser?.code || 'CE000000'}
-            </p>
+            <p className='text-sm text-gray-500'>Code: {currentUser?.code}</p>
           </div>
         </div>
+
         <div className='space-y-6'>
-          <div>
-            <label className='mb-1 block text-lg font-medium text-gray-700'>
-              Club Name
-            </label>
-            <input
-              name='name'
-              type='text'
-              value={clubForm.name}
-              onChange={handleFormChange}
-              className='w-full rounded-xl border border-gray-300 p-3 font-semibold text-gray-700 outline-none focus:border-blue-500'
-              required
-            />
-          </div>
+          <input
+            name='name'
+            value={clubForm.name}
+            onChange={handleFormChange}
+            className='w-full rounded-xl border p-3'
+            required
+          />
 
-          <div>
-            <label className='mb-1 block text-lg font-medium text-gray-700'>
-              Introduction
-            </label>
-            <textarea
-              name='introduction'
-              rows={4}
-              value={clubForm.introduction}
-              onChange={handleFormChange}
-              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 outline-none focus:border-blue-500'
-              required
-            />
-          </div>
+          <textarea
+            name='introduction'
+            rows={4}
+            value={clubForm.introduction}
+            onChange={handleFormChange}
+            className='w-full rounded-xl border p-3'
+            required
+          />
 
-          <div>
-            <label className='mb-1 block text-lg font-medium text-gray-700'>
-              Rule
-            </label>
-            <textarea
-              name='rule'
-              rows={6}
-              value={clubForm.rule}
-              onChange={handleFormChange}
-              className='w-full rounded-xl border border-gray-300 bg-gray-50 p-3 outline-none focus:border-blue-500'
-              required
-            />
-          </div>
+          <textarea
+            name='rule'
+            rows={6}
+            value={clubForm.rule}
+            onChange={handleFormChange}
+            className='w-full rounded-xl border p-3'
+            required
+          />
 
-          <div className='mt-8'>
-            <SignaturePad
-              signatureCanvasRef={signaturePadRef}
-              onSignatureChange={setSignatureAvailable}
-              onSuccessMessage={showTemporaryMessage}
-            />
-          </div>
-
-          {successMessage && (
-            <div className='animate-in fade-in slide-in-from-bottom-5 fixed right-4 bottom-4 z-50 flex items-center rounded-xl bg-green-500 px-4 py-3 text-white shadow-xl'>
-              <CheckCircle className='mr-2' size={20} />
-              {successMessage}
-            </div>
-          )}
+          <SignaturePad
+            signatureCanvasRef={signaturePadRef}
+            onSignatureChange={setSignatureAvailable}
+            onSuccessMessage={msg => showToast(msg, 'success')}
+          />
 
           <div className='flex justify-end pt-8'>
             <button
               type='submit'
-              className='rounded-xl bg-blue-600 px-10 py-3 text-base font-bold text-white shadow-md hover:bg-blue-700 disabled:bg-gray-400'
               disabled={uploading}
+              className='rounded-xl bg-blue-600 px-10 py-3 text-white'
             >
               {uploading ? 'Updating...' : 'Update'}
             </button>
           </div>
         </div>
       </form>
+
+      {/* ===== TOAST ===== */}
+      {toast.message && (
+        <div
+          className={`fixed right-4 bottom-4 z-50 flex items-center rounded-xl px-4 py-3 text-white shadow-xl ${toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'}`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle className='mr-2' size={20} />
+          ) : (
+            <XCircle className='mr-2' size={20} />
+          )}
+          {toast.message}
+        </div>
+      )}
     </div>
   );
 }
