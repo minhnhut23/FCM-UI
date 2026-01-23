@@ -77,7 +77,7 @@ export default function ClubPage() {
       <ClubIntro club={clubData} />
 
       <TabNavbar
-        tabs={['Post', 'Members', 'Events', 'Fund', 'Vote']}
+        tabs={['Post', 'Members', 'Events', 'Fund']}
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />

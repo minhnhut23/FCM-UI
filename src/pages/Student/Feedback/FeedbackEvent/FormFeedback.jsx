@@ -1,53 +1,66 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
+import Swal from 'sweetalert2';
 import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import { feedbackService } from '../../../../services/feedbackService';
 
 export default function FormFeedback() {
   const navigate = useNavigate();
+  const { id } = useParams(); // eventId
+  const location = useLocation();
+
+  // Determine if we are in Edit mode based on the URL path
+  const isEditMode = location.pathname.includes('/edit/');
+
   const [form, setForm] = useState(null);
   const [answers, setAnswers] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // Mock data khớp hoàn toàn với 2 tấm hình bạn gửi
-  const mockTemplate = {
-    id: 'template-001',
-    title: 'Event Feedback Form',
-    description: 'Please share your thoughts to help us improve future events.',
-    questions: [
-      {
-        id: 'q1',
-        type: 'MULTIPLE_CHOICE',
-        question: 'How would you rate the event?',
-        options: ['Excellent', 'Good', 'Average', 'Poor'],
-      },
-      {
-        id: 'q2',
-        type: 'CHECKBOX',
-        question: 'Which events would you like next?',
-        options: ['Teambuilding', 'Workshop', 'Talkshow'],
-      },
-      {
-        id: 'q3',
-        type: 'TEXT',
-        question: 'Additional feedback',
-        options: [],
-      },
-    ],
-  };
+  // Load Form and Existing Answers (if editing)
+  const fetchData = useCallback(async () => {
+    try {
+      // 1. Fetch the Form Structure
+      const formData = await feedbackService.getEventFeedbackForm(id);
+      if (!formData) return;
+
+      const sortedQuestions = formData.questions?.sort(
+        (a, b) => a.orderIndex - b.orderIndex
+      );
+      setForm({ ...formData, questions: sortedQuestions });
+
+      // 2. If Edit Mode, fetch existing answers to pre-fill
+      if (isEditMode) {
+        const existingResponse =
+          await feedbackService.getUserAnswersForEvent(id);
+        if (existingResponse && existingResponse.answers) {
+          const prefilledAnswers = {};
+
+          existingResponse.answers.forEach(ans => {
+            const question = sortedQuestions.find(q => q.id === ans.questionId);
+
+            // If it's a checkbox, convert the comma-separated string back to an array
+            if (question && question.type === 'CHECKBOX') {
+              prefilledAnswers[ans.questionId] = ans.value
+                ? ans.value.split(', ')
+                : [];
+            } else {
+              prefilledAnswers[ans.questionId] = ans.value;
+            }
+          });
+
+          setAnswers(prefilledAnswers);
+        }
+      }
+    } catch (err) {
+      console.error('Fetch error:', err);
+      setError('Could not load feedback data.');
+    }
+  }, [id, isEditMode]);
 
   useEffect(() => {
-    feedbackService
-      .getClubFeedbackTemplate()
-      .then(data => {
-        // Ưu tiên data từ API, nếu trống thì dùng mockTemplate
-        setForm(data?.questions ? data : mockTemplate);
-      })
-      .catch(() => {
-        setForm(mockTemplate); // Hiện mock data để bạn test giao diện
-      });
-  }, []);
+    fetchData();
+  }, [fetchData]);
 
   const handleChange = (questionId, value) => {
     setAnswers(prev => ({ ...prev, [questionId]: value }));
@@ -69,41 +82,69 @@ export default function FormFeedback() {
     setError(null);
 
     try {
-      // Dữ liệu chuẩn bị gửi đi
+      // Map state to DTO
+      const formattedAnswers = form.questions.map(q => {
+        const val = answers[q.id];
+        return {
+          questionId: q.id,
+          value: Array.isArray(val) ? val.join(', ') : val || '',
+        };
+      });
+
       const payload = {
         formId: form.id,
-        status: 'submitted',
-        answers: Object.entries(answers).map(([questionId, value]) => ({
-          questionId,
-          // Nếu là mảng (checkbox) thì biến thành chuỗi "Workshop, Talkshow" để trang List dễ hiển thị
-          value: Array.isArray(value) ? value.join(', ') : value,
-        })),
+        answers: formattedAnswers,
       };
 
-      await feedbackService.submitFeedbackAnswers(form.id, payload);
-      alert('Feedback sent successfully!');
-      navigate('/event/feedback');
+      if (isEditMode) {
+        // Call Update API (Assuming your service has updateFeedbackAnswers)
+        await feedbackService.updateFeedbackAnswers(form.id, payload);
+      } else {
+        // Call Create API
+        await feedbackService.submitFeedbackAnswers(form.id, payload);
+      }
+
+      await Swal.fire({
+        title: 'Success!',
+        text: isEditMode
+          ? 'Your feedback has been updated.'
+          : 'Your feedback has been submitted.',
+        icon: 'success',
+        confirmButtonColor: '#ea580c',
+      });
+
+      navigate(-1);
     } catch (err) {
-      // Khi chưa có Backend, giả lập thành công để xem trang list
-      console.log('Submit giả lập:', answers);
-      navigate('/event/feedback');
+      console.error('Submit error:', err);
+      const msg =
+        err.response?.data?.message ||
+        'Failed to process feedback. Please try again.';
+      setError(msg);
+      Swal.fire('Error', msg, 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (!form)
+  if (!form) {
     return (
-      <div className='flex min-h-screen items-center justify-center font-bold text-gray-400 uppercase'>
+      <div className='flex min-h-screen items-center justify-center font-bold tracking-widest text-gray-400 uppercase'>
         Loading...
       </div>
     );
+  }
 
   return (
     <div className='min-h-screen bg-white p-4 antialiased'>
       <BackButton />
+
       <div className='mx-auto max-w-4xl px-6 py-10'>
-        <h1 className='text-2xl font-bold tracking-tight text-orange-600'>
+        <div className='mb-2 flex items-center gap-3'>
+          <span className='rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white uppercase'>
+            {isEditMode ? 'Edit Mode' : 'New Feedback'}
+          </span>
+        </div>
+        <h1 className='text-2xl font-bold tracking-tight text-gray-900 uppercase'>
           {form.title}
         </h1>
         <p className='mt-3 text-base text-gray-500'>{form.description}</p>
@@ -121,13 +162,14 @@ export default function FormFeedback() {
               </span>
               <label className='text-lg font-semibold text-gray-800'>
                 {q.question}
+                {q.required && <span className='ml-1 text-red-500'>*</span>}
               </label>
             </div>
 
             <div className='space-y-4 pl-8'>
-              {/* Câu 1: Radio - Rating */}
+              {/* MULTIPLE CHOICE */}
               {q.type === 'MULTIPLE_CHOICE' &&
-                q.options.map(opt => (
+                q.options?.map(opt => (
                   <label
                     key={opt}
                     className='flex cursor-pointer items-center gap-3 text-gray-600 transition-colors hover:text-orange-600'
@@ -135,6 +177,7 @@ export default function FormFeedback() {
                     <input
                       type='radio'
                       name={q.id}
+                      required={q.required}
                       className='h-5 w-5 border-gray-300 text-orange-600 focus:ring-orange-500'
                       checked={answers[q.id] === opt}
                       onChange={() => handleChange(q.id, opt)}
@@ -143,9 +186,9 @@ export default function FormFeedback() {
                   </label>
                 ))}
 
-              {/* Câu 2: Checkbox - Next Events */}
+              {/* CHECKBOX */}
               {q.type === 'CHECKBOX' &&
-                q.options.map(opt => (
+                q.options?.map(opt => (
                   <label
                     key={opt}
                     className='flex cursor-pointer items-center gap-3 text-gray-600 transition-colors hover:text-orange-600'
@@ -160,12 +203,13 @@ export default function FormFeedback() {
                   </label>
                 ))}
 
-              {/* Câu 3: Text - Additional */}
+              {/* TEXT */}
               {q.type === 'TEXT' && (
                 <textarea
+                  required={q.required}
                   value={answers[q.id] || ''}
                   onChange={e => handleChange(q.id, e.target.value)}
-                  placeholder='Type your detailed response here...'
+                  placeholder='Write your response here...'
                   className='min-h-[150px] w-full rounded-xl border-2 border-gray-100 bg-gray-50 p-4 text-gray-800 transition-all outline-none focus:border-orange-600 focus:bg-white'
                 />
               )}
@@ -182,7 +226,7 @@ export default function FormFeedback() {
             disabled={isSubmitting}
             className='min-w-[200px] rounded-full bg-orange-600 px-8 py-4 font-bold text-white shadow-xl shadow-orange-200 transition-all hover:bg-orange-700 active:scale-95 disabled:bg-gray-400'
           >
-            {isSubmitting ? 'Sending...' : 'Send'}
+            {isSubmitting ? 'Processing...' : isEditMode ? 'Update' : 'Submit'}
           </button>
         </div>
       </form>

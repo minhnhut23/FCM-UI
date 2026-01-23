@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   IoAddCircleOutline,
+  IoBuildOutline,
   IoCalendarOutline,
   IoChatbubbles,
   IoCheckmarkCircleOutline,
   IoCloseCircleOutline,
-  IoCreateOutline,
   IoPeople,
   IoTimeOutline,
 } from 'react-icons/io5';
@@ -38,19 +38,30 @@ export default function EventDetail() {
   const { isAdmin, isStudent } = useAuth();
 
   const [event, setEvent] = useState(initialEventState);
-  const [hasFeedback, setHasFeedback] = useState(false);
+  const [hasFeedbackForm, setHasFeedbackForm] = useState(false);
+  const [hasSubmittedFeedback, setHasSubmittedFeedback] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isJoined, setIsJoined] = useState(false);
   const [isParticipationLoading, setIsParticipationLoading] = useState(false);
   const [canManage, setCanManage] = useState(false);
   const [isPermLoading, setIsPermLoading] = useState(true);
 
-  const checkFeedbackExists = useCallback(async eventId => {
+  const checkFeedbackFormExists = useCallback(async eventId => {
     try {
       const response = await feedbackService.getEventFeedbackForm(eventId);
-      if (response) setHasFeedback(true);
+      setHasFeedbackForm(!!response);
     } catch (err) {
-      setHasFeedback(false);
+      setHasFeedbackForm(false);
+    }
+  }, []);
+
+  const checkUserSubmittedFeedback = useCallback(async eventId => {
+    try {
+      const submitted =
+        await feedbackService.hasSubmittedEventFeedback(eventId);
+      setHasSubmittedFeedback(submitted);
+    } catch (err) {
+      setHasSubmittedFeedback(false);
     }
   }, []);
 
@@ -85,9 +96,16 @@ export default function EventDetail() {
     if (id) {
       fetchEventDetail(id);
       checkStatus(id);
-      checkFeedbackExists(id);
+      checkFeedbackFormExists(id);
+      checkUserSubmittedFeedback(id);
     }
-  }, [id, fetchEventDetail, checkStatus, checkFeedbackExists]);
+  }, [
+    id,
+    fetchEventDetail,
+    checkStatus,
+    checkFeedbackFormExists,
+    checkUserSubmittedFeedback,
+  ]);
 
   const isEventEnded = useCallback(() => {
     if (!event.endDate || !event.endTime) return false;
@@ -100,7 +118,11 @@ export default function EventDetail() {
     try {
       await eventService.joinEvent(event.id);
       setIsJoined(true);
-      Swal.fire('Success', 'Joined successfully!', 'success');
+      Swal.fire(
+        'Success',
+        'You have successfully joined the event!',
+        'success'
+      );
     } catch (e) {
       Swal.fire(
         'Error',
@@ -115,7 +137,7 @@ export default function EventDetail() {
   const handleCancelJoin = async () => {
     const result = await Swal.fire({
       title: 'Are you sure?',
-      text: 'You will not be able to join this event unless you register again!',
+      text: 'Do you want to cancel your registration for this event?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -140,16 +162,6 @@ export default function EventDetail() {
     }
   };
 
-  const handleCreateFeedback = async () => {
-    try {
-      await feedbackService.createFeedbackForm(event.id);
-      await Swal.fire('Success', 'Feedback form created!', 'success');
-      setHasFeedback(true);
-    } catch (e) {
-      Swal.fire('Error', 'Failed to create feedback form', 'error');
-    }
-  };
-
   const formatDateTime = (date, time) => {
     if (!date || !time) return 'Not specified';
     const parts = date.split('-');
@@ -160,9 +172,9 @@ export default function EventDetail() {
 
   const statusDisplay = (status => {
     switch (status) {
-      case 'ACTIVE':
+      case 'ONGOING':
         return {
-          text: 'ACTIVE',
+          text: 'ONGOING',
           style: 'bg-green-100 text-green-700 border-green-300',
           icon: <IoCheckmarkCircleOutline className='mr-1 h-5 w-5' />,
         };
@@ -174,19 +186,23 @@ export default function EventDetail() {
         };
       default:
         return {
-          text: status || 'UNKNOWN',
-          style: 'bg-gray-100 text-gray-700 border-gray-300',
+          text: status || 'UPCOMING',
+          style: 'bg-blue-100 text-blue-700 border-blue-300',
           icon: null,
         };
     }
   })(event.status);
 
   if (isLoading && event.id === null)
-    return <div className='p-12 text-center text-gray-500'>Loading...</div>;
+    return (
+      <div className='p-12 text-center font-medium text-gray-500 italic'>
+        Loading event details...
+      </div>
+    );
 
   return (
     <div className='bg-white px-6'>
-      <div className='mb-8 flex items-center justify-between pb-4'>
+      <div className='mb-8 flex items-center justify-between border-b border-gray-100 pb-4'>
         <BackButton />
         <div className='flex space-x-3 text-sm'>
           <button
@@ -204,7 +220,8 @@ export default function EventDetail() {
             <IoCheckmarkCircleOutline className='h-5 w-5' />{' '}
             <span>Attendance</span>
           </button>
-          {hasFeedback && canManage && (
+
+          {hasFeedbackForm && (
             <button
               onClick={() => navigate(`/event/feedback-list/${event.id}`)}
               className='flex items-center space-x-1 rounded-full bg-orange-100 px-4 py-2 font-medium text-orange-700 transition hover:bg-orange-200'
@@ -217,39 +234,45 @@ export default function EventDetail() {
 
       <div className='mb-8'>
         <div className='flex items-center justify-between'>
-          <h1 className='text-2xl font-extrabold text-gray-900'>
+          <h1 className='text-3xl leading-tight font-extrabold tracking-tight text-gray-900'>
             {event.name}
           </h1>
           <div className='flex items-center'>
             {!isPermLoading &&
               (isEventEnded() ? (
-                <>
-                  {canManage && !hasFeedback && (
-                    <button
-                      onClick={handleCreateFeedback}
-                      className='flex items-center space-x-1 rounded-full bg-indigo-600 px-5 py-2.5 font-bold text-white shadow-lg transition hover:bg-indigo-700'
-                    >
-                      <IoCreateOutline className='h-5 w-5' />{' '}
-                      <span>Create Feedback Form</span>
-                    </button>
-                  )}
-                  {!canManage && isJoined && hasFeedback && (
-                    <button
-                      onClick={() => navigate(`/event/feedback/create`)}
-                      className='flex items-center space-x-1 rounded-full bg-orange-500 px-6 py-2.5 font-bold text-white shadow-lg transition hover:bg-orange-600'
-                    >
-                      <IoChatbubbles className='h-5 w-5' />{' '}
-                      <span>Give Feedback</span>
-                    </button>
-                  )}
-                </>
+                <div className='flex items-center space-x-2'>
+                  {!canManage &&
+                    isJoined &&
+                    hasFeedbackForm &&
+                    (!hasSubmittedFeedback ? (
+                      <button
+                        onClick={() =>
+                          navigate(`/event/feedback/create/${event.id}`)
+                        }
+                        className='flex items-center space-x-2 rounded-full bg-orange-500 px-6 py-2.5 font-bold text-white shadow-lg transition hover:bg-orange-600 active:scale-95'
+                      >
+                        <IoChatbubbles className='h-5 w-5' />{' '}
+                        <span>Give Feedback</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          navigate(`/event/feedback/edit/${event.id}`)
+                        }
+                        className='flex items-center space-x-2 rounded-full bg-blue-600 px-6 py-2.5 font-bold text-white shadow-md transition hover:bg-blue-700 active:scale-95'
+                      >
+                        <IoBuildOutline className='h-5 w-5' />{' '}
+                        <span>Edit Feedback</span>
+                      </button>
+                    ))}
+                </div>
               ) : (
-                (isAdmin || (isStudent && event.status === 'ACTIVE')) &&
+                (isAdmin || (isStudent && event.status === 'UPCOMING')) &&
                 (isJoined ? (
                   <button
                     onClick={handleCancelJoin}
                     disabled={isParticipationLoading}
-                    className='flex min-w-[150px] items-center justify-center space-x-1 rounded-full bg-red-500 px-4 py-2 font-semibold text-white transition hover:bg-red-600 disabled:opacity-50'
+                    className='flex min-w-[160px] items-center justify-center space-x-2 rounded-full bg-red-500 px-5 py-2.5 font-bold text-white transition hover:bg-red-600 disabled:opacity-50'
                   >
                     <IoCloseCircleOutline className='h-5 w-5' />
                     <span>
@@ -260,7 +283,7 @@ export default function EventDetail() {
                   <button
                     onClick={handleJoinEvent}
                     disabled={isParticipationLoading}
-                    className='flex min-w-[150px] items-center justify-center space-x-1 rounded-full bg-green-500 px-4 py-2 font-semibold text-white transition hover:bg-green-600 disabled:opacity-50'
+                    className='flex min-w-[160px] items-center justify-center space-x-2 rounded-full bg-green-500 px-5 py-2.5 font-bold text-white shadow-lg transition hover:bg-green-600 active:scale-95 disabled:opacity-50'
                   >
                     <IoAddCircleOutline className='h-5 w-5' />
                     <span>
@@ -273,47 +296,64 @@ export default function EventDetail() {
         </div>
 
         <div
-          className={`mt-3 inline-flex items-center rounded-full px-4 py-1 text-base font-semibold ${statusDisplay.style}`}
+          className={`mt-4 inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-bold ${statusDisplay.style}`}
         >
           {statusDisplay.icon} {statusDisplay.text}
         </div>
 
-        <div className='mt-4 grid grid-cols-1 gap-4 text-sm text-gray-700 md:grid-cols-2'>
-          <div className='flex items-center space-x-2'>
-            <IoCalendarOutline className='h-5 w-5 text-gray-500' />
-            <span>
-              Start time: {formatDateTime(event.startDate, event.startTime)}
-            </span>
+        <div className='mt-6 grid grid-cols-1 gap-6 border-t border-gray-50 pt-6 text-sm text-gray-700 md:grid-cols-2'>
+          <div className='flex items-center space-x-3'>
+            <div className='rounded-lg bg-gray-100 p-2 text-gray-600'>
+              <IoCalendarOutline className='h-6 w-6' />
+            </div>
+            <div className='flex flex-col text-left'>
+              <span className='text-xs font-bold text-gray-400 uppercase'>
+                Start Date & Time
+              </span>
+              <span className='font-semibold'>
+                {formatDateTime(event.startDate, event.startTime)}
+              </span>
+            </div>
           </div>
-          <div className='flex items-center space-x-2'>
-            <IoTimeOutline className='h-5 w-5 text-gray-500' />
-            <span>
-              End time: {formatDateTime(event.endDate, event.endTime)}
-            </span>
+          <div className='flex items-center space-x-3'>
+            <div className='rounded-lg bg-gray-100 p-2 text-gray-600'>
+              <IoTimeOutline className='h-6 w-6' />
+            </div>
+            <div className='flex flex-col text-left'>
+              <span className='text-xs font-bold text-gray-400 uppercase'>
+                End Date & Time
+              </span>
+              <span className='font-semibold'>
+                {formatDateTime(event.endDate, event.endTime)}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className='mb-8'>
-        <h3 className='mb-3 text-xl font-bold text-gray-800'>Event Gallery</h3>
-        <div className='overflow-hidden rounded-xl shadow-lg'>
+      <div className='mb-12'>
+        <h3 className='mb-4 text-xl font-bold text-gray-900'>Event Gallery</h3>
+        <div className='overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200'>
           <ImageCarousel images={event.images} />
         </div>
       </div>
 
-      <div className='space-y-10 pb-20'>
+      <div className='space-y-12 pb-24'>
         {[
           { title: 'Introduction', content: event.introduction },
           { title: 'Detailed Description', content: event.content },
           { title: 'Purpose & Objectives', content: event.reason },
           { title: 'Action Plan', content: event.plan },
         ].map((section, idx) => (
-          <div key={idx}>
-            <h3 className='mb-3 text-xl font-bold text-gray-800'>
+          <div
+            key={idx}
+            className='border-l-4 border-blue-500 pl-6 transition-all hover:border-blue-700'
+          >
+            <h3 className='mb-4 text-xl font-bold tracking-tight text-gray-900'>
               {section.title}
             </h3>
-            <p className='leading-relaxed whitespace-pre-line text-gray-700'>
-              {section.content || 'N/A'}
+            <p className='text-base leading-relaxed whitespace-pre-line text-gray-700'>
+              {section.content || 'No details provided for this section.'}
             </p>
           </div>
         ))}

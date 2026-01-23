@@ -7,7 +7,7 @@ import { eventService } from '../../../../services/eventService';
 const STATUS_MAP = {
   All: null, // Lấy tất cả (null hoặc backend xử lý)
   Pending: 'PENDING',
-  'On Going': 'ACTIVE',
+  'On Going': 'ONGOING',
   Ended: 'ENDED',
   Rejected: 'REJECTED',
 };

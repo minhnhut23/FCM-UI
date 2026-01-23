@@ -55,6 +55,7 @@ export default function FundDashboard() {
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [isMember, setIsMember] = useState(true);
 
   const navigate = useNavigate();
   const { id } = useParams();
@@ -84,11 +85,14 @@ export default function FundDashboard() {
 
   useEffect(() => {
     if (!id) return;
+
     async function loadData() {
       setLoading(true);
       setError(null);
+      setIsMember(true); // Reset trạng thái mỗi khi id thay đổi
+
       try {
-        // 1. Fetch những thông tin bắt buộc phải có trước
+        // 1. Fetch thông tin quỹ và quyền thủ quỹ
         const [fundRes, treasurerRes] = await Promise.all([
           fundService.fetchFundDetails(id),
           fundService.checkIsTreasurer(id),
@@ -99,30 +103,32 @@ export default function FundDashboard() {
         }
         setIsTreasurer(treasurerRes);
 
-        // 2. Fetch trạng thái người dùng riêng biệt
-        // Nếu API này lỗi (do chưa có thông báo), ta bắt lỗi tại chỗ để không văng ra catch tổng
+        // 2. Fetch trạng thái thanh toán cá nhân
         try {
           const userStatusRes = await fundService.getCurrentUserFundStatus(id);
           setUserStatus(userStatusRes);
         } catch (statusErr) {
-          // Kiểm tra nếu lỗi trả về có chứa message từ server
-          if (statusErr.response?.data?.message) {
-            setUserStatus({ message: statusErr.response.data.message });
-          } else {
-            console.error('User status error:', statusErr);
-            // Có thể set null hoặc message mặc định
-            setUserStatus({ message: 'Unable to load your payment status.' });
-          }
+          // Xử lý lỗi riêng cho status người dùng
+          const msg = statusErr.response?.data?.message;
+          setUserStatus({ message: msg || 'Unable to load payment status.' });
         }
 
+        // 3. Fetch lịch sử giao dịch
         await fetchTransactions(0, PAGE_SIZE);
       } catch (err) {
-        // Catch này bây giờ chỉ bắt lỗi nếu fetchFundDetails hoặc checkIsTreasurer thất bại
-        setError("Can't load fund data.");
+        const msg = err.response?.data?.message || '';
+
+        // CHỖ CẦN SỬA: Nếu lỗi báo không phải thành viên, ẩn toàn bộ UI
+        if (msg.toLowerCase().includes('not in club')) {
+          setIsMember(false);
+        } else {
+          setError("Can't load fund data.");
+        }
       } finally {
         setLoading(false);
       }
     }
+
     loadData();
   }, [id, fetchTransactions]);
 
@@ -164,6 +170,19 @@ export default function FundDashboard() {
         Loading fund data...
       </div>
     );
+
+  if (!isMember) {
+    return (
+      <div className='m-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 py-20'>
+        <FaInfoCircle size={40} className='mb-4 text-gray-400' />
+        <p className='text-lg font-medium text-gray-600'>Access Restricted</p>
+        <p className='text-sm text-gray-400'>
+          You must be a member of this club to view fund details.
+        </p>
+      </div>
+    );
+  }
+
   if (error)
     return (
       <div className='py-10 text-center font-medium text-red-500'>{error}</div>
@@ -188,12 +207,23 @@ export default function FundDashboard() {
       <div className='rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8'>
         <div className='mb-4 flex items-end justify-between'>
           <p className='text-4xl font-extrabold text-gray-800'>
-            <span className='text-green-600'>
+            {/* Kiểm tra nếu âm thì dùng text-red-600, ngược lại dùng text-green-600 */}
+            <span
+              className={
+                fundData.currentBalance < 0 ? 'text-red-600' : 'text-green-600'
+              }
+            >
               {fundData.currentBalance.toLocaleString()}
             </span>
-            <span className='text-3xl font-bold text-green-600'>₫</span>
+            <span
+              className={`text-3xl font-bold ${fundData.currentBalance < 0 ? 'text-red-600' : 'text-green-600'}`}
+            >
+              ₫
+            </span>
           </p>
-          <p className='text-3xl font-extrabold text-green-600'>
+          <p
+            className={`text-3xl font-extrabold ${fundData.currentBalance < 0 ? 'text-red-600' : 'text-green-600'}`}
+          >
             {calculatedData.progressPercent}%
           </p>
         </div>

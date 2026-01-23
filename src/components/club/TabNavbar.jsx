@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaClipboardList, FaUserEdit, FaVoteYea } from 'react-icons/fa';
+import { FaClipboardList, FaUserEdit } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { useVote } from '../../hooks/useVote';
 import CreateVoteModal from '../vote/CreateVoteModal';
@@ -24,7 +24,8 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
   // Hàm điều hướng
   const handleNavigateFeedback = () => navigate(`/club/feedback/${id}`);
   const handleNavigateEditClub = () => navigate(`/club/update/${id}`); // Giả định path là /club/update/:id
-  const handleNavigateApplication = () => navigate(`/club/application/${id}`);
+  const handleNavigateApplication = () =>
+    navigate(`/club/list/application/${id}`);
 
   const actions = [
     {
@@ -38,11 +39,11 @@ export default function TabNavbar({ tabs, activeTab, onTabChange }) {
       onClick: () => handleAction('Application'),
       divider: true,
     },
-    {
-      text: 'Feedback',
-      icon: FaVoteYea,
-      onClick: () => handleAction('Feedback'),
-    },
+    // {
+    //   text: 'Feedback',
+    //   icon: FaVoteYea,
+    //   onClick: () => handleAction('Feedback'),
+    // },
   ];
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);

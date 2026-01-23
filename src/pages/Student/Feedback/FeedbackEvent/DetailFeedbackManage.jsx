@@ -1,193 +1,134 @@
 import { useEffect, useState } from 'react';
-import { IoStar, IoStarHalf, IoStarOutline } from 'react-icons/io5';
-import { useParams } from 'react-router';
+import { FaUser } from 'react-icons/fa';
+import { useNavigate, useParams } from 'react-router';
 import BackButton from '../../../../components/common/Frame/AttachedItem/BackButton';
 import Collapsible from '../../../../components/common/Frame/AttachedItem/Collapsible';
-import EditSaveButton from '../../../../components/common/Frame/AttachedItem/EditSaveButton';
 import { feedbackService } from '../../../../services/feedbackService';
+import { userService } from '../../../../services/userService';
 
 export default function DetailFeedbackManage() {
-  const { id } = useParams();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [rating, setRating] = useState(null);
-  const [comment, setComment] = useState('');
-  const [student, setStudent] = useState({
-    avatar: '',
-    name: '',
-    club: '',
-    code: '',
-  });
+  const { event, id, user } = useParams();
+  const navigate = useNavigate();
+  const [feedbackData, setFeedbackData] = useState(null);
+  const [userData, setUserData] = useState(null);
+  const [formQuestions, setFormQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
-    feedbackService
-      .getFeedbackDetail(id)
-      .then(data => {
-        // Giả định backend trả về { rating, comment, student: { avatar, name, club, code } }
-        setRating(data.rating ?? null);
-        setComment(data.comment ?? '');
-        setStudent(
-          data.student ?? { avatar: '', name: '', club: '', code: '' }
-        );
-        setError(null);
-      })
-      .catch(() => {
-        setError('Không tìm thấy feedback hoặc có lỗi khi tải dữ liệu.');
-      })
-      .finally(() => setLoading(false));
-  }, [id]);
-  const handleToggleEdit = async () => {
-    if (isEditing) {
-      // When clicking "Save"
-      setIsSaving(true);
-
+    const fetchDetail = async () => {
+      setLoading(true);
       try {
-        // Simulate API call or replace with your real save logic
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Lấy dữ liệu câu trả lời và thông tin user
+        const response = await feedbackService.getFeedbackDetail(id, user);
+        setFeedbackData(response);
 
-        console.log('Saved rating:', rating);
-        console.log('Saved comment:', comment);
+        // Lấy cấu trúc câu hỏi để map Title
+        const formResponse = await feedbackService.getEventFeedbackForm(event);
+        setFormQuestions(formResponse.questions || []);
+        const userResponse = await userService.getUserById(response.userId);
+        setUserData(userResponse);
+        setError(null);
+      } catch (err) {
+        setError('Không tìm thấy dữ liệu feedback.');
       } finally {
-        setIsSaving(false);
-        setIsEditing(false); // exit edit mode after saving
+        setLoading(false);
       }
-    } else {
-      // When clicking "Edit"
-      setIsEditing(true);
-    }
-  };
+    };
+    fetchDetail();
+  }, [id, user, event]);
 
-  const renderStars = ratingValue => {
-    const fullStars = Math.floor(ratingValue);
-    const hasHalfStar = ratingValue % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-    return (
-      <div className='flex gap-1 text-yellow-500'>
-        {[...Array(fullStars)].map((_, i) => (
-          <IoStar key={`full-${i}`} />
-        ))}
-        {hasHalfStar && <IoStarHalf key='half' />}
-        {[...Array(emptyStars)].map((_, i) => (
-          <IoStarOutline key={`empty-${i}`} />
-        ))}
-      </div>
-    );
-  };
+  if (loading)
+    return <div className='p-10 text-center text-gray-400'>Loading...</div>;
+  if (error)
+    return <div className='p-10 text-center text-red-500'>{error}</div>;
 
-  if (loading) {
-    return <div className='p-4 text-center'>Loading feedback...</div>;
-  }
-  if (error) {
-    return <div className='p-4 text-center text-red-500'>{error}</div>;
-  }
+  const getQuestionText = qId => {
+    const question = formQuestions.find(q => q.id === qId);
+    return question ? question.question : 'Question';
+  };
 
   return (
-    <div className='p-6'>
+    <div className='mx-auto min-h-screen max-w-5xl bg-white p-6 antialiased'>
       <BackButton />
-      <h1 className='mb-3 px-2 py-3 text-2xl font-semibold text-gray-800'>
-        Feedback Detail Page
+
+      <h1 className='mt-4 mb-10 text-2xl font-extrabold text-[#1e293b]'>
+        Feedback Detail
       </h1>
 
-      {/*  Student Info Plate */}
-      <div className='my-6 flex items-center justify-between gap-4 rounded-xl'>
-        <div className='flex items-center gap-4'>
-          <img
-            src={student.avatar}
-            alt='Avatar'
-            className='h-20 w-20 rounded-full border border-gray-300 shadow-sm'
-          />
-          <div className='flex flex-col'>
-            <p className='text-lg font-semibold text-gray-800'>
-              {student.name} - {student.club}
-            </p>
-            <span className='text-sm text-gray-500'>{student.code}</span>
-          </div>
-        </div>
-        <EditSaveButton
-          isEditing={isEditing}
-          isSaving={isSaving}
-          onToggle={handleToggleEdit}
-        />
-      </div>
-
-      {/* ⭐ Feedback Ratings */}
-      <div className='space-y-8'>
-        <div>
-          <p className='mb-3 text-lg font-semibold text-gray-700'>
-            How satisfied are you with the organization of the event?
-          </p>
-          <div className='flex gap-1 text-3xl text-yellow-500'>
-            {isEditing ? (
-              [...Array(3)].map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setRating(i + 1)}
-                  className='m-0 cursor-pointer border-none bg-transparent p-0'
-                >
-                  {i + 1 <= rating ? <IoStar /> : <IoStarOutline />}
-                </button>
-              ))
-            ) : (
-              <div className='flex gap-1'>
-                {[...Array(rating)].map((_, i) => (
-                  <IoStar key={`full-${i}`} />
-                ))}
-                {[...Array(3 - rating)].map((_, i) => (
-                  <IoStarOutline key={`empty-${i}`} />
-                ))}
-              </div>
-            )}
-          </div>
-          {/* hiển thị nhãn tương ứng */}
-          {!isEditing && rating && (
-            <p className='mt-2 text-sm text-gray-600'>
-              {rating === 1 && 'Good'}
-              {rating === 2 && 'Satisfactory'}
-              {rating === 3 && 'Poor'}
-            </p>
+      {/* 👤 User Profile Section */}
+      <div className='mb-14 flex items-center gap-6 rounded-2xl border border-gray-100 bg-[#f8fafc] p-8 shadow-sm'>
+        <div className='h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-gray-300 bg-gray-100'>
+          {userData.avatarURL ? (
+            <img
+              src={userData?.avatarURL}
+              alt='avatar'
+              className='h-32 w-32 rounded-full object-cover'
+            />
+          ) : (
+            <div className='flex h-32 w-32 items-center justify-center bg-gray-200 text-sm text-gray-500'>
+              <FaUser size={70} />
+            </div>
           )}
         </div>
-
-        {/* ➕ Câu hỏi mới */}
-        <div>
-          <p className='mb-3 text-lg font-semibold text-gray-700'>
-            Which event would you like to see next?
-          </p>
-          <div className='flex flex-col gap-2'>
-            {['Teambuilding', 'Workshop', 'Talkshow'].map(option => (
-              <label key={option} className='flex items-center gap-2'>
-                <input
-                  type='radio'
-                  name='nextEvent'
-                  value={option}
-                  checked={comment === option}
-                  onChange={() => setComment(option)}
-                  disabled={!isEditing}
-                />
-                {option}
-              </label>
-            ))}
+        <div className='space-y-1'>
+          <h2 className='text-2xl font-bold text-gray-900'>
+            {userData?.name || 'Nguyễn Văn A'}
+          </h2>
+          <div className='flex items-center gap-3'>
+            <span className='text-sm font-medium text-gray-400'>
+              ID: {userData?.code || 'SE160123'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* 📝 Student Feedback Text */}
-      <div className='mt-8'>
-        <p className='mb-3 text-lg font-semibold text-gray-700'>Others:</p>
-        {isEditing ? (
-          <textarea
-            value={comment}
-            onChange={e => setComment(e.target.value)}
-            className='w-full rounded-lg border border-gray-300 bg-gray-100 p-2'
-            rows={6}
-          />
-        ) : (
-          <Collapsible text={comment} />
-        )}
+      {/* 📝 Answers Section */}
+      <div className='space-y-14 px-2'>
+        {feedbackData?.answers?.map((ans, index) => {
+          const questionText = getQuestionText(ans.questionId);
+          const isRating = !isNaN(ans.value) && ans.value.length < 3;
+
+          return (
+            <div key={ans.id} className='relative pl-12'>
+              {/* Index Number */}
+              <span className='absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[12px] font-bold text-slate-400'>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              {/* Question Text */}
+              <h3 className='mb-5 text-[17px] leading-relaxed font-bold text-slate-800'>
+                {questionText}
+              </h3>
+
+              {/* Answer Content */}
+              <div className='flex flex-wrap gap-3'>
+                {isRating ? (
+                  // Hiển thị Rating hình tròn cam
+                  <div className='flex h-12 w-12 items-center justify-center rounded-full border-2 border-orange-500 bg-white text-xl font-black text-orange-600'>
+                    {ans.value}
+                  </div>
+                ) : ans.value.length < 25 ? (
+                  // Hiển thị Badge (nhãn) xanh cho câu trả lời ngắn
+                  <span
+                    className={`rounded-full px-5 py-2 text-sm font-bold shadow-sm ring-1 ${
+                      ans.value === 'Excellent' || ans.value === 'Yes'
+                        ? 'bg-green-50 text-green-600 ring-green-100'
+                        : 'bg-blue-50 text-blue-600 ring-blue-100'
+                    }`}
+                  >
+                    {ans.value}
+                  </span>
+                ) : (
+                  // Hiển thị đoạn văn dài với Collapsible
+                  <div className='w-full rounded-xl border border-slate-100 bg-slate-50 p-1'>
+                    <Collapsible text={ans.value} />
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
