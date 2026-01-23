@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { GoSearch } from 'react-icons/go';
 import { chatService } from '../../services/conversationService';
 import { userService } from '../../services/userService';
@@ -244,58 +245,64 @@ export default function ChatBox() {
       </div>
 
       {/* Cửa sổ chat */}
-      <div className='pointer-events-none fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
-        {expandedIds.map(id => {
-          const conv = conversations.find(c => c.id === id);
-          if (!conv) return null;
-          return (
-            <div key={id} className='pointer-events-auto'>
-              <ChatDetail
-                user={{ ...conv, avatar: conv.imageUrl }}
-                messages={
-                  activeMessages[id]?.map(m => ({
-                    content: m.message || m.content,
-                    senderId: m.senderId,
-                    isMe:
-                      currentUser &&
-                      String(m.senderId) === String(currentUser.id),
-                    senderName:
-                      userCache[m.senderId]?.nickname ||
-                      userCache[m.senderId]?.name,
-                    senderAvatar:
-                      userCache[m.senderId]?.avatarURL ||
-                      userCache[m.senderId]?.imageUrl,
-                    files: m.files || [],
-                  })) || []
-                }
-                onSend={handleSendMessage}
-                onClose={() => handleCloseChat(id)}
-                onMinimize={() => handleMinimizeChat(id)}
-              />
-            </div>
-          );
-        })}
-      </div>
+      {createPortal(
+        <div className='pointer-events-none fixed right-[64px] bottom-4 flex flex-row-reverse items-end gap-2'>
+          {expandedIds.map(id => {
+            const conv = conversations.find(c => c.id === id);
+            if (!conv) return null;
+            return (
+              <div key={id} className='pointer-events-auto'>
+                <ChatDetail
+                  user={{ ...conv, avatar: conv.imageUrl }}
+                  messages={
+                    activeMessages[id]?.map(m => ({
+                      content: m.message || m.content,
+                      senderId: m.senderId,
+                      isMe:
+                        currentUser &&
+                        String(m.senderId) === String(currentUser.id),
+                      senderName:
+                        userCache[m.senderId]?.nickname ||
+                        userCache[m.senderId]?.name,
+                      senderAvatar:
+                        userCache[m.senderId]?.avatarURL ||
+                        userCache[m.senderId]?.imageUrl,
+                      files: m.files || [],
+                    })) || []
+                  }
+                  onSend={handleSendMessage}
+                  onClose={() => handleCloseChat(id)}
+                  onMinimize={() => handleMinimizeChat(id)}
+                />
+              </div>
+            );
+          })}
+        </div>,
+        document.getElementById('modal')
+      )}
 
       {/* Thu nhỏ */}
-      <div className='pointer-events-none fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
-        {minimizedIds.map(id => {
-          const conv = conversations.find(c => c.id === id);
-          return (
-            <button
-              key={id}
-              onClick={() => handleRestoreChat(id)}
-              className='pointer-events-auto h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg transition-transform hover:scale-110'
-            >
-              <img
-                src={conv?.imageUrl}
-                alt='avatar'
-                className='h-full w-full object-cover'
-              />
-            </button>
-          );
-        })}
-      </div>
+      {createPortal(
+        <div className='pointer-events-none fixed right-4 bottom-4 flex flex-col-reverse items-end gap-1'>
+          {minimizedIds.map(id => {
+            const conv = conversations.find(c => c.id === id);
+            return (
+              <button
+                key={id}
+                onClick={() => handleRestoreChat(id)}
+                className='pointer-events-auto h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-white shadow-lg transition-transform hover:scale-110'
+              >
+                <img
+                  src={conv?.imageUrl}
+                  alt='avatar'
+                  className='h-full w-full object-cover'
+                />
+              </button>
+            );
+          })}
+        </div>,
+        document.getElementById('modal')
+      )}
     </div>
   );
 }
