@@ -82,6 +82,9 @@ export default function CreateEvent() {
     // Nếu là Admin thì ACTIVE luôn, nếu không thì PENDING
     const eventStatus = isAdmin ? 'ACTIVE' : 'PENDING';
     formData.append('status', eventStatus);
+    if (isAdmin) {
+      formData.append('addMember', 'false');
+    }
 
     //Logic Organizers
     const validOrganizers = organizerIds.filter(val => val !== '');
@@ -93,6 +96,8 @@ export default function CreateEvent() {
       if (value !== '' && value !== null && value !== undefined) {
         if (key === 'startTime' || key === 'endTime') {
           formData.append(key, value.length === 5 ? `${value}:00` : value);
+        } else if (key === 'addMember') {
+          formData.append(key, value ? 'true' : 'false');
         } else {
           formData.append(key, value);
         }
@@ -187,6 +192,20 @@ export default function CreateEvent() {
             isFixed={!!id} // Nếu có ID từ URL thì khóa ô đầu tiên
           />
         </section>
+        {/* ADD MEMBER OPTION */}
+        {!isAdmin && (
+          <div className='mt-4 flex items-center gap-3'>
+            <input
+              type='checkbox'
+              id='addMember'
+              {...register('addMember')}
+              className='h-4 w-4 rounded border-slate-300'
+            />
+            <label htmlFor='addMember' className='text-sm text-slate-700'>
+              Automatically add all club members as participants
+            </label>
+          </div>
+        )}
 
         {/* SECTION 2: THỜI GIAN & ĐỊA ĐIỂM */}
         <section className='space-y-6'>
