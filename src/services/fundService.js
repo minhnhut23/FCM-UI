@@ -95,18 +95,26 @@ export const fundService = {
   /**
    * PUT /clubs/{clubId}/fund/confirm
    */
-  confirmFund: async clubId => {
-    const response = await put(`/clubs/${clubId}/fund/confirm`);
-    return response.data; // Trả về { fundMemberId: "..." }
+  confirmFund: async (clubId, fundMemberId) => {
+    const response = await put(`/clubs/${clubId}/fund/confirm`, {
+      fundMemberId: fundMemberId,
+    });
+    return response.data;
   },
 
   // 11. Thủ quỹ xem trạng thái đóng quỹ của các thành viên
   /**
    * GET /clubs/{clubId}/fund/members?page=0&size=10
    */
-  fetchMemberFundStatus: async (clubId, page = 0, size = 10) => {
+  fetchMemberFundStatus: async (
+    clubId,
+    page = 0,
+    size = 10,
+    semester,
+    year
+  ) => {
     const response = await get(
-      `/clubs/${clubId}/fund/members?page=${page}&size=${size}`
+      `/clubs/${clubId}/fund/members?page=${page}&size=${size}&semester=${semester}&year=${year}`
     );
     return response.data;
   },
@@ -120,5 +128,23 @@ export const fundService = {
       `/clubs/${clubId}/fund/audit-log?page=${page}&size=${size}`
     );
     return response.data;
+  },
+
+  // 13. Lấy trạng thái đóng quỹ của thành viên hiện tại
+  /**
+   * GET /clubs/{clubId}/fund/me
+   */
+  getCurrentUserFundStatus: async clubId => {
+    const response = await get(`/clubs/${clubId}/fund/me`);
+    return response.data; // Trả về MemberFundStatusResponse
+  },
+  // 14. Kiểm tra quyền Thủ quỹ
+  /**
+   * GET /clubs/{clubId}/fund/permission/treasurer
+   * Trả về true/false
+   */
+  checkIsTreasurer: async clubId => {
+    const response = await get(`/clubs/${clubId}/fund/permission/treasurer`);
+    return response.data; // Trả về true hoặc false
   },
 };

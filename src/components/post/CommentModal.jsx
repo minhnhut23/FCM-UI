@@ -58,6 +58,8 @@ export default function CommentModal() {
 
   const [reactions, setReactions] = useState([]);
 
+  const [showCopiedTooltip, setShowCopiedTooltip] = useState(false);
+
   const uniqueEmojiIds = [...new Set((reactions || []).map(r => r.emojiId))];
   const displayEmojis = allEmojis
     .filter(e => uniqueEmojiIds.includes(e.id))
@@ -206,6 +208,21 @@ export default function CommentModal() {
     }
   };
 
+  const handleShare = () => {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+
+    navigator.clipboard
+      .writeText(postUrl)
+      .then(() => {
+        setShowCopiedTooltip(true);
+        // Tự động ẩn thông báo sau 1  giây
+        setTimeout(() => setShowCopiedTooltip(false), 1000);
+      })
+      .catch(err => {
+        console.error('Failed to copy: ', err);
+      });
+  };
+
   const requireAuth = callback => {
     if (!isAuthenticated) {
       Swal.fire({
@@ -251,31 +268,28 @@ export default function CommentModal() {
     fetchInteractions();
   }, [fetchInteractions]);
 
-  //  Hàm xử lý React chính
   const handleReact = async emoji => {
-    // 1. Lưu trạng thái cũ ngay đầu hàm để catch{} có thể truy cập
+    // Lưu lại trạng thái cũ để rollback nếu API lỗi
     const previousReaction = userReaction;
 
-    requireAuth(async () => {
-      try {
-        // 2. Xác định hành động: Nếu click vào emoji đang có thì là xóa (null)
-        const isRemoving = previousReaction?.id === emoji.id;
+    // Kiểm tra xem là xóa hay là thêm mới/thay đổi
+    const isRemoving = previousReaction?.id === emoji.id;
 
-        // 3. Optimistic UI: Cập nhật giao diện trước khi gọi API
-        setUserReaction(isRemoving ? null : emoji);
-        setShowEmojiPicker(false);
+    try {
+      // 1. Cập nhật UI ngay lập tức
+      setUserReaction(isRemoving ? null : emoji);
+      setShowEmojiPicker(false);
 
-        // 4. Gọi API - Dùng postId từ useParams cho chắc chắn
-        await postService.updateReactPost(postId, { emojiId: emoji.id });
+      // 2. Gọi API (Backend của bạn sẽ nhận emojiId này, check nếu trùng thì xóa)
+      await postService.updateReactPost(postId, { emojiId: emoji.id });
 
-        // 5. Cập nhật lại danh sách reactions tổng thể
-        fetchInteractions();
-      } catch (error) {
-        console.error('Reaction failed', error);
-        // Rollback nếu lỗi
-        setUserReaction(previousReaction);
-      }
-    });
+      // 3. Sync lại số lượng tổng và trạng thái chuẩn từ server
+      fetchInteractions();
+    } catch (error) {
+      console.error('Reaction failed:', error);
+      // Nếu lỗi, trả lại trạng thái icon cũ
+      setUserReaction(previousReaction);
+    }
   };
 
   // --- RENDER COMMENT COMPONENT ---
@@ -525,11 +539,22 @@ export default function CommentModal() {
                   onMouseLeave={() => setShowEmojiPicker(false)}
                 >
                   <button
-                    onClick={() =>
-                      !userReaction &&
-                      allEmojis.length > 0 &&
-                      handleReact(allEmojis[0])
-                    }
+                    onClick={e => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      requireAuth(() => {
+                        if (allEmojis.length > 0) {
+                          // LUỒNG TỰ ĐỘNG GỬI:
+                          // Nếu đã có reaction -> gửi chính emoji đó (BE sẽ thấy trùng và xóa)
+                          // Nếu chưa có -> gửi cái đầu tiên (thường là Like)
+                          const emojiToToggle = userReaction
+                            ? userReaction
+                            : allEmojis[0];
+                          handleReact(emojiToToggle);
+                        }
+                      });
+                    }}
                     className={`flex w-full items-center justify-center space-x-2 rounded-lg py-2 transition hover:bg-gray-100 ${
                       userReaction ? 'text-blue-600' : 'text-gray-600'
                     }`}
@@ -538,7 +563,7 @@ export default function CommentModal() {
                       <img
                         src={userReaction.icon}
                         alt=''
-                        className='h-5 w-5 object-contain'
+                        className='animate-bounce-once h-5 w-5 object-contain'
                       />
                     ) : (
                       <IoHappyOutline size={20} />
@@ -548,22 +573,27 @@ export default function CommentModal() {
                     </span>
                   </button>
 
-                  {/* EMOJI PICKER POPUP */}
+                  {/* EMOJI PICKER POPUP (Chỉ dành cho việc chọn emoji MỚI) */}
                   {showEmojiPicker && (
-                    <div className='animate-in fade-in slide-in-from-bottom-2 absolute bottom-full left-0 z-[100000] mb-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
-                      {allEmojis.map(emoji => (
-                        <button
-                          key={emoji.id}
-                          onClick={() => handleReact(emoji)}
-                          className='p-1 transition-transform duration-200 hover:-translate-y-2 hover:scale-150'
-                        >
-                          <img
-                            src={emoji.icon}
-                            alt={emoji.code}
-                            className='h-8 w-8 min-w-[32px] object-contain'
-                          />
-                        </button>
-                      ))}
+                    <div
+                      className='absolute bottom-full left-0 z-[100000] pb-[10px]' // Thêm pb để tạo cầu nối giữa nút và menu
+                      onMouseEnter={() => setShowEmojiPicker(true)}
+                    >
+                      <div className='animate-in fade-in slide-in-from-bottom-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
+                        {allEmojis.map(emoji => (
+                          <button
+                            key={emoji.id}
+                            onClick={() => handleReact(emoji)}
+                            className='p-1 transition-transform duration-200 hover:-translate-y-2 hover:scale-150'
+                          >
+                            <img
+                              src={emoji.icon}
+                              alt={emoji.code}
+                              className='h-8 w-8 min-w-[32px] object-contain'
+                            />
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -573,9 +603,25 @@ export default function CommentModal() {
                   <IoChatbubbleEllipsesOutline size={20} /> <span>Comment</span>
                 </button>
 
-                <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'>
-                  <IoShareSocialOutline size={20} /> <span>Share</span>
-                </button>
+                <div className='relative flex flex-1'>
+                  <button
+                    onClick={handleShare}
+                    className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100'
+                  >
+                    <IoShareSocialOutline size={20} /> <span>Share</span>
+                  </button>
+
+                  {/* Thông báo hiện ở góc phải phía trên nút */}
+                  {showCopiedTooltip && (
+                    <div className='animate-in fade-in zoom-in slide-in-from-bottom-2 absolute -top-10 right-0 z-[100] duration-200'>
+                      <div className='rounded-md bg-gray-800 px-2 py-1 text-[11px] font-medium text-white shadow-lg'>
+                        Link copied!
+                        {/* Mũi tên nhỏ trỏ xuống nút share */}
+                        <div className='absolute right-4 -bottom-1 h-2 w-2 rotate-45 bg-gray-800'></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
