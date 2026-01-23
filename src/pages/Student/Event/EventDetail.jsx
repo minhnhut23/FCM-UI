@@ -244,7 +244,7 @@ export default function EventDetail() {
                   )}
                 </>
               ) : (
-                (isAdmin || (isStudent && event.status === 'ACTIVE')) &&
+                (isAdmin || (isStudent && event.status === 'UPCOMING')) &&
                 (isJoined ? (
                   <button
                     onClick={handleCancelJoin}
