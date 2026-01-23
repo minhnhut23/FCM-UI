@@ -279,8 +279,7 @@ export default function CreateClub() {
         navigate('/stdclb', {
           state: {
             activeTab: 'Administered',
-            message:
-              'Club creation request submitted successfully! Status: Pending',
+            message: 'Club creation request submitted successfully!',
           },
         });
       } else {

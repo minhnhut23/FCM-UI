@@ -29,13 +29,7 @@ export default function EventsData({ fetchApiFunction, ItemComponent }) {
         size: size,
       });
 
-      let content = response?.content || [];
-
-      // LOGIC KIỂM TRA ROLE:
-      // Nếu không phải Admin, chỉ giữ lại các sự kiện có trạng thái PENDING
-      if (!isAdmin) {
-        content = content.filter(event => event.status === 'ACTIVE');
-      }
+      const content = response?.content || [];
 
       setDataList(content);
       setTotalPages(response?.totalPages || 1);

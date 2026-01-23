@@ -14,6 +14,9 @@ const UpdateClub = lazy(() => import('../pages/Student/Club/UpdateClub'));
 const StdClubsState = lazy(
   () => import('../pages/Student/Club/MemberClubsState')
 );
+const StudentRequestDetail = lazy(
+  () => import('../pages/Admin/Management/Club/StudentRequestDetail')
+);
 const ListFeedbackEvent = lazy(
   () => import('../pages/Student/Feedback/FeedbackEvent/ListFeedbackEvent')
 );
@@ -48,6 +51,7 @@ export const studentRoutes = {
   children: [
     { path: 'post', element: <PostDetail /> },
     { path: 'club/:id', element: <ClubPage /> },
+    { path: 'club/create/:id', element: <StudentRequestDetail /> },
     { path: 'club/update/:id', element: <UpdateClub /> },
     { path: 'club/feedback/:id', element: <ClubFeedback /> },
     { path: 'club/fund/QR/:id', element: <PayFundFeeQR /> },
