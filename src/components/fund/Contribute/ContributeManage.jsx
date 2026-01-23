@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FaInfoCircle } from 'react-icons/fa';
 import { IoSearchOutline } from 'react-icons/io5';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
+import Swal from 'sweetalert2';
 import { fundService } from '../../../services/fundService';
 import PaginationComponent from '../../common/Frame/AttachedItem/PaginationComponent';
 import RollbackButton from '../../common/Frame/AttachedItem/RollbackButton';
@@ -32,6 +33,7 @@ export default function ContributeManage() {
   const [year, setYear] = useState(currentYear);
   const [error, setError] = useState(null);
   const [selectedMember, setSelectedMember] = useState(null);
+  const navigate = useNavigate();
 
   const fetchData = useCallback(async () => {
     setError(null);
@@ -64,10 +66,40 @@ export default function ContributeManage() {
   const handleNotify = async () => {
     try {
       await fundService.notifyFund(id);
-      alert('Notification sent successfully!');
+      Swal.fire({
+        title: 'Success!',
+        text: 'Notification sent successfully!',
+        icon: 'success',
+        confirmButtonColor: '#3b82f6',
+      });
       fetchData();
-    } catch (error) {
-      alert('Sending notification failed!');
+    } catch (err) {
+      const message = err.response?.data?.message;
+
+      // Kiểm tra nếu là lỗi thiếu thông tin ngân hàng
+      if (message && message.includes('bank info')) {
+        Swal.fire({
+          title: 'Bank Info Required',
+          text: message,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Update Now',
+          cancelButtonText: 'Later',
+          confirmButtonColor: '#3b82f6', // Màu blue-600 đồng bộ với UI
+          cancelButtonColor: '#ef4444', // Màu đỏ
+        }).then(result => {
+          if (result.isConfirmed) {
+            navigate(`/club/fund/QR/${id}`);
+          }
+        });
+      } else {
+        Swal.fire({
+          title: 'Error!',
+          text: 'Sending notification failed!',
+          icon: 'error',
+          confirmButtonColor: '#3b82f6',
+        });
+      }
     }
   };
 
@@ -229,50 +261,74 @@ export default function ContributeManage() {
             </thead>
             <tbody className='divide-y divide-gray-100'>
               {paginatedContributions.length > 0 ? (
-                paginatedContributions.map(item => (
-                  <tr
-                    key={item.id}
-                    className='group transition-colors hover:bg-blue-50/40'
-                  >
-                    <td className='px-6 py-4'>
-                      <div className='flex flex-col'>
-                        <span className='font-bold text-gray-800'>
-                          {item.userName}
-                        </span>
-                        <span className='font-mono text-[10px] tracking-tighter text-gray-400 uppercase'>
-                          {item.code}
-                        </span>
-                      </div>
-                    </td>
-                    <td className='px-6 py-4 text-center'>
-                      <span
-                        className={`text-sm font-bold ${item.isConfirm ? 'text-green-600' : 'text-gray-700'}`}
-                      >
-                        {item.amount.toLocaleString()}₫
-                      </span>
-                    </td>
-                    <td className='px-6 py-4'>
-                      <div className='flex justify-center'>
-                        {item.isConfirm ? (
-                          <div className='inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-[10px] font-bold text-green-700 shadow-sm'>
-                            Paid (
-                            {new Date(item.confirmDate).toLocaleDateString(
-                              'en-GB'
+                paginatedContributions.map(item => {
+                  // Xác định trạng thái để làm nổi bật hàng
+                  const isPending = item.isRequested && !item.isConfirm;
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className={`group transition-colors ${
+                        isPending
+                          ? 'bg-amber-50/70 hover:bg-amber-100/70' // Nổi bật hàng có request
+                          : 'hover:bg-blue-50/40'
+                      }`}
+                    >
+                      <td className='px-6 py-4'>
+                        <div className='flex flex-col'>
+                          <div className='flex items-center gap-2'>
+                            <span className='font-bold text-gray-800'>
+                              {item.userName}
+                            </span>
+                            {isPending && (
+                              <span className='animate-pulse rounded bg-amber-200 px-1.5 py-0.5 text-[8px] font-black text-amber-700 uppercase'>
+                                Requesting
+                              </span>
                             )}
-                            )
                           </div>
-                        ) : (
-                          <button
-                            onClick={() => setSelectedMember(item)}
-                            className='rounded-lg bg-red-500 px-5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-red-600 active:scale-95'
-                          >
-                            Approve
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          <span className='font-mono text-[10px] tracking-tighter text-gray-400 uppercase'>
+                            {item.code}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className='px-6 py-4 text-center'>
+                        <span
+                          className={`text-sm font-bold ${item.isConfirm ? 'text-green-600' : 'text-gray-700'}`}
+                        >
+                          {Number(item.amount).toLocaleString()}₫
+                        </span>
+                      </td>
+
+                      <td className='px-6 py-4'>
+                        <div className='flex justify-center'>
+                          {item.isConfirm ? (
+                            /* 1. ĐÃ THANH TOÁN */
+                            <div className='inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-[10px] font-bold text-green-700 shadow-sm'>
+                              Paid (
+                              {new Date(item.confirmDate).toLocaleDateString(
+                                'en-GB'
+                              )}
+                              )
+                            </div>
+                          ) : (
+                            /* 2. CHƯA THANH TOÁN (Gồm cả có request và không có request) */
+                            <button
+                              onClick={() => setSelectedMember(item)}
+                              className={`rounded-lg px-5 py-2 text-xs font-bold text-white shadow-sm transition-all active:scale-95 ${
+                                isPending
+                                  ? 'bg-amber-500 ring-2 ring-amber-200 hover:bg-amber-600' // Nổi bật hơn khi có request
+                                  : 'bg-gray-400 hover:bg-gray-500' // Màu trung tính khi thủ quỹ chủ động approve
+                              }`}
+                            >
+                              {isPending ? 'Confirm Request' : 'Approve'}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td
