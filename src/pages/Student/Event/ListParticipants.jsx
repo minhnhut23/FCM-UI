@@ -133,7 +133,7 @@ export default function ListParticipants() {
                 id: p.user?.id,
                 name: p.user?.name,
                 code: p.user?.code,
-                avatar: p.user?.avatarUrl,
+                avatar: p.user?.avatarURL,
                 status: p.status,
               }}
             />

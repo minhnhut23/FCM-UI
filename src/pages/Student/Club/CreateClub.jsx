@@ -10,6 +10,7 @@ import InputAvatar from '../../../components/gallery/InputAvatar';
 
 import { clubService } from '../../../services/clubService';
 
+import { useNavigate } from 'react-router';
 import BackButton from '../../../components/common/Frame/AttachedItem/BackButton';
 import { userService } from '../../../services/userService';
 
@@ -46,6 +47,7 @@ export default function CreateClub() {
 
   const [signatureAvailable, setSignatureAvailable] = useState(false);
 
+  const navigate = useNavigate();
   // ========== TẢI USER HIỆN TẠI ==========
 
   useEffect(() => {
@@ -271,10 +273,15 @@ export default function CreateClub() {
       const response = await clubService.createClub(formData);
 
       if (response.status === 200 || response.status === 201) {
-        console.log(response.data);
         showTemporaryMessage('Club created successfully!');
         // Tùy chọn: Reset form hoặc chuyển hướng sau khi thành công
         setClubForm(initialClubForm);
+        navigate('/stdclb', {
+          state: {
+            activeTab: 'Administered',
+            message: 'Club creation request submitted successfully!',
+          },
+        });
       } else {
         // Nếu service của bạn đã bóc tách dữ liệu và trả về object tùy chỉnh
         // Hãy kiểm tra cấu trúc thực tế bằng console.log(response)

@@ -44,4 +44,12 @@ export const feedbackService = {
 
     return await response.json();
   },
+  createFeedbackForm: async eventId => {
+    const response = await post(`/forms/events/${eventId}/feedback`);
+    return response.data;
+  },
+  getEventFeedbackForm: async eventId => {
+    const response = await get(`/forms/events/${eventId}/feedback`);
+    return response.data;
+  },
 };

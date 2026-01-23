@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   IoChatbubbleEllipsesOutline,
   IoEllipsisHorizontal,
@@ -40,6 +41,8 @@ export default function LandingPosts({
   const navigate = useNavigate();
   const allEmojis = useEmojis();
   const { isAuthenticated } = useAuthGuard([], false);
+
+  const [showCopiedTooltip, setShowCopiedTooltip] = useState(false);
 
   // Lấy currentUser từ Redux để đảm bảo ID luôn chính xác
   const currentUser = useSelector(state => state['auth']?.user);
@@ -95,44 +98,46 @@ export default function LandingPosts({
     const previousReaction = userReaction;
     const previousInteractions = postInteractions;
 
-    requireAuth(async () => {
-      try {
-        const isRemoving = previousReaction?.id === emoji.id;
-        const currentUserId = currentUser.id || currentUser.userId;
+    try {
+      const isRemoving = previousReaction?.id === emoji.id;
+      const currentUserId = currentUser.id || currentUser.userId;
 
-        // 1. Optimistic UI: Cập nhật ngay lập tức
-        setUserReaction(isRemoving ? null : emoji);
+      // Optimistic UI
+      setUserReaction(isRemoving ? null : emoji);
 
-        if (isRemoving) {
-          setPostInteractions(prev =>
-            prev.filter(
-              i =>
-                String(i.userId || i.id).toLowerCase() !==
-                String(currentUserId).toLowerCase()
-            )
+      if (isRemoving) {
+        setPostInteractions(prev =>
+          prev.filter(
+            i =>
+              String(i.userId || i.id).toLowerCase() !==
+              String(currentUserId).toLowerCase()
+          )
+        );
+      } else {
+        const newInteraction = { userId: currentUserId, emojiId: emoji.id };
+        setPostInteractions(prev => {
+          const filtered = prev.filter(
+            i =>
+              String(i.userId || i.id).toLowerCase() !==
+              String(currentUserId).toLowerCase()
           );
-        } else {
-          const newInteraction = { userId: currentUserId, emojiId: emoji.id };
-          setPostInteractions(prev => {
-            const filtered = prev.filter(
-              i =>
-                String(i.userId || i.id).toLowerCase() !==
-                String(currentUserId).toLowerCase()
-            );
-            return [...filtered, newInteraction];
-          });
-        }
-
-        setShowEmojiPicker(false);
-
-        // 2. Gọi API (Dùng endpoint updateReactPost đã thống nhất ở bước BE)
-        await postService.updateReactPost(post.postId, { emojiId: emoji.id });
-      } catch (error) {
-        console.error('Reaction failed', error);
-        // Rollback nếu lỗi
-        setUserReaction(previousReaction);
-        setPostInteractions(previousInteractions);
+          return [...filtered, newInteraction];
+        });
       }
+
+      setShowEmojiPicker(false);
+      await postService.updateReactPost(post.postId, { emojiId: emoji.id });
+    } catch (error) {
+      setUserReaction(previousReaction);
+      setPostInteractions(previousInteractions);
+    }
+  };
+
+  const handleShare = () => {
+    const postUrl = `${window.location.origin}/post/${post.postId}`;
+    navigator.clipboard.writeText(postUrl).then(() => {
+      setShowCopiedTooltip(true);
+      setTimeout(() => setShowCopiedTooltip(false), 2000);
     });
   };
 
@@ -278,7 +283,7 @@ export default function LandingPosts({
         >
           <button
             onClick={() =>
-              !userReaction && allEmojis.length > 0 && handleReact(allEmojis[0])
+              requireAuth(() => handleReact(userReaction || allEmojis[0]))
             }
             className={`flex w-full items-center justify-center space-x-2 rounded-lg py-2 transition hover:bg-gray-50 ${userReaction ? 'text-blue-600' : 'text-gray-600'}`}
           >
@@ -297,20 +302,24 @@ export default function LandingPosts({
           </button>
 
           {showEmojiPicker && (
-            <div className='animate-in fade-in slide-in-from-bottom-2 absolute bottom-full left-0 z-50 mb-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
-              {allEmojis.map(emoji => (
-                <button
-                  key={emoji.id}
-                  onClick={() => handleReact(emoji)}
-                  className='p-1 transition-transform duration-200 hover:-translate-y-2 hover:scale-150'
-                >
-                  <img
-                    src={emoji.icon}
-                    alt={emoji.code}
-                    className='h-10 w-10 min-w-[40px] object-contain'
-                  />
-                </button>
-              ))}
+            <div className='absolute bottom-full left-0 z-50 pb-3'>
+              {' '}
+              {/* Thêm pb-3 để tạo cầu nối hover */}
+              <div className='animate-in fade-in slide-in-from-bottom-2 flex space-x-2 rounded-full border bg-white p-1.5 shadow-2xl'>
+                {allEmojis.map(emoji => (
+                  <button
+                    key={emoji.id}
+                    onClick={() => handleReact(emoji)}
+                    className='p-1 transition-transform duration-200 hover:-translate-y-2 hover:scale-150'
+                  >
+                    <img
+                      src={emoji.icon}
+                      alt={emoji.code}
+                      className='h-10 w-10 min-w-[40px] object-contain'
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -323,21 +332,38 @@ export default function LandingPosts({
           <span className='text-sm font-bold'>Comment</span>
         </button>
 
-        <button className='flex flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'>
-          <IoShareSocialOutline size={20} />
-          <span className='text-sm font-bold'>Share</span>
-        </button>
+        <div className='relative flex flex-1'>
+          <button
+            onClick={handleShare}
+            className='flex w-full flex-1 items-center justify-center space-x-2 rounded-lg py-2 text-gray-600 transition hover:bg-gray-50'
+          >
+            <IoShareSocialOutline size={20} />
+            <span className='text-sm font-bold'>Share</span>
+          </button>
+
+          {showCopiedTooltip && (
+            <div className='animate-in fade-in zoom-in slide-in-from-bottom-2 absolute -top-10 right-0 z-[100] duration-200'>
+              <div className='rounded-md bg-gray-800 px-2 py-1 text-[11px] font-medium text-white shadow-lg'>
+                Link copied!
+                <div className='absolute right-4 -bottom-1 h-2 w-2 rotate-45 bg-gray-800'></div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      <CreatePostModal
-        clubId={post.clubId}
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        initialData={post}
-        onSuccess={updatedPost => {
-          onPostUpdated(updatedPost);
-        }}
-      />
+      {createPortal(
+        <CreatePostModal
+          clubId={post.clubId}
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          initialData={post}
+          onSuccess={updatedPost => {
+            onPostUpdated(updatedPost);
+          }}
+        />,
+        document.getElementById('modal')
+      )}
     </div>
   );
 }

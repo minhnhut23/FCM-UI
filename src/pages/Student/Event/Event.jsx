@@ -1,12 +1,30 @@
 import EventsData from '../../../components/common/Frame/EventsData';
 import ListEvent from '../../../components/management/Event/ListEvent';
+import { useAuth } from '../../../hooks/useAuth';
 import { eventService } from '../../../services/eventService';
 
 export default function Event() {
+  const { isAdmin } = useAuth();
+  const fetchFilteredEvents = async params => {
+    const response = await eventService.getEvents(params);
+
+    // If not Admin, only return events with ACTIVE status
+    if (!isAdmin && response?.content) {
+      return {
+        ...response,
+        content: response.content.filter(event => event.status === 'ACTIVE'),
+      };
+    }
+
+    return response;
+  };
+
   return (
-    <EventsData
-      fetchApiFunction={eventService.getEvents} // Truyền hàm fetch sự kiện
-      ItemComponent={ListEvent} // Truyền component để render từng sự kiện
-    />
+    <div className=''>
+      <EventsData
+        fetchApiFunction={fetchFilteredEvents} // Pass the filtered wrapper
+        ItemComponent={ListEvent} // Component to render each item
+      />
+    </div>
   );
 }

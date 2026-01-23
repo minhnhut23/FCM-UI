@@ -123,4 +123,8 @@ export const eventService = {
     const response = await get(`/events/me`);
     return response.data.content;
   },
+  isManagerEvent: async eventId => {
+    const response = await get(`/events/${eventId}/is-managed`);
+    return response.data;
+  },
 };
