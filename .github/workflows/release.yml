@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📦 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 📦 Setup Node.js & pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'latest'
+
+      - uses: pnpm/action-setup@v2
+        with:
+          version: 'latest'
+
+      - name: 📦 Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: 🏗️ Build
+        run: pnpm build
+
+      - name: 📋 Generate CHANGELOG
+        run: pnpm release
+
+      - name: 🚀 Deploy to Production
+        run: echo "Deploy to production"
+        # Add production deployment commands here
