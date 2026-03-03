@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export default function Overlay({ isOpen, onClick }) {
   return (
@@ -10,7 +10,7 @@ export default function Overlay({ isOpen, onClick }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           onClick={onClick}
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className='fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden'
         />
       )}
     </AnimatePresence>
